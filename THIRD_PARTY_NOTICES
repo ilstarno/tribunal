@@ -5,6 +5,12 @@ Tree-sitter JavaScript grammar: Copyright (c) 2014 Max Brunsfeld
 Tree-sitter Python grammar: Copyright (c) 2016 Max Brunsfeld
 Tree-sitter TypeScript and TSX grammars: Copyright (c) 2017 Max Brunsfeld
 
+Tree-sitter C and C++ grammars: Copyright (c) 2014 Max Brunsfeld
+Tree-sitter C# grammar: Copyright (c) 2014-2023 Max Brunsfeld, Damien Guard, Amaan Qureshi, and contributors.
+Tree-sitter Java grammar: Copyright (c) 2017 Ayman Nadeem
+Tree-sitter Kotlin grammar: Copyright (c) 2019 fwcd
+Tree-sitter Rust grammar: Copyright (c) 2017 Maxim Sokolov
+
 MIT License
 
 

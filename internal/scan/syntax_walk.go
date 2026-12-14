@@ -24,12 +24,7 @@ func (w *syntaxWalk) visit(ctx context.Context, node *gts.Node, depth int) error
 	if depth > maxSyntaxDepth {
 		return errSyntaxBudget
 	}
-	var rule string
-	if w.label == pythonSource {
-		rule = w.python(node)
-	} else {
-		rule = w.javascript(node)
-	}
+	rule := w.rule(node)
 	if rule != "" {
 		if len(w.found) == maxFindings {
 			return ErrFindingsLimit
@@ -60,4 +55,24 @@ func (w *syntaxWalk) text(n *gts.Node) string {
 
 func (w *syntaxWalk) kind(n *gts.Node, name string) bool {
 	return n != nil && n.Type(w.grammar) == name
+}
+
+func (w *syntaxWalk) rule(node *gts.Node) string {
+	switch w.label {
+	case pythonSource:
+		return w.python(node)
+	case javaSource, kotlinSource:
+		return w.jvm(node)
+	case rustSource, cSource, cppSource:
+		return w.native(node)
+	case csharpSource:
+		return w.managedUI(node)
+	case javascriptSource, typescriptSource, jsxSource, tsxSource:
+		if rule := w.managedUI(node); rule != "" {
+			return rule
+		}
+		return w.javascript(node)
+	default:
+		return ""
+	}
 }

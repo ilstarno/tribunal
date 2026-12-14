@@ -14,6 +14,13 @@ const (
 	javascriptSource
 	typescriptSource
 	tsxSource
+	jsxSource
+	javaSource
+	kotlinSource
+	rustSource
+	cSource
+	cppSource
+	csharpSource
 )
 
 const (
@@ -24,6 +31,21 @@ const (
 	typescriptSuffix = ".ts"
 	typescriptModule = ".mts"
 	typescriptCommon = ".cts"
+	jsxSuffix        = ".jsx"
+	javaSuffix       = ".java"
+	kotlinSuffix     = ".kt"
+	kotlinScript     = ".kts"
+	rustSuffix       = ".rs"
+	cSuffix          = ".c"
+	commonHeader     = ".h"
+	cppSuffix        = ".cpp"
+	cppAlt           = ".cc"
+	cppLegacy        = ".cxx"
+	cppUpper         = ".C"
+	cppHeader        = ".hpp"
+	cppHeaderAlt     = ".hh"
+	cppHeaderLegacy  = ".hxx"
+	csharpSuffix     = ".cs"
 	typescriptReact  = ".tsx"
 )
 
@@ -39,6 +61,20 @@ func sourceLanguage(name string) language {
 		return typescriptSource
 	case typescriptReact:
 		return tsxSource
+	case jsxSuffix:
+		return jsxSource
+	case javaSuffix:
+		return javaSource
+	case kotlinSuffix, kotlinScript:
+		return kotlinSource
+	case rustSuffix:
+		return rustSource
+	case cSuffix, commonHeader:
+		return cSource
+	case cppSuffix, cppAlt, cppLegacy, cppUpper, cppHeader, cppHeaderAlt, cppHeaderLegacy:
+		return cppSource
+	case csharpSuffix:
+		return csharpSource
 	default:
 		return unsupported
 	}

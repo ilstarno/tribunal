@@ -35,6 +35,7 @@ const setup command = "setup"
 const installAgents = "--install-agents"
 const setupArguments = 3
 const setupClientArguments = 4
+const reviewCheckout command = "review"
 const discover command = "capabilities"
 
 const (
@@ -45,7 +46,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -101,6 +102,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			client = args[3]
 		}
 		err = operator.Setup(ctx, args[2], client, out)
+	case reviewCheckout:
+		if len(args) != verifyArguments {
+			return showUsage(stderr)
+		}
+		err = usecase.ScanReview(ctx, args[1], args[2], out)
 	case scanCheckout:
 		if len(args) != scanArguments {
 			return showUsage(stderr)

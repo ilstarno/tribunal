@@ -28,6 +28,7 @@ func capabilities(out io.Writer) error {
 		{Name: doctor, Arguments: []string{checkoutArg}, Input: noInput, Output: diagnosticJSON},
 		{Name: guide, Input: noInput, Output: markdown},
 		{Name: setup, Arguments: []string{installAgents, checkoutArg, clientArg}, Input: noInput, Output: filename, Writes: []string{guideArg}},
+		{Name: reviewCheckout, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: scanCheckout, Arguments: []string{checkoutArg}, Input: noInput, Output: docketJSON},
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},

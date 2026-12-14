@@ -20,7 +20,7 @@ Develop on `dev`, review the promotion into `test`, then review the promotion in
 
 Native Go checks use the standard library. Additional source checks use
 [GoTreeSitter](https://github.com/odvcencio/gotreesitter) at a pinned version.
-Tribunal links only the Python, JavaScript, TypeScript, and TSX grammar packages. The parser replaces separate language runtimes and a hand-written token
+Tribunal links standalone packages only for the formats in the language matrix. The parser replaces separate language runtimes and a hand-written token
 matcher. It builds without CGO and does not execute the inspected code.
 Tribunal applies per-file size, parsing time and memory budgets, and a tree
 walk depth limit. Dependency downloads happen during the build, with

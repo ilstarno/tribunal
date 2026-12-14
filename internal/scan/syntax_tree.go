@@ -8,14 +8,20 @@ import (
 	"errors"
 
 	gts "github.com/odvcencio/gotreesitter"
+	"github.com/odvcencio/gotreesitter/grammars/c"
+	"github.com/odvcencio/gotreesitter/grammars/c_sharp"
+	"github.com/odvcencio/gotreesitter/grammars/cpp"
+	"github.com/odvcencio/gotreesitter/grammars/java"
 	"github.com/odvcencio/gotreesitter/grammars/javascript"
+	"github.com/odvcencio/gotreesitter/grammars/kotlin"
 	"github.com/odvcencio/gotreesitter/grammars/python"
+	"github.com/odvcencio/gotreesitter/grammars/rust"
 	"github.com/odvcencio/gotreesitter/grammars/tsx"
 	"github.com/odvcencio/gotreesitter/grammars/typescript"
 )
 
 const (
-	parseTimeMicros  = 500_000
+	parseTimeMicros  = 5_000_000
 	parseMemoryBytes = 32 << 20
 	maxSyntaxDepth   = 256
 )
@@ -52,12 +58,24 @@ func grammar(kind language) *gts.Language {
 	switch kind {
 	case pythonSource:
 		return python.Language()
-	case javascriptSource:
+	case javascriptSource, jsxSource:
 		return javascript.Language()
 	case typescriptSource:
 		return typescript.Language()
 	case tsxSource:
 		return tsx.Language()
+	case javaSource:
+		return java.Language()
+	case kotlinSource:
+		return kotlin.Language()
+	case rustSource:
+		return rust.Language()
+	case cSource:
+		return c.Language()
+	case cppSource:
+		return cpp.Language()
+	case csharpSource:
+		return c_sharp.Language()
 	default:
 		return nil
 	}

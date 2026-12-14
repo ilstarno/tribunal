@@ -58,3 +58,9 @@ A mixed checkout containing Python, JavaScript, TypeScript, and TSX produces fin
 A fixture exercises checkout diagnostics, guide export, and explicit setup
 for AGENTS.md and CLAUDE.md. Existing instructions and an existing
 symlink target remain unchanged.
+
+## Expanded checkout review
+
+The checkout fixtures exercise Java, Kotlin, Rust, C, C++, C# and React JSX/TSX
+syntax. The one-command review runs the built-in scanner, records the journal,
+and reproduces its report through replay. A failed scan leaves no new journal.
