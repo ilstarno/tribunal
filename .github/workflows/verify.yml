@@ -118,6 +118,7 @@ jobs:
           go test ./internal/deps -run '^$' -fuzz '^FuzzDependencyInventories$' -fuzztime 100x -parallel 2
           go test ./internal/deps -run '^$' -fuzz '^FuzzPNPMLock$' -fuzztime 100x -parallel 2
           go test ./internal/deps -run '^$' -fuzz '^FuzzYarnModernLock$' -fuzztime 100x -parallel 2
+          go test ./internal/deps -run '^$' -fuzz '^FuzzReadMavenTree$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |

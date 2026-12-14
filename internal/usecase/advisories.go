@@ -22,6 +22,7 @@ const (
 	manifestNuGet      = "nuget"
 	manifestPyPI       = "pypi"
 	manifestGradle     = "gradle"
+	manifestMavenTree  = "maven-tree"
 	manifestComposer   = "composer"
 	manifestYarn       = "yarn"
 	manifestYarnModern = "yarn-modern"
@@ -80,6 +81,8 @@ func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
 		return deps.ReadPyPI
 	case manifestGradle:
 		return deps.ReadGradle
+	case manifestMavenTree:
+		return deps.ReadMavenTree
 	case manifestComposer:
 		return deps.ReadComposer
 	case manifestYarn:
