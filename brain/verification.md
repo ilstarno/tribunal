@@ -22,6 +22,8 @@ The advisory coverage fixture checks rows rather than unique names: two installe
 
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
+Native CLI verification checks scoped walk and list on Linux. On macOS and Windows the scoped commands refuse without output, and the selection check proves that refusal occurs before reading standard input. The ordinary checkout scan remains covered on all six targets.
+
 CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.
 
 The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.

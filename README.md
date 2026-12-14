@@ -66,7 +66,7 @@ On Linux amd64 and arm64 with procfs, `scan-scope` uses the strict walker and re
 printf '%s\n' '["src/client.go"]' | ./tribunal scan-files checkout
 ~~~
 
-Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read before the root `.contextgraphignore`; the last matching pattern wins unless a parent is excluded. The strict walker supports common Git-style patterns and rejects unsupported forms. The original `scan` and `review` formats are unchanged.
+Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read before the root `.contextgraphignore`; the last matching pattern wins unless a parent is excluded. The strict walker supports common Git-style patterns and rejects unsupported forms. On other platforms, `scan-files` returns the platform diagnostic without reading the file list. Use `scan` for an ordinary checkout review there; it does not provide the strict file-selection contract.
 
 ## Prepare a private disclosure draft
 

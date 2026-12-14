@@ -135,11 +135,7 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)
 		}
-		var selection []string
-		selection, err = scan.ReadSelection(in)
-		if err == nil {
-			err = scan.ScopedCheckout(ctx, args[1], selection, out)
-		}
+		err = scan.ScopedFiles(ctx, args[1], in, out)
 	case scanCheckout:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

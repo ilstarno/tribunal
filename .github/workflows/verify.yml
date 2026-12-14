@@ -171,6 +171,29 @@ jobs:
           "$bin" replay-html < "$smoke/one-step.ndjson" > "$smoke/review.html"
           grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.html"
           grep -Fq 'unverified candidates' "$smoke/review.html"
+      - name: Verify native scoped scan boundary
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          checkout="$smoke/fixture with spaces"
+          mkdir "$checkout"
+          printf '%s\n' 'package fixture' > "$checkout/plain.go"
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          printf '%s\n' '["plain.go"]' > "$smoke/selection.json"
+          if [[ "$EXPECTED_GOOS" == linux ]]; then
+            "$bin" scan-scope "$checkout" > "$smoke/walk.json"
+            "$bin" scan-files "$checkout" < "$smoke/selection.json" > "$smoke/files.json"
+            cmp "$smoke/walk.json" "$smoke/files.json"
+            grep -Fq '"scanned":1' "$smoke/walk.json"
+          else
+            for command in scan-scope scan-files; do
+              status=0
+              "$bin" "$command" "$checkout" < "$smoke/selection.json" > "$smoke/result.json" 2> "$smoke/diagnostic" || status=$?
+              test "$status" -eq 1
+              test ! -s "$smoke/result.json"
+              grep -Fxq 'tribunal: strict checkout scope is available on Linux amd64 and arm64' "$smoke/diagnostic"
+            done
+          fi
       - name: Archive verified executable
         if: github.event_name == 'push'
         run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md THIRD_PARTY_NOTICES

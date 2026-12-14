@@ -12,6 +12,14 @@ import (
 	"io"
 )
 
+func ScopedFiles(ctx context.Context, directory string, in io.Reader, out io.Writer) error {
+	selection, err := ReadSelection(in)
+	if err != nil {
+		return err
+	}
+	return ScopedCheckout(ctx, directory, selection, out)
+}
+
 func ScopedCheckout(ctx context.Context, directory string, selection []string, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
