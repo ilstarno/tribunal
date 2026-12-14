@@ -11,6 +11,7 @@ import (
 const (
 	protocolVersion   = 1
 	sourceArg         = "relative_path"
+	caseIDArg         = "case_id"
 	checkoutArg       = "checkout"
 	journalArg        = "journal"
 	ruleArg           = "rule"
@@ -41,6 +42,7 @@ func capabilities(out io.Writer) error {
 		{Name: scanScope, Arguments: []string{checkoutArg}, Input: noInput, Output: scopedDocketJSON},
 		{Name: scanFiles, Arguments: []string{checkoutArg}, Input: selectionJSON, Output: scopedDocketJSON},
 		{Name: listRules, Input: noInput, Output: ruleCatalogJSON},
+		{Name: disclosureDraft, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: disclosureJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

@@ -39,6 +39,7 @@ const discover command = "capabilities"
 const listRules command = "rules"
 const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
+const disclosureDraft command = "disclosure-draft"
 const exportHTML command = "replay-html"
 
 const (
@@ -53,7 +54,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] (go|npm|cargo|nuget|pypi|gradle|composer|yarn|pnpm) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] (go|npm|cargo|nuget|pypi|gradle|composer|yarn|pnpm) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -164,6 +165,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.Export(ctx, in, out, report.Cases)
+	case disclosureDraft:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = usecase.DisclosureDraft(ctx, args[1], in, out)
 	case exportHTML:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

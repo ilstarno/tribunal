@@ -15,6 +15,7 @@ const (
 	docketJSON            stream = "tribunal-docket-json"
 	reportJSON            stream = "tribunal-report-json"
 	caseJSON              stream = "tribunal-case-report-json"
+	disclosureJSON        stream = "tribunal-disclosure-draft-json"
 	staticHTML            stream = "static-html"
 	journalNDJSON         stream = "tribunal-journal-ndjson"
 	contractJSON          stream = "tribunal-contract-json"

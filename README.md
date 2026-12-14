@@ -49,6 +49,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
+| `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
@@ -66,6 +67,16 @@ printf '%s\n' '["src/client.go"]' | ./tribunal scan-files checkout
 ~~~
 
 Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read before the root `.contextgraphignore`; the last matching pattern wins unless a parent is excluded. The strict walker supports common Git-style patterns and rejects unsupported forms. The original `scan` and `review` formats are unchanged.
+
+## Prepare a private disclosure draft
+
+Use `tribunal cases < review.ndjson` to select a case ID, then run:
+
+~~~sh
+./tribunal disclosure-draft CASE-ID < review.ndjson > disclosure.json
+~~~
+
+The draft includes the selected case coordinates and recorded file-reference status. A present file only means the review found the reference; it does not prove a vulnerability. Affected product and versions, impact, remediation, and disclosure status are marked `not-established`. The command does not reopen the checkout or send the draft. It does not assign a CVE ID. Keep it private: rule IDs and relative paths can themselves contain sensitive information.
 
 ## Check dependencies offline
 

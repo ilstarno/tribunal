@@ -71,3 +71,7 @@ The walker sorts sibling names, bounds entries, depth, opened files and input by
 New journals write a version 2 envelope around each checkpoint. Each SHA-256 digest covers a fixed format tag, the preceding digest, and the exact checkpoint bytes. The first link uses a zero digest. Replay rejects mixed formats, broken checksums, and incomplete stage sequences before writing a report. Version 1 journals are still read with their original structural checks.
 
 The chain detects corruption; it does not identify the writer or prevent someone with write access from replacing a journal and recalculating the chain. Keep the journal in a directory you control.
+
+## Local disclosure draft
+
+`disclosure-draft CASE-ID` validates one lowercase case ID and replays and validates the complete journal before selecting a case. It emits a versioned JSON projection using the same identity, location, file-reference status and unverified verdict as case reporting. It never reopens the checkout or includes a review ID or other findings. Unknown assessment fields are explicit rather than inferred. Drafts may carry sensitive locations; the command does not redact identifiers, communicate externally, or declare an official disclosure.
