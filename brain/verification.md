@@ -16,6 +16,8 @@ For the next coverage increase, start with a small fixture set that includes bot
 
 Dependency advisory tests cover the supported manifest formats, exact matches and advisory aliases, withdrawn and duplicate records, range-only uncertainty, and rejection without partial output. The pnpm v9 fixtures distinguish a locked package version from the importer’s request and check that unsupported source layouts do not produce partial results. Modern Yarn v8 fixtures check grouped descriptors, resolved versions, workspace exclusion, and rejection of explicit archive overrides; Yarn Classic remains a separate parser. The Maven tree fixtures exercise root exclusion, transitive dependencies, repeated coordinates, and rejection before output, without running Maven.
 
+CycloneDX fixtures match scoped npm and normalized PyPI components, omit BOM subject details, and reject unsupported identities without emitting a partial report.
+
 The pip inspect fixtures exercise PEP 440 matching, distinct local builds, observed (not declared) evidence, and rejection of direct URLs without output. The report does not disclose the metadata paths or environment values from the fixture.
 
 The advisory coverage fixture checks rows rather than unique names: two installed copies count twice, a match can coexist with an unevaluated range, and a withdrawn-only identity has no catalog entry. Tests exercise both flag orders and leave the original reports unchanged without the option.

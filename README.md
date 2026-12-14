@@ -51,7 +51,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
@@ -93,6 +93,7 @@ The draft includes the selected case coordinates and recorded file-reference sta
 ./tribunal advisories yarn yarn.lock < local-osv.json
 ./tribunal advisories yarn-modern yarn.lock < local-osv.json
 ./tribunal advisories pnpm pnpm-lock.yaml < local-osv.json
+./tribunal advisories cyclonedx bom.json < local-osv.json
 ~~~
 
 Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/) from a source you trust. Tribunal reports exact versions explicitly listed in the snapshot. Results include advisory IDs and aliases when provided, dependency versions, and the snapshot SHA-256.
@@ -111,6 +112,7 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | Yarn Classic `yarn.lock` v1 | Registry packages whose tarball URLs name the recorded package and version. Use the separate command for modern Yarn. |
 | Modern Yarn `yarn.lock` v8 | Exact npm package versions from supported `npm:` resolutions. Local workspaces do not count as released packages. Aliases and unsupported sources are rejected; checksums and locator labels do not establish registry origin. |
 | pnpm `pnpm-lock.yaml` v9 | Exact npm package coordinates from supported single-document locks with integrity-only resolution. Aliases, workspace links, patches, and explicit source overrides are outside this reader’s scope. Integrity text does not verify a registry or a downloaded package. |
+| [CycloneDX JSON](https://cyclonedx.org/docs/1.6/json/) v1.6 | Flat npm and PyPI library components with versioned Package URLs. Unsupported component identities, nested component lists, and services are rejected. A BOM is not proof of what is installed or running. |
 
 For Python, a requirements file checks what the project requests. A saved `pip inspect` report checks what that snapshot records as installed. It may describe only a filtered part of an environment. Neither input proves the source of the package or that the application uses it.
 

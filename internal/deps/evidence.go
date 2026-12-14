@@ -9,4 +9,5 @@ const (
 	Declared Evidence = "declared"
 	Resolved Evidence = "resolved"
 	Observed Evidence = "observed"
+	SBOM     Evidence = "sbom"
 )

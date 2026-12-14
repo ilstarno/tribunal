@@ -28,6 +28,7 @@ const (
 	manifestYarn       = "yarn"
 	manifestYarnModern = "yarn-modern"
 	manifestPNPM       = "pnpm"
+	manifestCycloneDX  = "cyclonedx"
 )
 
 func Advisories(ctx context.Context, request AdvisoryRequest, in io.Reader, out io.Writer) error {
@@ -94,6 +95,8 @@ func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
 		return deps.ReadYarnModern
 	case manifestPNPM:
 		return deps.ReadPNPM
+	case manifestCycloneDX:
+		return deps.ReadCycloneDX
 	default:
 		return nil
 	}
