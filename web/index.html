@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Tribunal keeps a local, replayable record of source review findings without running or changing your application.">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Tribunal | Local source review</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="shell top">
+    <a class="wordmark" href="./" aria-current="page"><img src="./mark.svg" width="24" height="24" alt="">Tribunal</a>
+    <nav aria-label="Main"><a href="./guide.html">Documentation</a></nav>
+  </header>
+  <main id="content" class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Judge the code before it ships.</h1>
+        <p>Review source findings locally and replay exactly what the review recorded.</p>
+        <a class="primary" href="./guide.html">Run the example</a>
+      </div>
+      <figure class="specimen">
+        <figcaption class="specimen-head"><span>Review record</span><span>Excerpt from a local run</span></figcaption>
+        <pre><code>{
+  <span class="key">"verdict"</span>: "unverified",
+  <span class="key">"findings"</span>: [{
+    <span class="key">"rule"</span>: "manual-review",
+    <span class="key">"path"</span>: "api.go",
+    <span class="key">"line"</span>: 14,
+    <span class="key">"reference"</span>: "file-present"
+  }]
+}</code></pre>
+        <p class="specimen-note">The file exists. The finding still needs review.</p>
+      </figure>
+    </section>
+    <section class="band" aria-labelledby="flow">
+      <h2 id="flow">What the review records</h2>
+      <dl class="ledger">
+        <div><dt>Intake</dt><dd>Identical claims collapse into one entry.</dd></div>
+        <div><dt>Evidence</dt><dd>File references are checked within the checkout.</dd></div>
+        <div><dt>Record</dt><dd>The journal preserves both the claims and what Tribunal checked.</dd></div>
+      </dl>
+    </section>
+    <section class="closing" aria-labelledby="scope">
+      <h2 id="scope">Your checkout stays untouched.</h2>
+      <p>The review makes no outbound requests and runs no code from the checkout. It writes a new journal to a directory you choose.</p>
+      <a href="./guide.html#limits">Read the review boundaries</a>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Tribunal</span><span>Go 1.27 / Apache-2.0</span></footer>
+</body>
+</html>

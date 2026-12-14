@@ -1,0 +1,40 @@
+# Verification
+
+- Go 1.27.5 on Linux amd64; the distribution checksum matched Go's release manifest.
+- Unit and integration tests passed under the race detector.
+- Fixtures cover duplicate claims, malformed and oversized input, path traversal, symlink escape, pre-existing journals, and incomplete or inconsistent replay.
+- Intake fuzz target: 67,650 executions, no failures.
+- Go vet, go mod verify, and go fix -diff completed without findings.
+- Built a CGO-disabled, statically linked Linux executable. Its verify and replay reports compared byte for byte.
+- These checks do not establish cross-platform behavior, crash consistency under power loss, vulnerability detection accuracy, or the product performance targets.
+
+## Go source check
+
+- The CLI flagged one literal that disables TLS certificate verification. Passing its docket through review resolved the file reference without calling it a confirmed vulnerability.
+- Removing the setting cleared the finding. Tests cover renamed imports, local shadowing, unrelated types, and physical line numbers despite a Go line directive.
+- Invalid syntax, a traversal path, and oversized input failed without producing a docket.
+- Cross-compiled static executables for Linux, macOS, and Windows on amd64 and arm64. Native execution verified on Linux amd64 only.
+
+## Website
+
+- Hallmark static lint: 0 failures, 0 reflex findings, 0 warnings.
+- Desktop browser: homepage rendered; “Run the example” opened the guide with the scan command.
+- Visually checked 320px and 375px homepage frames and a 375px guide frame. All scroll widths matched their usable layout widths.
+- Two pages, 15 relative links and assets checked; no third-party scripts or remote assets.
+
+## Journal portability
+
+- Journal parent ancestry is checked by filesystem identity, not path spelling. This addresses case aliases on case-insensitive volumes.
+- Linux passed symlink-alias rejection and nonportable-filename rejection. The case-alias fixture skips on case-sensitive volumes and is intended for native macOS and Windows CI.
+
+## GitHub Actions verification
+
+- CI defines six native lanes: Linux, macOS and Windows on x64 and ARM64. Each lane tests, builds without CGO, and runs the executable through scan, verify and byte-identical replay.
+- Executed the Linux workflow shell commands locally, including packaging. Seven promotion fixtures passed, including rejection of direct dev-to-main and fork promotions.
+- This is offline workflow validation. Hosted checks and repository rulesets are not verified until the workflow runs on the target repository.
+
+## CLI integration
+
+- Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
+- Contract tests check command names, exit codes, file-write declarations, and extra-argument rejection.
+- Vendor clients were not installed or exercised. Integration uses their normal local command execution, not a vendor-specific skill.

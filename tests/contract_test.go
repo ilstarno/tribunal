@@ -1,0 +1,53 @@
+package tests
+
+import (
+	"bytes"
+	"encoding/json/v2"
+	"errors"
+	"io"
+	"testing"
+
+	"github.com/ilstarno/tribunal/internal/cli"
+)
+
+const (
+	capabilityCommand = "capabilities"
+	contractVersion   = 1
+)
+
+type blockedInput struct{}
+
+func (blockedInput) Read([]byte) (int, error) { return 0, errors.New("unexpected stdin read") }
+
+func TestCapabilitiesContract(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := cli.Run(t.Context(), []string{capabilityCommand}, blockedInput{}, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
+		t.Fatalf("unexpected CLI result %d: %s", code, &stderr)
+	}
+	var manifest struct {
+		Version  int `json:"version"`
+		Commands []struct {
+			Name      string   `json:"name"`
+			Arguments []string `json:"arguments"`
+			Input     string   `json:"stdin"`
+			Output    string   `json:"stdout"`
+			Writes    []string `json:"writes"`
+		} `json:"commands"`
+		ExitCodes map[string]int `json:"exit_codes"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &manifest, json.RejectUnknownMembers(true)); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Version != contractVersion || len(manifest.Commands) != 4 || manifest.ExitCodes["usage"] != 2 {
+		t.Fatal(stdout.String())
+	}
+	for i, expected := range []string{capabilityCommand, "scan-go", "verify", "replay"} {
+		got := manifest.Commands[i]
+		if got.Name != expected || got.Input == "" || got.Output == "" || ((expected == "verify") != (len(got.Writes) == 1)) {
+			t.Fatal(stdout.String())
+		}
+	}
+	if code := cli.Run(t.Context(), []string{capabilityCommand, "extra"}, blockedInput{}, io.Discard, io.Discard); code != 2 {
+		t.Fatalf("wanted usage error, got %d", code)
+	}
+}
