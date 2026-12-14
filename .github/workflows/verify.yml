@@ -172,6 +172,11 @@ jobs:
           "$bin" replay-html < "$smoke/one-step.ndjson" > "$smoke/review.html"
           grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.html"
           grep -Fq 'unverified candidates' "$smoke/review.html"
+          "$bin" replay-sarif < "$smoke/one-step.ndjson" > "$smoke/review.sarif"
+          grep -Fq '"kind":"review"' "$smoke/review.sarif"
+          grep -Fq '"level":"none"' "$smoke/review.sarif"
+          "$bin" ingest-sarif < "$smoke/review.sarif" > "$smoke/sarif-docket.json"
+          cmp "$smoke/docket.json" "$smoke/sarif-docket.json"
       - name: Verify native scoped scan boundary
         run: |
           smoke=$(mktemp -d)

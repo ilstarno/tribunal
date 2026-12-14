@@ -27,6 +27,7 @@ END
 cmp report.json replayed.json
 ./tribunal cases < review.ndjson > cases.json
 ./tribunal replay-html < review.ndjson > report.html
+./tribunal replay-sarif < review.ndjson > report.sarif
 ~~~
 
 The report points to `src/client.go:3` with rule `go.security.tls-verification-disabled`. It marks the file reference present and leaves the verdict **unverified**. Remove the setting and rerun `review` with a new journal filename; the finding clears. A successful command means the review ran, not that the checkout is secure.
@@ -51,6 +52,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
+| `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
@@ -131,6 +133,10 @@ Add `--coverage` to either mode for counts of inventory rows with no catalog ent
 `tribunal doctor CHECKOUT` checks local checkout access and identifies the executable by its SHA-256. Run `tribunal operator-guide` to read the operating instructions. If you want to install them in a checkout you control, use `tribunal setup --install-agents CHECKOUT` for `AGENTS.md`, or add `claude` for `CLAUDE.md`. Setup preserves any existing instruction file.
 
 The [operator guide](internal/operator/operating.md) explains what to do when a scan fails and how to report it without changing the scanner.
+
+## Export findings for review
+
+`replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. Review the paths before sharing a file outside your project.
 
 ## Bring findings from another language
 

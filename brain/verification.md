@@ -22,6 +22,8 @@ The pip inspect fixtures exercise PEP 440 matching, distinct local builds, obser
 
 The advisory coverage fixture checks rows rather than unique names: two installed copies count twice, a match can coexist with an unevaluated range, and a withdrawn-only identity has no catalog entry. Tests exercise both flag orders and leave the original reports unchanged without the option.
 
+SARIF export tests round-trip recorded coordinates through local intake, preserve literal percent characters and omit source text. An invalid journal yields no partial export. Native CI reimports the static report and compares its docket with the original scan.
+
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
 Native CLI verification checks scoped walk and list on Linux. On macOS and Windows the scoped commands refuse without output, and the selection check proves that refusal occurs before reading standard input. The ordinary checkout scan remains covered on all six targets.
