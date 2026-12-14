@@ -52,6 +52,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
+| `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
 

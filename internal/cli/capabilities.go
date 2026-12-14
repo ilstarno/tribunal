@@ -40,6 +40,7 @@ func capabilities(out io.Writer) error {
 		{Name: dependencyAdvisories, Arguments: []string{manifestFormatArg, manifestPathArg}, Input: osvJSON, Output: advisoryJSON},
 		{Name: scanScope, Arguments: []string{checkoutArg}, Input: noInput, Output: scopedDocketJSON},
 		{Name: scanFiles, Arguments: []string{checkoutArg}, Input: selectionJSON, Output: scopedDocketJSON},
+		{Name: listRules, Input: noInput, Output: ruleCatalogJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

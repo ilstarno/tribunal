@@ -18,6 +18,7 @@ const (
 	staticHTML            stream = "static-html"
 	journalNDJSON         stream = "tribunal-journal-ndjson"
 	contractJSON          stream = "tribunal-contract-json"
+	ruleCatalogJSON       stream = "tribunal-rule-catalog-json"
 	sarifJSON             stream = "sarif-2.1.0-json"
 	policyModelJSON       stream = "tribunal-authorization-model-json"
 	policyCertificateJSON stream = "tribunal-authorization-certificate-json"
