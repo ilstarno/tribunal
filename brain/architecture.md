@@ -40,6 +40,8 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 
 Journal replay also exports [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) for tools that consume it. Results use `kind: review` and `level: none`. Each includes a recorded rule ID and a direct, encoded checkout-relative location with a line number. It does not consult the checkout, attach imported text, infer severity, or send the report.
 
+Markdown replay renders case IDs, rule IDs and paths in [CommonMark code spans](https://spec.commonmark.org/0.31.2/#code-spans), not links, and keeps the recorded file-reference status separate from the unverified verdict. The same validated journal drives both human-readable formats; neither reopens the checkout.
+
 ## Dependency advisories
 
 Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles, and Maven versions recorded in a supplied resolved tree. They feed the same offline OSV listed-version matcher.

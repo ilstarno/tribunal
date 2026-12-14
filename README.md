@@ -28,6 +28,7 @@ cmp report.json replayed.json
 ./tribunal cases < review.ndjson > cases.json
 ./tribunal replay-html < review.ndjson > report.html
 ./tribunal replay-sarif < review.ndjson > report.sarif
+./tribunal replay-markdown < review.ndjson > report.md
 ~~~
 
 The report points to `src/client.go:3` with rule `go.security.tls-verification-disabled`. It marks the file reference present and leaves the verdict **unverified**. Remove the setting and rerun `review` with a new journal filename; the finding clears. A successful command means the review ran, not that the checkout is secure.
@@ -53,6 +54,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
+| `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
@@ -136,7 +138,7 @@ The [operator guide](internal/operator/operating.md) explains what to do when a 
 
 ## Export findings for review
 
-`replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. Review the paths before sharing a file outside your project.
+`replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. `replay-markdown` is the human-readable alternative. It keeps stable case IDs and the journal’s recorded file-reference status, without rereading source. Review the paths before sharing either report outside your project.
 
 ## Bring findings from another language
 

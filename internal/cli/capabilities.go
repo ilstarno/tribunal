@@ -44,6 +44,7 @@ func capabilities(out io.Writer) error {
 		{Name: listRules, Input: noInput, Output: ruleCatalogJSON},
 		{Name: disclosureDraft, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: disclosureJSON},
 		{Name: exportSARIF, Input: journalNDJSON, Output: sarifJSON},
+		{Name: exportMarkdown, Input: journalNDJSON, Output: markdown},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

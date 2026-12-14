@@ -24,6 +24,8 @@ The advisory coverage fixture checks rows rather than unique names: two installe
 
 SARIF export tests round-trip recorded coordinates through local intake, preserve literal percent characters and omit source text. An invalid journal yields no partial export. Native CI reimports the static report and compares its docket with the original scan.
 
+Markdown replay tests keep recorded file references and case IDs stable after checkout removal, without interpreting path punctuation as formatting. Invalid journals produce no report.
+
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
 Native CLI verification checks scoped walk and list on Linux. On macOS and Windows the scoped commands refuse without output, and the selection check proves that refusal occurs before reading standard input. The ordinary checkout scan remains covered on all six targets.

@@ -26,7 +26,7 @@ func makePage(entry event.Checkpoint) (page, error) {
 	for index, finding := range entry.Findings {
 		c, err := casefile.New(finding.Rule, finding.Path, finding.Line)
 		if err != nil {
-			return page{}, fmt.Errorf("HTML report finding %d: %w", index+1, err)
+			return page{}, fmt.Errorf("report finding %d: %w", index+1, err)
 		}
 		rows = append(rows, row{
 			Case: c.ID, Rule: c.Rule, Path: c.Path, Line: c.Line,
