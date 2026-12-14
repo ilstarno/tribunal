@@ -17,3 +17,5 @@ For the next coverage increase, start with a small fixture set that includes bot
 Dependency advisory tests exercise both manifest formats, exact version matching and advisory aliases, withdrawn and duplicate records, range-only uncertainty, and rejection without partial output.
 
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
+
+CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.

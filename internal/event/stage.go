@@ -6,6 +6,7 @@ package event
 type Stage string
 
 const (
+	NoStage  Stage = ""
 	Docket   Stage = "docket"
 	Evidence Stage = "evidence"
 	Record   Stage = "record"
@@ -13,13 +14,13 @@ const (
 
 func Next(previous Stage) Stage {
 	switch previous {
-	case "":
+	case NoStage:
 		return Docket
 	case Docket:
 		return Evidence
 	case Evidence:
 		return Record
 	default:
-		return ""
+		return NoStage
 	}
 }

@@ -7,9 +7,15 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 - No telemetry, network listeners, source execution, or writes to the checkout. Any future outbound integration needs a default-deny boundary and its own tests.
 - Treat source, dockets, and reports as untrusted input. Validate paths and sizes before use. Keep raw data separate from conclusions. A resolved path never proves a vulnerability.
 - Keep the CLI thin, use cases explicit, and platform details in their own package. Use Go 1.27, standard-library JSON v2 and UUIDs, and no CGO. Justify any new dependency in the change review.
-- Keep one exported type per file. Put file-local constants first; share constants only when two packages need the same contract. Use typed errors, context for cancellable work, and short comments only for non-obvious constraints.
-- Keep source files readable and at or below 500 lines. Split by responsibility instead of compressing code. Begin each source, web asset, and build configuration file with the Tribunal contributor and author comments, following any required language directives. Keep the full license text in `LICENSE`.
-- Describe verified behavior in plain language. Keep commits and pull requests focused on what changed and how it was checked. Put detailed test conditions in the engineering handbook.
+- Keep one exported type per file. Put file-local constants first; share constants only when two packages need the same contract. Name protocol tokens, state sentinels, arities, and limits instead of comparing raw literals in control flow. Use typed errors and context for cancellable work.
+- Keep source files readable and at or below 500 lines. Split by responsibility instead of compressing code. Retain the two project and author lines at the top of source, web assets, and build configuration, following any required directives. These credit lines are the only routine comment exception. Elsewhere comment only non-obvious constraints. Keep the full license text in `LICENSE`.
+- Describe verified behavior in plain language. Keep commits and pull requests focused on what changed and how it was checked. Do not include generation attribution or private conversations in commit messages, pull requests, release notes, or source. Put detailed test conditions in the engineering handbook.
+
+## Dependencies and tests
+
+- Prefer the standard library. The reviewed runtime exception is the pinned syntax parser and its standalone grammar packages. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
+- Exercise new concurrency with `testing/synctest` where possible. Keep the race suite and the goroutine-leak checks green. Add malformed cases and bounded fuzz tests for hostile input.
+- Measure performance on representative inputs before claiming a budget is met. Record the platform, fixture size, and measured outcome. Keep existing memory and input bounds unless a deliberately reviewed contract changes them.
 
 ## Before promotion
 

@@ -3,6 +3,13 @@
 
 package cli
 
+const (
+	success      = 0
+	failure      = 1
+	usage        = 2
+	mismatchExit = 3
+)
+
 type exitCodes struct {
 	Success        int `json:"success"`
 	Failure        int `json:"failure"`

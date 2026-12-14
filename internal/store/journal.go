@@ -80,20 +80,32 @@ func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 }
 
 func decode(previous event.Checkpoint, line []byte) (event.Checkpoint, error) {
-	var current event.Checkpoint
 	next := event.Next(previous.Stage)
-	if next == "" || json.Unmarshal(line, &current, json.RejectUnknownMembers(true)) != nil ||
-		current.Version != event.JournalVersion || current.Review == uuid.Nil() ||
-		current.Stage != next || (previous.Review != uuid.Nil() && current.Review != previous.Review) ||
-		!consistent(previous, current) {
+	if next == event.NoStage {
+		return event.Checkpoint{}, ErrJournal
+	}
+
+	var current event.Checkpoint
+	if err := json.Unmarshal(line, &current, json.RejectUnknownMembers(true)); err != nil {
+		return event.Checkpoint{}, ErrJournal
+	}
+	if current.Version != event.JournalVersion || current.Review == uuid.Nil() || current.Stage != next {
+		return event.Checkpoint{}, ErrJournal
+	}
+	if previous.Stage != event.NoStage && current.Review != previous.Review {
+		return event.Checkpoint{}, ErrJournal
+	}
+	if !consistent(previous, current) {
 		return event.Checkpoint{}, ErrJournal
 	}
 	return current, nil
 }
 
 func consistent(previous, current event.Checkpoint) bool {
-	if current.Findings == nil || len(current.Findings) > event.MaxFindings ||
-		(previous.Stage != "" && len(previous.Findings) != len(current.Findings)) {
+	if current.Findings == nil || len(current.Findings) > event.MaxFindings {
+		return false
+	}
+	if previous.Stage != event.NoStage && len(previous.Findings) != len(current.Findings) {
 		return false
 	}
 	for i, item := range current.Findings {
