@@ -11,6 +11,7 @@ import (
 
 	"github.com/ilstarno/tribunal/internal/consult"
 	"github.com/ilstarno/tribunal/internal/ingest"
+	"github.com/ilstarno/tribunal/internal/proof"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/usecase"
 )
@@ -25,6 +26,8 @@ const consultArguments = 4
 const decimalBase = 10
 const lineBits = 32
 const sarifIntake command = "ingest-sarif"
+const provePolicy command = "prove-policy"
+const mismatchExit = 3
 const discover command = "capabilities"
 
 const (
@@ -35,7 +38,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal capabilities | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal capabilities | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -63,6 +66,15 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = ingest.SARIF(ctx, in, out)
+	case provePolicy:
+		if len(args) != replayArguments {
+			return showUsage(stderr)
+		}
+		var passed bool
+		passed, err = proof.Check(ctx, in, out)
+		if err == nil && !passed {
+			return mismatchExit
+		}
 	case scanCheckout:
 		if len(args) != scanArguments {
 			return showUsage(stderr)

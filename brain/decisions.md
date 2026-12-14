@@ -15,3 +15,13 @@ Write a newly created, versioned journal to a directory selected by the operator
 ## 004: Promote verified revisions
 
 Develop on `dev`, review the promotion into `test`, then review the promotion into `main`. Native tests on all supported runner platforms must pass for the revision being promoted. The workflow checks promotion direction; repository settings are responsible for enforcing direct-push restrictions.
+
+## 005: Parse source without executing it
+
+Native Go checks use the standard library. Additional source checks use
+[GoTreeSitter](https://github.com/odvcencio/gotreesitter) at a pinned version.
+Tribunal links only the Python, JavaScript, TypeScript, and TSX grammar packages. The parser replaces separate language runtimes and a hand-written token
+matcher. It builds without CGO and does not execute the inspected code.
+Tribunal applies per-file size, parsing time and memory budgets, and a tree
+walk depth limit. Dependency downloads happen during the build, with
+checksums verified; the executable stays offline.

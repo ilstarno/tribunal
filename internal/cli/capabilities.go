@@ -22,10 +22,11 @@ func capabilities(out io.Writer) error {
 		{Name: discover, Input: noInput, Output: contractJSON},
 		{Name: consultFinding, Arguments: []string{ruleArg, sourceArg, lineArg}, Input: proposalLine, Output: consultLines},
 		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
+		{Name: provePolicy, Input: policyModelJSON, Output: policyCertificateJSON},
 		{Name: scanCheckout, Arguments: []string{checkoutArg}, Input: noInput, Output: docketJSON},
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: replay, Input: journalNDJSON, Output: reportJSON},
 	}
-	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage}})
+	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }
