@@ -6,6 +6,8 @@ package deps
 type Ecosystem string
 
 const (
-	Go  Ecosystem = "Go"
-	NPM Ecosystem = "npm"
+	Go    Ecosystem = "Go"
+	NPM   Ecosystem = "npm"
+	Cargo Ecosystem = "crates.io"
+	NuGet Ecosystem = "NuGet"
 )

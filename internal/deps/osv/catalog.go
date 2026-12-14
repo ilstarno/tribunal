@@ -123,6 +123,7 @@ func addScope(index map[packageID]*listing, scope affected, item match) error {
 	if !token(id.Ecosystem) || !token(id.Name) || len(scope.Versions)+len(scope.Ranges) == 0 {
 		return errSnapshot
 	}
+	id = packageKey(id)
 	entry := index[id]
 	if entry == nil {
 		entry = &listing{versions: make(map[string]map[string]match)}
@@ -155,7 +156,7 @@ func collect(ctx context.Context, index map[packageID]*listing, dependencies []d
 			return nil, err
 		}
 		item := result{Dependency: dependency, Matches: []match{}}
-		if entry := index[packageID{Ecosystem: string(dependency.Ecosystem), Name: dependency.Name}]; entry != nil {
+		if entry := index[packageKey(packageID{Ecosystem: string(dependency.Ecosystem), Name: dependency.Name})]; entry != nil {
 			item.HasCatalogEntry = true
 			item.RangesNotEvaluated = entry.ranges
 			matches := entry.versions[version(string(dependency.Ecosystem), dependency.Version)]
@@ -173,11 +174,23 @@ func collect(ctx context.Context, index map[packageID]*listing, dependencies []d
 	return results, nil
 }
 
-func version(ecosystem, value string) string {
-	if ecosystem == string(deps.Go) {
-		return strings.TrimPrefix(value, goPrefix)
+func packageKey(id packageID) packageID {
+	if deps.Ecosystem(id.Ecosystem) == deps.NuGet {
+		id.Name = strings.ToLower(id.Name)
 	}
-	return value
+	return id
+}
+
+func version(ecosystem, value string) string {
+	switch deps.Ecosystem(ecosystem) {
+	case deps.Go:
+		return strings.TrimPrefix(value, goPrefix)
+	case deps.NuGet:
+		key, _ := deps.NuGetVersion(value)
+		return key
+	default:
+		return value
+	}
 }
 
 func timestamp(value string) bool {

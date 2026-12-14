@@ -70,3 +70,11 @@ and reproduces its report through replay. A failed scan leaves no new journal.
 Apex fixtures cover explicit sharing modifiers and their source locations.
 ABAP fixtures cover Native SQL statements, case and layout changes, comments,
 and literal lookalikes. Both use the same checkout review and findings docket.
+
+## Offline lockfile inventory
+
+Fixtures cover Cargo.lock v3/v4 registry records and NuGet lock v1/v2 records,
+including equivalent package IDs and versions across frameworks. CLI tests
+check exact matches, nearby non-matches, stable output, and rejection without
+a report when a lock format or registry is unsupported. Linux amd64 also runs
+bounded fuzzing over both input parsers.

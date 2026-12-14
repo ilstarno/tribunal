@@ -16,21 +16,18 @@ import (
 )
 
 const (
-	ManifestGo  = "go"
-	ManifestNPM = "npm"
+	manifestGo    = "go"
+	manifestNPM   = "npm"
+	manifestCargo = "cargo"
+	manifestNuGet = "nuget"
 )
 
 func Advisories(ctx context.Context, format, manifest string, in io.Reader, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	var read func(io.Reader) ([]deps.Dependency, error)
-	switch format {
-	case ManifestGo:
-		read = gomod.Read
-	case ManifestNPM:
-		read = npm.Read
-	default:
+	read := manifestReader(format)
+	if read == nil {
 		return fmt.Errorf("unsupported dependency manifest format %q", format)
 	}
 	initial, err := os.Lstat(manifest)
@@ -57,4 +54,23 @@ func Advisories(ctx context.Context, format, manifest string, in io.Reader, out 
 		return fmt.Errorf("read dependency inventory: %w", err)
 	}
 	return osv.Write(ctx, in, inventory, out)
+}
+
+func SupportedManifest(format string) bool {
+	return manifestReader(format) != nil
+}
+
+func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
+	switch format {
+	case manifestGo:
+		return gomod.Read
+	case manifestNPM:
+		return npm.Read
+	case manifestCargo:
+		return deps.ReadCargo
+	case manifestNuGet:
+		return deps.ReadNuGet
+	default:
+		return nil
+	}
 }
