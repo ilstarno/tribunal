@@ -72,7 +72,6 @@ func TestOSVSemverRejectsUnsafeEvents(t *testing.T) {
 		{"zero closure", []semverEvent{{Introduced: &zero}, {Fixed: &zero}}, errSemverMalformed},
 		{"invalid precedence token", []semverEvent{{Introduced: &invalid}}, errSemverMalformed},
 		{"out of order", []semverEvent{{Fixed: &two}, {Introduced: &one}}, errSemverUnsupported},
-		{"unsupported limit", []semverEvent{{Introduced: &zero}, {Limit: &one}}, errSemverUnsupported},
 		{"event bound", make([]semverEvent, maxSemverEvents+1), errSemverUnsupported},
 		{"version bound", []semverEvent{{Introduced: &long}}, errSemverUnsupported},
 	} {
@@ -102,6 +101,8 @@ func matchesAnySemver(t *testing.T, intervals []semverInterval, raw string) bool
 func FuzzSemverRange(f *testing.F) {
 	f.Add(`{"type":"SEMVER","events":[{"introduced":"0"},{"fixed":"1.0.0"}]}`)
 	f.Add(`{"type":"SEMVER","events":[{"introduced":"1.0.0"},{"last_affected":"1.0.0"}]}`)
+	f.Add(`{"type":"SEMVER","events":[{"limit":"1.0.0"},{"introduced":"1.0.0"}]}`)
+	f.Add(`{"type":"SEMVER","events":[{"limit":"1.0.0"},{"introduced":"0"},{"limit":"*"}]}`)
 	f.Add(`{"type":"GIT","events":[{"introduced":"0"}]}`)
 	f.Add(`{"type":"SEMVER","events":[{"introduced":"0","fixed":null}]}`)
 	f.Fuzz(func(t *testing.T, input string) {
@@ -109,8 +110,48 @@ func FuzzSemverRange(f *testing.F) {
 		if err != nil && len(windows) > 0 {
 			t.Fatal("partial intervals on error")
 		}
-		if err == nil && len(windows) == 0 {
-			t.Fatal("accepted a range with no intervals")
+		for _, window := range windows {
+			if !window.unboundedStart && !window.contains(window.lower) {
+				t.Fatal("compiled interval excludes its introduction")
+			}
 		}
 	})
+}
+
+func TestOSVSemverLimits(t *testing.T) {
+	zero, one, two, three, infinity := semverStartSentinel, semverTestOne, semverTestTwo, semverTestThree, semverInfinity
+	invalid := "v2.0.0"
+	for _, tc := range []struct {
+		name    string
+		events  []semverEvent
+		matches []string
+		misses  []string
+		want    error
+	}{
+		{"multiple limits", []semverEvent{{Limit: &three}, {Introduced: &one}, {Limit: &two}}, []string{"2.5.0", "3.0.0-rc.1"}, []string{"0.9.9", "3.0.0"}, nil},
+		{"unbounded sentinel after a limit", []semverEvent{{Limit: &two}, {Introduced: &zero}}, []string{"0.0.0-rc.1"}, []string{"2.0.0+build"}, nil},
+		{"infinity wins", []semverEvent{{Limit: &infinity}, {Limit: &one}, {Introduced: &two}}, []string{"9.0.0"}, []string{"1.0.0"}, nil},
+		{"last affected tie is exclusive", []semverEvent{{Introduced: &one}, {LastAffected: &two}, {Limit: &two}}, []string{"1.9.9"}, []string{"2.0.0"}, nil},
+		{"earlier fix wins", []semverEvent{{Limit: &three}, {Introduced: &one}, {Fixed: &two}}, []string{"1.5.0"}, []string{"2.0.0"}, nil},
+		{"fully clipped", []semverEvent{{Limit: &one}, {Introduced: &one}, {LastAffected: &two}}, nil, []string{"1.0.0", "2.0.0"}, nil},
+		{"invalid bound after infinity", []semverEvent{{Limit: &infinity}, {Introduced: &zero}, {Limit: &invalid}}, nil, nil, errSemverMalformed},
+		{"limit without introduction", []semverEvent{{Limit: &one}}, nil, nil, errSemverMalformed},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			windows, err := readSemverIntervals(tc.events)
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("got %v; want %v", err, tc.want)
+			}
+			for _, raw := range tc.matches {
+				if !matchesAnySemver(t, windows, raw) {
+					t.Errorf("missed %s", raw)
+				}
+			}
+			for _, raw := range tc.misses {
+				if matchesAnySemver(t, windows, raw) {
+					t.Errorf("unexpected match %s", raw)
+				}
+			}
+		})
+	}
 }

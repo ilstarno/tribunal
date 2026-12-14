@@ -19,7 +19,7 @@ func (i semverInterval) contains(version semver.Version) bool {
 	switch i.end {
 	case semverOpen:
 		return true
-	case semverFixed:
+	case semverFixed, semverLimit:
 		return semver.Compare(version, i.upper) < 0
 	case semverLastAffected:
 		return semver.Compare(version, i.upper) <= 0

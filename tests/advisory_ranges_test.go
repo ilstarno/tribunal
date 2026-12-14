@@ -87,7 +87,6 @@ func TestAdvisoryUnevaluatedRangesKeepExactEvidence(t *testing.T) {
 		strings.Replace(rangeCatalog, `"SEMVER"`, `"ECOSYSTEM"`, 1),
 		strings.Replace(rangeCatalog, `"SEMVER"`, `"GIT"`, 1),
 		strings.Replace(rangeCatalog, `"SEMVER"`, `"FUTURE"`, 1),
-		strings.Replace(rangeCatalog, `{"fixed":"1.0.0"}`, `{"limit":"1.0.0"}`, 1),
 		strings.Replace(rangeCatalog, `{"introduced":"0"},{"fixed":"1.0.0"}`, `{"fixed":"1.0.0"},{"introduced":"0"}`, 1),
 		strings.Replace(rangeCatalog, `{"introduced":"2.0.0"},{"fixed":"3.0.0"}`, `{"fixed":"3.0.0"},{"introduced":"2.0.0"}`, 1),
 	} {

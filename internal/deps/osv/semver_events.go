@@ -61,7 +61,7 @@ func (e semverEvent) value() (semverBound, string, error) {
 	if kind == semverOpen {
 		return semverOpen, "", errSemverMalformed
 	}
-	if kind == semverLimit || len(result) > maxSemverVersionBytes {
+	if len(result) > maxSemverVersionBytes {
 		return semverOpen, "", errSemverUnsupported
 	}
 	return kind, result, nil
@@ -75,35 +75,59 @@ func readSemverIntervals(events []semverEvent) ([]semverInterval, error) {
 		return nil, errSemverUnsupported
 	}
 	ordered := make([]parsedSemverEvent, 0, len(events))
-	for i, event := range events {
+	var limits semverLimits
+	for position, event := range events {
 		current, err := event.parse()
 		if err != nil {
-			return nil, fmt.Errorf("OSV SEMVER event %d: %w", i+1, err)
+			return nil, fmt.Errorf("OSV SEMVER event %d: %w", position+1, err)
 		}
-		if i > 0 && current.sentinel && ordered[0].sentinel {
-			return nil, fmt.Errorf("OSV SEMVER event %d repeats the start sentinel: %w", i+1, errSemverMalformed)
+		current.position = position + 1
+		if current.kind == semverLimit {
+			limits.add(current)
+			continue
 		}
-		if i > 0 && (current.sentinel || !ordered[i-1].sentinel && semver.Compare(current.version, ordered[i-1].version) < 0) {
-			return nil, fmt.Errorf("OSV SEMVER event %d out of order: %w", i+1, errSemverUnsupported)
+		if err := validateSemverOrder(ordered, current); err != nil {
+			return nil, fmt.Errorf("OSV SEMVER event %d: %w", current.position, err)
 		}
 		ordered = append(ordered, current)
 	}
+	if len(ordered) == 0 {
+		return nil, errSemverMalformed
+	}
 	var builder semverRangeBuilder
-	for i, current := range ordered {
+	for _, current := range ordered {
 		if err := builder.add(current); err != nil {
-			return nil, fmt.Errorf("OSV SEMVER event %d: %w", i+1, err)
+			return nil, fmt.Errorf("OSV SEMVER event %d: %w", current.position, err)
 		}
 	}
 	if builder.pending {
 		builder.intervals = append(builder.intervals, builder.current)
 	}
-	return builder.intervals, nil
+	return limits.apply(builder.intervals), nil
+}
+
+func validateSemverOrder(ordered []parsedSemverEvent, current parsedSemverEvent) error {
+	if len(ordered) == 0 {
+		return nil
+	}
+	if current.sentinel {
+		if ordered[0].sentinel {
+			return fmt.Errorf("repeated start sentinel: %w", errSemverMalformed)
+		}
+		return fmt.Errorf("out of order: %w", errSemverUnsupported)
+	}
+	previous := ordered[len(ordered)-1]
+	if !previous.sentinel && semver.Compare(current.version, previous.version) < 0 {
+		return fmt.Errorf("out of order: %w", errSemverUnsupported)
+	}
+	return nil
 }
 
 type parsedSemverEvent struct {
 	kind     semverBound
 	version  semver.Version
 	sentinel bool
+	position int
 }
 
 type semverRangeBuilder struct {
@@ -117,6 +141,9 @@ func (e semverEvent) parse() (parsedSemverEvent, error) {
 	kind, raw, err := e.value()
 	if err != nil {
 		return parsedSemverEvent{}, err
+	}
+	if kind == semverLimit && raw == semverInfinity {
+		return parsedSemverEvent{kind: kind, sentinel: true}, nil
 	}
 	if raw == semverStartSentinel {
 		if kind != semverIntroduced {

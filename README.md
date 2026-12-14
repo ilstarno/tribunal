@@ -98,7 +98,7 @@ To include supported OSV semantic-version ranges for npm or crates.io, add `--se
 ./tribunal advisories --semver cargo Cargo.lock < local-osv.json
 ~~~
 
-Without the flag, the JSON and exact-version behavior are unchanged. With it, the version 2 report distinguishes listed versions from range matches. It marks unsupported package-scoped ranges as unevaluated. Matches use the package name and version; an npm lockfile match does not verify the registry that supplied the package. Neither mode establishes runtime use or guarantees the snapshot is complete or current.
+Without the flag, the JSON and exact-version behavior are unchanged. With it, the version 2 report distinguishes listed versions from range matches. A finite advisory `limit` is exclusive; several limits use the highest, and a `*` limit leaves the timeline uncapped. It marks unsupported package-scoped ranges as unevaluated. Matches use the package name and version; an npm lockfile match does not verify the registry that supplied the package. Neither mode establishes runtime use or guarantees the snapshot is complete or current.
 
 ## Set up a coding tool
 
