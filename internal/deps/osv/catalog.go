@@ -210,6 +210,11 @@ func version(ecosystem, value string) string {
 	case deps.PyPI:
 		key, _ := deps.PyPIVersion(value)
 		return key
+	case deps.Packagist:
+		if key, ok := deps.ComposerVersion(value); ok {
+			return key
+		}
+		return value
 	default:
 		return value
 	}

@@ -91,3 +91,11 @@ exclusive fixes, reopened ranges, pre-release ordering, and a range below
 `0.0.0`. They check that a listed and range match are reported once with both
 reasons, that unsupported ranges remain visible, and that malformed ranges
 are rejected without a report. Default listed-version output stays at version 1.
+
+## Composer and Yarn Classic inventory
+
+The Composer fixtures distinguish a stable short release spelling from a
+different fourth component and reject missing development inventory and
+unsupported package sources. Yarn Classic fixtures coalesce grouped selectors,
+check package and version against canonical registry URL text, and reject
+unsupported locks without producing a partial report.

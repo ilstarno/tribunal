@@ -40,13 +40,17 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 
 ## Dependency advisories
 
-Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, and Gradle versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
+Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, and Yarn versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
 
 The Cargo adapter accepts the generated v3/v4 package-table form for crates.io. It validates the syntax of checksums but does not authenticate artifacts, resolve dependency edges, or match local packages against public identities. It rejects explicit sources outside crates.io. The NuGet adapter reads resolved package records across target frameworks; it deduplicates equivalent IDs and versions without treating requested ranges as installed versions. It applies [NuGet package version normalization](https://learn.microsoft.com/nuget/concepts/package-versioning) to matching keys, keeping the recorded spelling in output. Lockfiles alone do not identify a NuGet feed; a private package with the same ID and version can share a matching key.
 
 The Python adapter accepts a plain UTF-8 requirements file containing simple exact pins, not a pip execution plan. It matches [normalized PyPI names](https://packaging.python.org/en/latest/specifications/name-normalization/) and [PEP 440 version identities](https://packaging.python.org/en/latest/specifications/version-specifiers/) on both sides. Local build labels remain distinct from public versions; an exact advisory list is not a pip version specifier. The adapter does not evaluate markers, includes, hashes, or dependency resolution.
 
 The [Gradle adapter](https://docs.gradle.org/current/userguide/dependency_locking.html) reads one generated unified lockfile and exports recorded Maven package IDs and versions. Distinct locked versions in disjoint configurations remain distinct. It rejects conflicting versions in one configuration and dynamic selectors. It does not infer repository or artifact identity, process Gradle scripts, or combine project lockfiles.
+
+The Composer reader uses the lockfile’s runtime and development package lists and matches stable numeric versions using [Composer’s four-part release identity](https://github.com/composer/semver/blob/main/src/VersionParser.php). It rejects unavailable development inventory, paths, aliases, and versions outside the stable subset. A name and version are not repository or artifact provenance.
+
+The [Yarn Classic reader](https://classic.yarnpkg.com/en/docs/yarn-lock) treats grouped selectors as one lock entry and matches its recorded npm version, not the selector’s range. The tarball URL must use the canonical public npm or Yarn registry hostname and name the same package and version. This validates the lock text, not ownership, artifact integrity, or what a server would deliver. It does not follow the URL. Modern Yarn is a different format.
 
 The default version 1 report checks listed versions only. The opt-in version 2 report also checks ordered [OSV SEMVER intervals](https://ossf.github.io/osv-schema/#affectedranges-events-field) for npm and crates.io. Introductions are inclusive, fixes exclusive, and last-affected endpoints inclusive. An initial `introduced: "0"` starts below every version, including pre-releases of `0.0.0`. Only range ordering ignores build metadata. Matching ranges and listed versions are combined by advisory ID, with each source recorded in `basis`.
 
