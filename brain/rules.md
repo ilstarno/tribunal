@@ -15,5 +15,7 @@ These checks describe literal source syntax. Findings remain unverified until a 
 | `c.security.unbounded-gets`, `cpp.security.unbounded-gets` | A direct call written as `gets`, or one of its standard qualified C++ forms. | The declaration that a particular identifier resolves to. |
 | `csharp.security.certificate-verification-disabled` | Explicit selection of the accept-any-certificate callback on an HTTP handler. | Which connections use the callback. |
 | `react.security.raw-html-review` | An explicit JSX raw HTML prop. | Whether the content was sanitized or comes from a trusted source. |
+| `apex.security.explicit-without-sharing` | An Apex class declaration explicitly opting out of record sharing. [Apex sharing rules](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-security-sharing-rules.html) | Whether a given caller can access records it should not see. |
+| `abap.security.native-sql-review` | An ABAP Native SQL block beginning with the standalone `EXEC SQL.` statement. [SAP Native SQL notes](https://help.sap.com/docs/abap-cloud/abap-keywords-standard-abap/rules-for-accessing-abap-managed-database-objects?locale=en-US) | Whether client handling or data boundaries are already enforced in the block. |
 
 The [language matrix](languages.md) lists the supported source formats. The scanner skips symlinks, `.git`, `vendor`, and `_test.go`. Files, recursion depth, directory entries, total source bytes, and findings are bounded. Invalid source or a reached limit makes the scan fail rather than emit a partial docket.

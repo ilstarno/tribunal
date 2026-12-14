@@ -10,6 +10,8 @@
 | Rust | Selected reqwest builders explicitly accepting invalid certificates. |
 | C, C++ | Direct calls to the unbounded `gets` API, with C++ qualified forms. |
 | C# | Explicit selection of the accept-any-certificate callback. |
+| Salesforce Apex | Explicit `without sharing` class declarations. |
+| SAP ABAP | A bounded statement check for Native SQL blocks marked by `EXEC SQL`; not a full ABAP parser. |
 
 Any source language can enter the same review through a direct, checkout-relative SARIF finding. Native checks and imported findings are separate capabilities. A parser landing is not a claim that all weakness families are covered.
 

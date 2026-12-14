@@ -116,9 +116,12 @@ func (s *walkState) inspectFile(ctx context.Context, name string, entry fs.DirEn
 		return errCheckoutLimit
 	}
 	var found []finding
-	if kind == goSource {
+	switch kind {
+	case goSource:
 		found, err = inspectSource(ctx, name, src)
-	} else {
+	case abapSource:
+		found, err = inspectABAP(ctx, name, src)
+	default:
 		found, err = inspectStructured(ctx, name, src, kind)
 	}
 	if err != nil {

@@ -21,32 +21,37 @@ const (
 	cSource
 	cppSource
 	csharpSource
+	apexSource
+	abapSource
 )
 
 const (
-	pythonSuffix     = ".py"
-	javascriptSuffix = ".js"
-	javascriptModule = ".mjs"
-	javascriptCommon = ".cjs"
-	typescriptSuffix = ".ts"
-	typescriptModule = ".mts"
-	typescriptCommon = ".cts"
-	jsxSuffix        = ".jsx"
-	javaSuffix       = ".java"
-	kotlinSuffix     = ".kt"
-	kotlinScript     = ".kts"
-	rustSuffix       = ".rs"
-	cSuffix          = ".c"
-	commonHeader     = ".h"
-	cppSuffix        = ".cpp"
-	cppAlt           = ".cc"
-	cppLegacy        = ".cxx"
-	cppUpper         = ".C"
-	cppHeader        = ".hpp"
-	cppHeaderAlt     = ".hh"
-	cppHeaderLegacy  = ".hxx"
-	csharpSuffix     = ".cs"
-	typescriptReact  = ".tsx"
+	pythonSuffix      = ".py"
+	javascriptSuffix  = ".js"
+	javascriptModule  = ".mjs"
+	javascriptCommon  = ".cjs"
+	typescriptSuffix  = ".ts"
+	typescriptModule  = ".mts"
+	typescriptCommon  = ".cts"
+	jsxSuffix         = ".jsx"
+	javaSuffix        = ".java"
+	kotlinSuffix      = ".kt"
+	kotlinScript      = ".kts"
+	rustSuffix        = ".rs"
+	cSuffix           = ".c"
+	commonHeader      = ".h"
+	cppSuffix         = ".cpp"
+	cppAlt            = ".cc"
+	cppLegacy         = ".cxx"
+	cppUpper          = ".C"
+	cppHeader         = ".hpp"
+	cppHeaderAlt      = ".hh"
+	cppHeaderLegacy   = ".hxx"
+	apexClassSuffix   = ".cls"
+	apexTriggerSuffix = ".trigger"
+	abapSuffix        = ".abap"
+	csharpSuffix      = ".cs"
+	typescriptReact   = ".tsx"
 )
 
 func sourceLanguage(name string) language {
@@ -75,6 +80,10 @@ func sourceLanguage(name string) language {
 		return cppSource
 	case csharpSuffix:
 		return csharpSource
+	case apexClassSuffix, apexTriggerSuffix:
+		return apexSource
+	case abapSuffix:
+		return abapSource
 	default:
 		return unsupported
 	}
