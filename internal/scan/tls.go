@@ -5,14 +5,14 @@ import (
 	"strconv"
 )
 
-func tlsAliases(source *ast.File) map[string]struct{} {
+func importAliases(source *ast.File, importPath, defaultName string) map[string]struct{} {
 	aliases := make(map[string]struct{})
 	for _, imported := range source.Imports {
 		path, err := strconv.Unquote(imported.Path.Value)
-		if err != nil || path != tlsImport {
+		if err != nil || path != importPath {
 			continue
 		}
-		name := defaultTLSName
+		name := defaultName
 		if imported.Name != nil {
 			name = imported.Name.Name
 		}
@@ -23,9 +23,9 @@ func tlsAliases(source *ast.File) map[string]struct{} {
 	return aliases
 }
 
-func isTLSConfig(expr ast.Expr, aliases map[string]struct{}) bool {
+func qualifiedType(expr ast.Expr, aliases map[string]struct{}, name string) bool {
 	qualified, ok := ast.Unparen(expr).(*ast.SelectorExpr)
-	if !ok || qualified.Sel.Name != configType {
+	if !ok || qualified.Sel.Name != name {
 		return false
 	}
 	qualifier, ok := qualified.X.(*ast.Ident)

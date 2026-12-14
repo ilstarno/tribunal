@@ -29,22 +29,39 @@ func Go(ctx context.Context, path string, in io.Reader, out io.Writer) error {
 	if len(src) > maxSourceBytes {
 		return ErrSourceSize
 	}
-	locations := token.NewFileSet()
-	source, err := parser.ParseFile(locations, path, src, 0)
-	if err != nil {
-		return ErrSourceSyntax
-	}
-	findings, err := inspect(ctx, locations, path, source)
+	findings, err := inspectSource(ctx, path, src)
 	if err != nil {
 		return err
 	}
 	return json.MarshalWrite(out, docket{Findings: findings})
 }
 
+func inspectSource(ctx context.Context, path string, src []byte) ([]finding, error) {
+	locations := token.NewFileSet()
+	source, err := parser.ParseFile(locations, path, src, 0)
+	if err != nil {
+		return nil, ErrSourceSyntax
+	}
+	return inspect(ctx, locations, path, source)
+}
+
 func inspect(ctx context.Context, locations *token.FileSet, path string, source *ast.File) ([]finding, error) {
 	findings := make([]finding, 0)
-	aliases := tlsAliases(source)
+	tls := importAliases(source, tlsImport, defaultTLSName)
+	http := importAliases(source, httpImport, httpPackage)
+	rsa := importAliases(source, rsaImport, rsaPackage)
 	var scanErr error
+	add := func(rule string, pos token.Pos) {
+		if scanErr != nil {
+			return
+		}
+		if len(findings) == maxFindings {
+			scanErr = ErrFindingsLimit
+			return
+		}
+		line := locations.PositionFor(pos, false).Line
+		findings = append(findings, finding{Rule: rule, Path: path, Line: line})
+	}
 	ast.Inspect(source, func(node ast.Node) bool {
 		if scanErr != nil {
 			return false
@@ -52,20 +69,22 @@ func inspect(ctx context.Context, locations *token.FileSet, path string, source 
 		if scanErr = ctx.Err(); scanErr != nil {
 			return false
 		}
-		lit, ok := node.(*ast.CompositeLit)
-		if !ok || !isTLSConfig(lit.Type, aliases) {
-			return true
-		}
-		for _, elem := range lit.Elts {
-			if !skipsVerification(elem) {
-				continue
+		switch n := node.(type) {
+		case *ast.CompositeLit:
+			if qualifiedType(n.Type, tls, configType) {
+				for _, expr := range n.Elts {
+					if skipsVerification(expr) {
+						add(ruleTLSVerificationDisabled, expr.Pos())
+					}
+				}
 			}
-			if len(findings) == maxFindings {
-				scanErr = ErrFindingsLimit
-				return false
+			if missingHeaderTimeout(n, http) {
+				add(ruleUnboundedHeader, n.Pos())
 			}
-			line := locations.PositionFor(elem.Pos(), false).Line
-			findings = append(findings, finding{Rule: ruleTLSVerificationDisabled, Path: path, Line: line})
+		case *ast.CallExpr:
+			if shortRSAKey(n, rsa) {
+				add(ruleShortRSAKey, n.Pos())
+			}
 		}
 		return true
 	})

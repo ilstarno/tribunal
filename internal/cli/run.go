@@ -13,6 +13,7 @@ type command string
 
 const scanGo command = "scan-go"
 const scanArguments = 2
+const scanCheckout command = "scan"
 const discover command = "capabilities"
 
 const (
@@ -23,7 +24,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal capabilities | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal capabilities | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -37,6 +38,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = capabilities(out)
+	case scanCheckout:
+		if len(args) != scanArguments {
+			return showUsage(stderr)
+		}
+		err = scan.Checkout(ctx, args[1], out)
 	case scanGo:
 		if len(args) != scanArguments {
 			return showUsage(stderr)

@@ -15,6 +15,7 @@ const (
 func capabilities(out io.Writer) error {
 	actions := []operation{
 		{Name: discover, Input: noInput, Output: contractJSON},
+		{Name: scanCheckout, Arguments: []string{checkoutArg}, Input: noInput, Output: docketJSON},
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: replay, Input: journalNDJSON, Output: reportJSON},

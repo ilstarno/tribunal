@@ -41,10 +41,10 @@
       <p>The journal directory must exist outside the checkout. Tribunal does not overwrite a journal. A completed review can contain unverified findings.</p>
     </section>
     <section class="chapter" id="scan">
-      <h2>Check a Go source file</h2>
-      <p>Tribunal can produce a docket for one source file. It checks for certificate verification explicitly switched off in a <code>crypto/tls.Config</code> literal.</p>
-      <pre><code>./tribunal scan-go src/client.go &lt; checkout/src/client.go &gt; findings.json</code></pre>
-      <p>Use the resulting docket with <code>verify</code>. The check does not execute the source or establish that the configuration is used in production.</p>
+      <h2>Scan a Go checkout</h2>
+      <p>The checkout scan looks for disabled TLS certificate verification, missing HTTP header timeouts, and small RSA key sizes. It writes a docket without running the code.</p>
+      <pre><code>./tribunal scan checkout &gt; findings.json</code></pre>
+      <p>Use the docket with <code>verify</code>. Go test files, vendor directories, and symlinks are skipped. To review just one source file, use <code>tribunal scan-go PATH</code> and pass the file on standard input.</p>
     </section>
     <section class="chapter" id="replay">
       <h2>Replay the review</h2>

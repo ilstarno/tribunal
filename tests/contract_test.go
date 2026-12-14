@@ -38,10 +38,10 @@ func TestCapabilitiesContract(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &manifest, json.RejectUnknownMembers(true)); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Version != contractVersion || len(manifest.Commands) != 4 || manifest.ExitCodes["usage"] != 2 {
+	if manifest.Version != contractVersion || len(manifest.Commands) != 5 || manifest.ExitCodes["usage"] != 2 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, "scan-go", "verify", "replay"} {
+	for i, expected := range []string{capabilityCommand, "scan", "scan-go", "verify", "replay"} {
 		got := manifest.Commands[i]
 		if got.Name != expected || got.Input == "" || got.Output == "" || ((expected == "verify") != (len(got.Writes) == 1)) {
 			t.Fatal(stdout.String())

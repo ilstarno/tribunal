@@ -38,3 +38,7 @@
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
 - Contract tests check command names, exit codes, file-write declarations, and extra-argument rejection.
 - Vendor clients were not installed or exercised. Integration uses their normal local command execution, not a vendor-specific skill.
+
+## Checkout scanning
+
+The synthetic checkout test asserts all three rule IDs, checks their file references through a journal and exact replay, then requires an empty docket after the three changes. Other tests check skipped paths, missing data, scan bounds, and failure without partial output.
