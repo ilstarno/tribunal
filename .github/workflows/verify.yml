@@ -96,6 +96,11 @@ jobs:
                 ;;
             esac
           done < <(git ls-files -z)
+      - name: Fetch checksum-pinned dependencies
+        run: go mod download
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
       - run: go mod verify
       - run: go vet ./...
       - run: go test -count=1 ./...
@@ -126,7 +131,7 @@ jobs:
           cmp "$smoke/report.json" "$smoke/replayed.json"
       - name: Archive verified executable
         if: github.event_name == 'push'
-        run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md
+        run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md THIRD_PARTY_NOTICES
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name == 'push'
         with:

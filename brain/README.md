@@ -8,7 +8,9 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Decisions](decisions.md) | Revisiting a design choice or considering a new dependency. |
 | [Client matrix](clients.md) | Verifying compatibility and finding official visual references. |
 | [Consultation](consultation.md) | Connecting a local review client or validating proposal handling. |
+| [Language coverage](languages.md) | Separating built-in checks from imported findings. |
 | [Rules](rules.md) | Adding a check or interpreting a finding. |
+| [Authorization proof](policy-proof.md) | Checking finite policy rules and interpreting a counterexample. |
 | [Verification](verification.md) | Assessing coverage or preparing a promotion. |
 
 The [README](../README.md) is the user guide. [AGENTS.md](../AGENTS.md) gives contributors the rules. The handbook explains design decisions and links to evidence rather than repeating either document.

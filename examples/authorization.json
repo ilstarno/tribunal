@@ -1,0 +1,10 @@
+{
+  "roles": ["viewer", "editor"],
+  "actions": ["read", "change"],
+  "required_allow": [
+    {"role": "viewer", "action": "read", "relation": "same-tenant"}
+  ],
+  "modeled_allow": [
+    {"role": "viewer", "action": "read", "relation": "same-tenant"}
+  ]
+}

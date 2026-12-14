@@ -6,13 +6,15 @@ package cli
 type stream string
 
 const (
-	noInput       stream = "none"
-	goSource      stream = "go-source"
-	docketJSON    stream = "tribunal-docket-json"
-	reportJSON    stream = "tribunal-report-json"
-	journalNDJSON stream = "tribunal-journal-ndjson"
-	contractJSON  stream = "tribunal-contract-json"
-	sarifJSON     stream = "sarif-2.1.0-json"
-	proposalLine  stream = "tribunal-review-proposal-ndjson"
-	consultLines  stream = "tribunal-consultation-ndjson"
+	noInput               stream = "none"
+	goSource              stream = "go-source"
+	docketJSON            stream = "tribunal-docket-json"
+	reportJSON            stream = "tribunal-report-json"
+	journalNDJSON         stream = "tribunal-journal-ndjson"
+	contractJSON          stream = "tribunal-contract-json"
+	sarifJSON             stream = "sarif-2.1.0-json"
+	policyModelJSON       stream = "tribunal-authorization-model-json"
+	policyCertificateJSON stream = "tribunal-authorization-certificate-json"
+	proposalLine          stream = "tribunal-review-proposal-ndjson"
+	consultLines          stream = "tribunal-consultation-ndjson"
 )

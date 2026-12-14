@@ -88,16 +88,17 @@ func (s *walkState) visit(ctx context.Context, parent string, entry fs.DirEntry,
 	if entry.IsDir() {
 		return s.walk(ctx, name, depth+1)
 	}
-	if !strings.HasSuffix(child, goSuffix) || strings.HasSuffix(child, testSuffix) {
+	kind := sourceLanguage(child)
+	if kind == unsupported || strings.HasSuffix(child, testSuffix) {
 		return nil
 	}
-	if err := s.inspectFile(ctx, name, entry); err != nil {
+	if err := s.inspectFile(ctx, name, entry, kind); err != nil {
 		return fmt.Errorf("scan %q: %w", name, err)
 	}
 	return nil
 }
 
-func (s *walkState) inspectFile(ctx context.Context, name string, entry fs.DirEntry) error {
+func (s *walkState) inspectFile(ctx context.Context, name string, entry fs.DirEntry, kind language) error {
 	s.files++
 	if s.files > maxCheckoutFiles {
 		return errCheckoutLimit
@@ -114,7 +115,12 @@ func (s *walkState) inspectFile(ctx context.Context, name string, entry fs.DirEn
 	if s.bytes > maxCheckoutBytes {
 		return errCheckoutLimit
 	}
-	found, err := inspectSource(ctx, name, src)
+	var found []finding
+	if kind == goSource {
+		found, err = inspectSource(ctx, name, src)
+	} else {
+		found, err = inspectStructured(ctx, name, src, kind)
+	}
 	if err != nil {
 		return err
 	}

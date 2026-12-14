@@ -4,11 +4,11 @@
 
 Tribunal is a local security review harness. It takes findings from the command line, checks which files they point to, and saves a record you can replay. The review doesn't upload source, run code from your checkout, or edit it.
 
-Tribunal is written in Go. The built-in scanner currently checks Go source; findings from other languages enter the same review through SARIF. The Go scanner checks a checkout for certificate verification deliberately disabled, HTTP server literals with no explicit header-read deadline, and literal RSA key sizes below 2,048 bits. These are source observations, not proof of what runs in production.
+Tribunal is written in Go. In one checkout it can check Go, Python, JavaScript, TypeScript, and TSX source. SARIF findings from other languages enter the same review. The [rule catalog](brain/rules.md) shows what each check looks for.
 
 ## Try it
 
-Build from the `dev` branch with Go 1.27. No third-party Go modules are required.
+Build from the `dev` branch with Go 1.27. The build fetches the pinned syntax parser; the resulting executable runs offline.
 
 ~~~sh
 git clone --branch dev https://github.com/ilstarno/tribunal.git
@@ -38,7 +38,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 
 | Command | What it does |
 | --- | --- |
-| `scan CHECKOUT` | Inspects Go source in a checkout and writes a findings docket. |
+| `scan CHECKOUT` | Checks supported source files in a checkout and writes a findings docket. |
 | `scan-go PATH` | Reads one Go file from standard input and writes a findings docket. |
 | `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
@@ -60,6 +60,10 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 ## Review a finding interactively
 
 `tribunal consult RULE PATH LINE` writes a case request, reads one proposal, and returns a record marked `needs-human-review`. Your tool can send the request to a model it already uses and pass the reply back. Tribunal sends nothing itself and never applies the proposal. The [integration protocol](brain/consultation.md) defines the exact payload.
+
+## Check authorization logic
+
+`tribunal prove-policy < examples/authorization.json` compares the required and modeled permission rules for every role, action, and tenant relationship in the file. It produces a model-bound result or names a mismatching decision. See [what the proof covers](brain/policy-proof.md).
 
 ## Boundaries
 
