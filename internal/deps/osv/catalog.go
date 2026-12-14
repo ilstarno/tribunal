@@ -34,7 +34,7 @@ var (
 	errLimits   = errors.New("advisory scan exceeds limits")
 )
 
-func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, out io.Writer) error {
+func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, out io.Writer, evaluate bool) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -52,18 +52,22 @@ func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, ou
 	if err := json.Unmarshal(data, &input); err != nil || len(input) == 0 || len(input) > maxRecords {
 		return errSnapshot
 	}
-	index, withdrawn, err := buildIndex(ctx, input)
+	index, withdrawn, err := buildIndex(ctx, input, evaluate)
 	if err != nil {
 		return err
 	}
-	results, err := collect(ctx, index, dependencies)
+	results, err := collect(ctx, index, dependencies, evaluate)
 	if err != nil {
 		return err
 	}
 	sum := sha256.Sum256(data)
+	revision, mode := reportVersion, listedVersions
+	if evaluate {
+		revision, mode = semverReportVersion, semverRanges
+	}
 	var encoded reportBuffer
 	if err := json.MarshalWrite(&encoded, report{
-		Version: reportVersion, Mode: listedVersions, SnapshotSHA256: hex.EncodeToString(sum[:]),
+		Version: revision, Mode: mode, SnapshotSHA256: hex.EncodeToString(sum[:]),
 		Records: len(input), Withdrawn: withdrawn, Results: results,
 	}); err != nil {
 		return err
@@ -75,10 +79,10 @@ func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, ou
 	return err
 }
 
-func buildIndex(ctx context.Context, records []advisory) (map[packageID]*listing, int, error) {
+func buildIndex(ctx context.Context, records []advisory, evaluate bool) (map[packageID]*listing, int, error) {
 	index := make(map[packageID]*listing)
 	seen := make(map[string]struct{}, len(records))
-	withdrawn, terms := 0, 0
+	withdrawn, terms, intervals := 0, 0, 0
 	for _, item := range records {
 		if err := ctx.Err(); err != nil {
 			return nil, 0, err
@@ -110,7 +114,7 @@ func buildIndex(ctx context.Context, records []advisory) (map[packageID]*listing
 			if terms > maxGroupedTerms {
 				return nil, 0, errLimits
 			}
-			if err := addScope(index, scope, match{ID: item.ID, Aliases: aliases}); err != nil {
+			if err := addScope(index, scope, match{ID: item.ID, Aliases: aliases}, evaluate, &intervals); err != nil {
 				return nil, 0, err
 			}
 		}
@@ -118,7 +122,7 @@ func buildIndex(ctx context.Context, records []advisory) (map[packageID]*listing
 	return index, withdrawn, nil
 }
 
-func addScope(index map[packageID]*listing, scope affected, item match) error {
+func addScope(index map[packageID]*listing, scope affected, item match, evaluate bool, intervals *int) error {
 	id := scope.Package
 	if !token(id.Ecosystem) || !token(id.Name) || len(scope.Versions)+len(scope.Ranges) == 0 {
 		return errSnapshot
@@ -132,7 +136,9 @@ func addScope(index map[packageID]*listing, scope affected, item match) error {
 		entry = &listing{versions: make(map[string]map[string]match)}
 		index[id] = entry
 	}
-	entry.ranges = entry.ranges || len(scope.Ranges) > 0
+	if err := entry.indexRanges(deps.Ecosystem(id.Ecosystem), scope.Ranges, item, evaluate, intervals); err != nil {
+		return err
+	}
 	for _, v := range scope.Versions {
 		if !token(v) {
 			return errSnapshot
@@ -151,9 +157,9 @@ func addScope(index map[packageID]*listing, scope affected, item match) error {
 	return nil
 }
 
-func collect(ctx context.Context, index map[packageID]*listing, dependencies []deps.Dependency) ([]result, error) {
+func collect(ctx context.Context, index map[packageID]*listing, dependencies []deps.Dependency, evaluate bool) ([]result, error) {
 	results := make([]result, 0, len(dependencies))
-	total := 0
+	total, checks := 0, 0
 	for _, dependency := range dependencies {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -161,10 +167,17 @@ func collect(ctx context.Context, index map[packageID]*listing, dependencies []d
 		item := result{Dependency: dependency, Matches: []match{}}
 		if entry := index[packageKey(packageID{Ecosystem: string(dependency.Ecosystem), Name: dependency.Name})]; entry != nil {
 			item.HasCatalogEntry = true
-			item.RangesNotEvaluated = entry.ranges
+			item.RangesNotEvaluated = entry.rangesNotEvaluated
 			matches := entry.versions[version(string(dependency.Ecosystem), dependency.Version)]
+			if evaluate {
+				var err error
+				matches, item.RangesNotEvaluated, err = entry.rangeMatches(dependency, matches, &checks)
+				if err != nil {
+					return nil, err
+				}
+			}
 			for _, found := range matches {
-				total += 1 + len(found.Aliases)
+				total += 1 + len(found.Aliases) + len(found.Basis)
 				if total > maxMatches {
 					return nil, errLimits
 				}

@@ -48,7 +48,11 @@ The Python adapter accepts a plain UTF-8 requirements file containing simple exa
 
 The [Gradle adapter](https://docs.gradle.org/current/userguide/dependency_locking.html) reads one generated unified lockfile and exports recorded Maven package IDs and versions. Distinct locked versions in disjoint configurations remain distinct. It rejects conflicting versions in one configuration and dynamic selectors. It does not infer repository or artifact identity, process Gradle scripts, or combine project lockfiles.
 
-The report carries the input snapshot digest, counts withdrawn records, and identifies dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.
+The default version 1 report checks listed versions only. The opt-in version 2 report also checks ordered [OSV SEMVER intervals](https://ossf.github.io/osv-schema/#affectedranges-events-field) for npm and crates.io. Introductions are inclusive, fixes exclusive, and last-affected endpoints inclusive. An initial `introduced: "0"` starts below every version, including pre-releases of `0.0.0`. Only range ordering ignores build metadata. Matching ranges and listed versions are combined by advisory ID, with each source recorded in `basis`.
+
+Unordered timelines, limit events, other package-scoped range types, and unsupported ecosystems remain unevaluated. This matcher requires affected scopes with package identities; it rejects package-less Git scopes. Invalid structures in a supported range fail before output. npm matching does not establish which registry supplied the package. Interval count and comparisons are bounded across the scan; hitting a bound fails without writing a partial report.
+
+Both modes carry the input snapshot digest, count withdrawn records, and identify dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.
 
 ## Scoped checkout walking
 

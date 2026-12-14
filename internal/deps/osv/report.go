@@ -4,8 +4,10 @@
 package osv
 
 const (
-	reportVersion  = 1
-	listedVersions = "listed-versions-only"
+	reportVersion       = 1
+	listedVersions      = "listed-versions-only"
+	semverReportVersion = 2
+	semverRanges        = "listed-versions-and-semver"
 )
 
 type report struct {

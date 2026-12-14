@@ -24,22 +24,22 @@ const (
 	manifestGradle = "gradle"
 )
 
-func Advisories(ctx context.Context, format, manifest string, in io.Reader, out io.Writer) error {
+func Advisories(ctx context.Context, request AdvisoryRequest, in io.Reader, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	read := manifestReader(format)
+	read := manifestReader(request.Format)
 	if read == nil {
-		return fmt.Errorf("unsupported dependency manifest format %q", format)
+		return fmt.Errorf("unsupported dependency manifest format %q", request.Format)
 	}
-	initial, err := os.Lstat(manifest)
+	initial, err := os.Lstat(request.Manifest)
 	if err != nil {
 		return fmt.Errorf("inspect manifest: %w", err)
 	}
 	if !initial.Mode().IsRegular() {
 		return fmt.Errorf("manifest must be a regular file")
 	}
-	file, err := os.Open(manifest)
+	file, err := os.Open(request.Manifest)
 	if err != nil {
 		return fmt.Errorf("open manifest: %w", err)
 	}
@@ -55,7 +55,7 @@ func Advisories(ctx context.Context, format, manifest string, in io.Reader, out 
 	if err != nil {
 		return fmt.Errorf("read dependency inventory: %w", err)
 	}
-	return osv.Write(ctx, in, inventory, out)
+	return osv.Write(ctx, in, inventory, out, request.Semver)
 }
 
 func SupportedManifest(format string) bool {

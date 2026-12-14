@@ -83,3 +83,11 @@ epochs, and unsupported requirement syntax. A separate comparison against
 PyPA packaging 26.4 covered 3,252 generated valid and invalid version strings.
 Linux amd64 runs bounded fuzzing
 over the four inventory parsers.
+
+## Opt-in advisory ranges
+
+The CLI fixtures exercise inclusive introductions and last-affected endpoints,
+exclusive fixes, reopened ranges, pre-release ordering, and a range below
+`0.0.0`. They check that a listed and range match are reported once with both
+reasons, that unsupported ranges remain visible, and that malformed ranges
+are rejected without a report. Default listed-version output stays at version 1.

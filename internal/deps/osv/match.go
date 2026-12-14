@@ -4,6 +4,7 @@
 package osv
 
 type match struct {
-	ID      string   `json:"id"`
-	Aliases []string `json:"aliases"`
+	ID      string       `json:"id"`
+	Aliases []string     `json:"aliases"`
+	Basis   []matchBasis `json:"basis,omitempty"`
 }

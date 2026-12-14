@@ -50,7 +50,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories (go\|npm\|cargo\|nuget\|pypi\|gradle) MANIFEST` | Matches exact dependency versions against a local OSV snapshot. |
+| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
@@ -88,7 +88,13 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | Python `requirements.txt` | Simple `name==version` declarations; requirements options, includes, markers and ranges are rejected. |
 | Gradle `gradle.lockfile` | Recorded Maven coordinates across the locked configurations in the supplied file. It does not identify the repository. |
 
-Zero matches does not establish safety: ranges and runtime use are not evaluated, and the snapshot may be incomplete or stale.
+To include supported OSV semantic-version ranges for npm or crates.io, add `--semver` before the format:
+
+~~~sh
+./tribunal advisories --semver cargo Cargo.lock < local-osv.json
+~~~
+
+Without the flag, the JSON and exact-version behavior are unchanged. With it, the version 2 report distinguishes listed versions from range matches. It marks unsupported package-scoped ranges as unevaluated. Matches use the package name and version; an npm lockfile match does not verify the registry that supplied the package. Neither mode establishes runtime use or guarantees the snapshot is complete or current.
 
 ## Set up a coding tool
 
