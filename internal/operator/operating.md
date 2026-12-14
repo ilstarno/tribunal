@@ -9,11 +9,10 @@ scanner, its rules, or its build to make a scan succeed.
 1. Run `tribunal doctor CHECKOUT` to check local access. Use the binary's
    `tribunal capabilities` output for supported commands. Keep the executable
    SHA-256 with the review if it needs to be reproduced.
-2. Run `tribunal scan CHECKOUT` and keep its docket outside the checkout, or
-   import a local SARIF report with `tribunal ingest-sarif`.
-3. Run `tribunal verify CHECKOUT JOURNAL` with the docket on standard input.
-   Use a new journal outside the checkout. A file reference is evidence, not a
-   final verdict.
+2. Run `tribunal review CHECKOUT JOURNAL` with a fresh journal outside the
+   checkout. For a local SARIF report, use `tribunal ingest-sarif` and then
+   pass the resulting docket to `tribunal verify CHECKOUT JOURNAL`.
+3. Review the recorded evidence. A file reference is not a final verdict.
 4. If the user asks for help with a finding, use `tribunal consult` to record a
    proposed change and a regression check. Keep source local unless the user has
    approved sharing it with the chosen provider. A proposal awaits review.

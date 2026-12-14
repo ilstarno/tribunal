@@ -4,7 +4,7 @@
 
 Tribunal is a local security review harness. It takes findings from the command line, checks which files they point to, and saves a record you can replay. The review doesn't upload source, run code from your checkout, or edit it.
 
-Tribunal is written in Go. In one checkout it can check Go, Python, JavaScript, TypeScript, and TSX source. SARIF findings from other languages enter the same review. The [rule catalog](brain/rules.md) shows what each check looks for.
+Tribunal is written in Go. In one checkout it can check Go, Python, Java, Kotlin, Rust, C, C++, C#, JavaScript, and TypeScript, including React JSX and TSX. SARIF findings from other languages enter the same review. The [rule catalog](brain/rules.md) shows what each check looks for.
 
 ## Try it
 
@@ -22,13 +22,12 @@ import "crypto/tls"
 var clientTLS = &tls.Config{InsecureSkipVerify: true}
 END
 
-./tribunal scan checkout > findings.json
-./tribunal verify checkout review.ndjson < findings.json > report.json
+./tribunal review checkout review.ndjson > report.json
 ./tribunal replay < review.ndjson > replayed.json
 cmp report.json replayed.json
 ~~~
 
-The report points to `src/client.go:3` with rule `go.security.tls-verification-disabled`. It marks the file reference present and leaves the verdict **unverified**. Remove the setting and rerun `scan`; the finding clears. A successful command means the review ran, not that the checkout is secure.
+The report points to `src/client.go:3` with rule `go.security.tls-verification-disabled`. It marks the file reference present and leaves the verdict **unverified**. Remove the setting and rerun `review` with a new journal filename; the finding clears. A successful command means the review ran, not that the checkout is secure.
 
 On Windows, build in Command Prompt with `set "CGO_ENABLED=0"` followed by `go build -o tribunal.exe .\cmd\tribunal`. Use `tribunal.exe` with the same subcommands and compare reports with `fc /b report.json replayed.json`.
 
@@ -38,6 +37,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 
 | Command | What it does |
 | --- | --- |
+| `review CHECKOUT JOURNAL` | Scans the checkout and records its review in one command. |
 | `scan CHECKOUT` | Checks supported source files in a checkout and writes a findings docket. |
 | `scan-go PATH` | Reads one Go file from standard input and writes a findings docket. |
 | `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |

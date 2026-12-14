@@ -3,7 +3,8 @@
 ## What runs today
 
 ~~~text
-Go checkout -> scan -> findings docket
+checkout -> review -> findings docket -> evidence -> journal and report
+checkout -> scan -> findings docket
 Go file on stdin -> scan-go -> findings docket
 findings docket -> verify -> file-reference check -> journal -> JSON report
 completed journal -> replay -> JSON report

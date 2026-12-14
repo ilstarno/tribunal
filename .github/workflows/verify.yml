@@ -129,6 +129,10 @@ jobs:
           grep -Fq '"reference":"file-present"' "$smoke/report.json"
           "$bin" replay < "$smoke/review.ndjson" > "$smoke/replayed.json"
           cmp "$smoke/report.json" "$smoke/replayed.json"
+          "$bin" review "$smoke/checkout" "$smoke/one-step.ndjson" > "$smoke/one-step.json"
+          grep -Fq '"reference":"file-present"' "$smoke/one-step.json"
+          "$bin" replay < "$smoke/one-step.ndjson" > "$smoke/one-step-replay.json"
+          cmp "$smoke/one-step.json" "$smoke/one-step-replay.json"
       - name: Archive verified executable
         if: github.event_name == 'push'
         run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md THIRD_PARTY_NOTICES
