@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ilstarno/tribunal/internal/deps/lockyaml"
 )
 
 func pnpmSyntheticLock() string {
@@ -105,7 +107,7 @@ func TestPNPMRejectsUnsupportedWithoutPartialRows(t *testing.T) {
 }
 
 func TestPNPMBounds(t *testing.T) {
-	got, err := ReadPNPM(strings.NewReader(strings.Repeat(" ", pnpmMaxInputBytes+1)))
+	got, err := ReadPNPM(strings.NewReader(strings.Repeat(" ", lockyaml.MaxBytes+1)))
 	if !errors.Is(err, ErrPNPMLimit) || got != nil {
 		t.Fatalf("inventory: %+v; error: %v", got, err)
 	}

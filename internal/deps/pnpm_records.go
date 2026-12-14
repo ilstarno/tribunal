@@ -3,7 +3,11 @@
 
 package deps
 
-import "path"
+import (
+	"path"
+
+	"github.com/ilstarno/tribunal/internal/deps/lockyaml"
+)
 
 const (
 	pnpmSpecifierField       = "specifier"
@@ -31,17 +35,17 @@ const (
 
 type pnpmRecords struct {
 	packages  map[string]Dependency
-	snapshots map[string]pnpmValue
+	snapshots lockyaml.Value
 }
 
-func (r *pnpmRecords) readPackages(value pnpmValue) bool {
-	if !value.present {
+func (r *pnpmRecords) readPackages(value lockyaml.Value) bool {
+	if value.Kind() == lockyaml.Missing {
 		return true
 	}
-	if value.fields == nil {
+	if value.Kind() != lockyaml.Mapping {
 		return false
 	}
-	for coordinate, info := range value.fields {
+	for coordinate, info := range value.Fields() {
 		name, version, ok := pnpmPackageID(coordinate)
 		if !ok || !pnpmPackageInfo(info) {
 			return false
@@ -53,30 +57,30 @@ func (r *pnpmRecords) readPackages(value pnpmValue) bool {
 	return true
 }
 
-func (r *pnpmRecords) readSnapshots(value pnpmValue) bool {
-	if !value.present {
+func (r *pnpmRecords) readSnapshots(value lockyaml.Value) bool {
+	if value.Kind() == lockyaml.Missing {
 		return len(r.packages) == 0
 	}
-	if value.fields == nil {
+	if value.Kind() != lockyaml.Mapping {
 		return false
 	}
 	matched := make(map[string]bool)
-	for key, info := range r.snapshots {
+	for key, info := range r.snapshots.Fields() {
 		base, ok := pnpmSnapshotID(key)
-		if !ok || info.fields == nil ||
+		if !ok || info.Kind() != lockyaml.Mapping ||
 			!pnpmKeys(info, pnpmDependencies, pnpmOptionalDependencies, pnpmTransitivePeers, pnpmOptional) {
 			return false
 		}
 		if _, exists := r.packages[base]; !exists {
 			return false
 		}
-		if peers := info.fields[pnpmTransitivePeers]; peers.present && !pnpmList(peers, pnpmNameValid) {
+		if peers := info.Field(pnpmTransitivePeers); peers.Kind() != lockyaml.Missing && !pnpmList(peers, pnpmNameValid) {
 			return false
 		}
-		if optional := info.fields[pnpmOptional]; optional.present && !pnpmBool(optional) {
+		if optional := info.Field(pnpmOptional); optional.Kind() != lockyaml.Missing && !pnpmBool(optional) {
 			return false
 		}
-		if !r.references(info.fields[pnpmDependencies], false) || !r.references(info.fields[pnpmOptionalDependencies], false) {
+		if !r.references(info.Field(pnpmDependencies), false) || !r.references(info.Field(pnpmOptionalDependencies), false) {
 			return false
 		}
 		matched[base] = true
@@ -84,16 +88,16 @@ func (r *pnpmRecords) readSnapshots(value pnpmValue) bool {
 	return len(matched) == len(r.packages)
 }
 
-func (r *pnpmRecords) readImporters(value pnpmValue) bool {
-	if len(value.fields) == 0 {
+func (r *pnpmRecords) readImporters(value lockyaml.Value) bool {
+	if value.FieldCount() == 0 {
 		return false
 	}
-	for relative, importer := range value.fields {
-		if !pnpmImporterPath(relative) || importer.fields == nil ||
+	for relative, importer := range value.Fields() {
+		if !pnpmImporterPath(relative) || importer.Kind() != lockyaml.Mapping ||
 			!pnpmKeys(importer, pnpmDependencies, pnpmDevDependencies, pnpmOptionalDependencies) {
 			return false
 		}
-		for _, dependencies := range importer.fields {
+		for _, dependencies := range importer.Fields() {
 			if !r.references(dependencies, true) {
 				return false
 			}
@@ -102,44 +106,44 @@ func (r *pnpmRecords) readImporters(value pnpmValue) bool {
 	return true
 }
 
-func (r *pnpmRecords) references(value pnpmValue, importer bool) bool {
-	if !value.present {
+func (r *pnpmRecords) references(value lockyaml.Value, importer bool) bool {
+	if value.Kind() == lockyaml.Missing {
 		return true
 	}
-	if value.fields == nil {
+	if value.Kind() != lockyaml.Mapping {
 		return false
 	}
-	for name, entry := range value.fields {
+	for name, entry := range value.Fields() {
 		if !pnpmNameValid(name) {
 			return false
 		}
-		version := entry.text
+		version := pnpmText(entry)
 		if importer {
-			if entry.fields == nil || !pnpmKeys(entry, pnpmSpecifierField, pnpmResolvedVersionField) ||
-				!pnpmConstraint(entry.fields[pnpmSpecifierField].text) {
+			if entry.Kind() != lockyaml.Mapping || !pnpmKeys(entry, pnpmSpecifierField, pnpmResolvedVersionField) ||
+				!pnpmConstraint(pnpmText(entry.Field(pnpmSpecifierField))) {
 				return false
 			}
-			version = entry.fields[pnpmResolvedVersionField].text
+			version = pnpmText(entry.Field(pnpmResolvedVersionField))
 		}
 		if version == "" {
 			return false
 		}
-		if _, exists := r.snapshots[name+"@"+version]; !exists {
+		if r.snapshots.Field(name+"@"+version).Kind() == lockyaml.Missing {
 			return false
 		}
 	}
 	return true
 }
 
-func pnpmPackageInfo(info pnpmValue) bool {
-	if info.fields == nil {
+func pnpmPackageInfo(info lockyaml.Value) bool {
+	if info.Kind() != lockyaml.Mapping {
 		return false
 	}
-	resolution := info.fields[pnpmResolutionField]
-	if len(resolution.fields) != 1 || !pnpmIntegrity(resolution.fields[pnpmIntegrityField].text) {
+	resolution := info.Field(pnpmResolutionField)
+	if resolution.FieldCount() != 1 || !pnpmIntegrity(pnpmText(resolution.Field(pnpmIntegrityField))) {
 		return false
 	}
-	for key, value := range info.fields {
+	for key, value := range info.Fields() {
 		switch key {
 		case pnpmResolutionField:
 		case pnpmBundledField:
@@ -151,7 +155,7 @@ func pnpmPackageInfo(info pnpmValue) bool {
 				return false
 			}
 		case pnpmDeprecatedField:
-			if value.fields != nil || value.items != nil {
+			if value.Kind() != lockyaml.Scalar {
 				return false
 			}
 		case pnpmHasBinField:
@@ -173,44 +177,44 @@ func pnpmPackageInfo(info pnpmValue) bool {
 	return true
 }
 
-func pnpmPeerMetadata(value pnpmValue) bool {
-	if value.fields == nil {
+func pnpmPeerMetadata(value lockyaml.Value) bool {
+	if value.Kind() != lockyaml.Mapping {
 		return false
 	}
-	for name, meta := range value.fields {
-		if !pnpmNameValid(name) || len(meta.fields) != 1 || !pnpmBool(meta.fields[pnpmOptional]) {
+	for name, meta := range value.Fields() {
+		if !pnpmNameValid(name) || meta.FieldCount() != 1 || !pnpmBool(meta.Field(pnpmOptional)) {
 			return false
 		}
 	}
 	return true
 }
 
-func pnpmConstraints(value pnpmValue) bool {
-	if value.fields == nil {
+func pnpmConstraints(value lockyaml.Value) bool {
+	if value.Kind() != lockyaml.Mapping {
 		return false
 	}
-	for name, requirement := range value.fields {
-		if !pnpmNameValid(name) || !pnpmConstraint(requirement.text) {
+	for name, requirement := range value.Fields() {
+		if !pnpmNameValid(name) || !pnpmConstraint(pnpmText(requirement)) {
 			return false
 		}
 	}
 	return true
 }
 
-func pnpmList(value pnpmValue, allowed func(string) bool) bool {
-	if value.items == nil {
+func pnpmList(value lockyaml.Value, allowed func(string) bool) bool {
+	if value.Kind() != lockyaml.Sequence {
 		return false
 	}
-	for _, item := range value.items {
-		if !allowed(item.text) {
+	for item := range value.Items() {
+		if !allowed(pnpmText(item)) {
 			return false
 		}
 	}
 	return true
 }
 
-func pnpmBool(value pnpmValue) bool {
-	return value.text == pnpmTrue || value.text == pnpmFalse
+func pnpmBool(value lockyaml.Value) bool {
+	return pnpmText(value) == pnpmTrue || pnpmText(value) == pnpmFalse
 }
 
 func pnpmImporterPath(value string) bool {

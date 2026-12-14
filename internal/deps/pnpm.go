@@ -4,16 +4,13 @@
 package deps
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io"
 	"slices"
 	"strings"
-	"unicode/utf8"
 
-	gts "github.com/odvcencio/gotreesitter"
-	"github.com/odvcencio/gotreesitter/grammars/yaml"
+	"github.com/ilstarno/tribunal/internal/deps/lockyaml"
 )
 
 const (
@@ -24,12 +21,6 @@ const (
 	pnpmSnapshotsField    = "snapshots"
 	pnpmAutoPeersField    = "autoInstallPeers"
 	pnpmExcludeLinksField = "excludeLinksFromLockfile"
-	pnpmMaxInputBytes     = 8 << 20
-	pnpmMaxParserBytes    = 32 << 20
-	pnpmMaxParserMicros   = 5_000_000
-	pnpmMaxNodes          = 100_000
-	pnpmMaxDepth          = 64
-	pnpmMaxScalarBytes    = 4 << 10
 	pnpmVersion           = "9.0"
 )
 
@@ -39,59 +30,34 @@ var (
 )
 
 func ReadPNPM(in io.Reader) ([]Dependency, error) {
-	raw, err := io.ReadAll(io.LimitReader(in, pnpmMaxInputBytes+1))
+	raw, err := io.ReadAll(io.LimitReader(in, lockyaml.MaxBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("read pnpm lock: %w", err)
 	}
-	if len(raw) > pnpmMaxInputBytes {
+	doc, err := lockyaml.Parse(raw)
+	if errors.Is(err, lockyaml.ErrLimit) {
 		return nil, ErrPNPMLimit
 	}
-	if !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
-		return nil, ErrPNPMLock
-	}
-	doc, err := parsePNPM(raw)
 	if err != nil {
-		return nil, err
+		return nil, ErrPNPMLock
 	}
 	return pnpmInventory(doc)
 }
 
-func parsePNPM(raw []byte) (pnpmValue, error) {
-	parser := gts.NewParser(yaml.Language())
-	parser.SetMemoryBudgetBytes(pnpmMaxParserBytes)
-	parser.SetTimeoutMicros(pnpmMaxParserMicros)
-	tree, err := parser.Parse(raw)
-	if tree != nil {
-		defer tree.Release()
-	}
-	if err != nil || tree == nil {
-		return pnpmValue{}, ErrPNPMLock
-	}
-	if tree.ParseStoppedEarly() {
-		return pnpmValue{}, ErrPNPMLimit
-	}
-	root := tree.RootNode()
-	if root == nil || root.HasErrorOrMissing() || int(root.EndByte()) != len(raw) {
-		return pnpmValue{}, ErrPNPMLock
-	}
-	reader := pnpmYAML{raw: raw}
-	return reader.read(root, 0)
-}
-
-func pnpmInventory(doc pnpmValue) ([]Dependency, error) {
-	if doc.fields == nil || !pnpmKeys(doc, pnpmVersionField, pnpmSettingsField, pnpmImportersField, pnpmPackagesField, pnpmSnapshotsField) {
+func pnpmInventory(doc lockyaml.Value) ([]Dependency, error) {
+	if doc.Kind() != lockyaml.Mapping || !pnpmKeys(doc, pnpmVersionField, pnpmSettingsField, pnpmImportersField, pnpmPackagesField, pnpmSnapshotsField) {
 		return nil, ErrPNPMLock
 	}
-	if doc.fields[pnpmVersionField].text != pnpmVersion || !pnpmSettings(doc.fields[pnpmSettingsField]) {
+	if pnpmText(doc.Field(pnpmVersionField)) != pnpmVersion || !pnpmSettings(doc.Field(pnpmSettingsField)) {
 		return nil, ErrPNPMLock
 	}
 	inventory := pnpmRecords{
 		packages:  make(map[string]Dependency),
-		snapshots: doc.fields[pnpmSnapshotsField].fields,
+		snapshots: doc.Field(pnpmSnapshotsField),
 	}
-	if !inventory.readPackages(doc.fields[pnpmPackagesField]) ||
-		!inventory.readSnapshots(doc.fields[pnpmSnapshotsField]) ||
-		!inventory.readImporters(doc.fields[pnpmImportersField]) {
+	if !inventory.readPackages(doc.Field(pnpmPackagesField)) ||
+		!inventory.readSnapshots(doc.Field(pnpmSnapshotsField)) ||
+		!inventory.readImporters(doc.Field(pnpmImportersField)) {
 		return nil, ErrPNPMLock
 	}
 	rows := make([]Dependency, 0, len(inventory.packages))
@@ -104,8 +70,8 @@ func pnpmInventory(doc pnpmValue) ([]Dependency, error) {
 	return rows, nil
 }
 
-func pnpmKeys(value pnpmValue, names ...string) bool {
-	for key := range value.fields {
+func pnpmKeys(value lockyaml.Value, names ...string) bool {
+	for key := range value.Fields() {
 		if !slices.Contains(names, key) {
 			return false
 		}
@@ -113,17 +79,22 @@ func pnpmKeys(value pnpmValue, names ...string) bool {
 	return true
 }
 
-func pnpmSettings(value pnpmValue) bool {
-	if !value.present {
+func pnpmSettings(value lockyaml.Value) bool {
+	if value.Kind() == lockyaml.Missing {
 		return true
 	}
-	if value.fields == nil || !pnpmKeys(value, pnpmAutoPeersField, pnpmExcludeLinksField) {
+	if value.Kind() != lockyaml.Mapping || !pnpmKeys(value, pnpmAutoPeersField, pnpmExcludeLinksField) {
 		return false
 	}
-	for _, setting := range value.fields {
+	for _, setting := range value.Fields() {
 		if !pnpmBool(setting) {
 			return false
 		}
 	}
 	return true
+}
+
+func pnpmText(value lockyaml.Value) string {
+	text, _ := value.Text()
+	return text
 }
