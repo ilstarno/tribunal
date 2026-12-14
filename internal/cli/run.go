@@ -38,6 +38,8 @@ const installAgents = "--install-agents"
 const setupArguments = 3
 const setupClientArguments = 4
 const reviewCheckout command = "review"
+const scanScope command = "scan-scope"
+const scanFiles command = "scan-files"
 const discover command = "capabilities"
 const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
@@ -51,7 +53,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal advisories (go|npm) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories (go|npm) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -117,6 +119,20 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.ScanReview(ctx, args[1], args[2], out)
+	case scanScope:
+		if len(args) != scanArguments {
+			return showUsage(stderr)
+		}
+		err = scan.ScopedCheckout(ctx, args[1], nil, out)
+	case scanFiles:
+		if len(args) != scanArguments {
+			return showUsage(stderr)
+		}
+		var selection []string
+		selection, err = scan.ReadSelection(in)
+		if err == nil {
+			err = scan.ScopedCheckout(ctx, args[1], selection, out)
+		}
 	case scanCheckout:
 		if len(args) != scanArguments {
 			return showUsage(stderr)

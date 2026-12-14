@@ -4,7 +4,6 @@
 package scan
 
 import (
-	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -14,7 +13,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/ilstarno/tribunal/internal/platform"
@@ -35,9 +33,7 @@ func Checkout(ctx context.Context, directory string, out io.Writer) error {
 	if err := state.walk(ctx, checkoutRoot, 0); err != nil {
 		return err
 	}
-	slices.SortFunc(state.findings, func(a, b finding) int {
-		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Line, b.Line), cmp.Compare(a.Rule, b.Rule))
-	})
+	sortFindings(state.findings)
 	return json.MarshalWrite(out, docket{Findings: state.findings})
 }
 
@@ -111,25 +107,5 @@ func (s *walkState) inspectFile(ctx context.Context, name string, entry fs.DirEn
 	if err != nil {
 		return err
 	}
-	s.bytes += len(src)
-	if s.bytes > maxCheckoutBytes {
-		return errCheckoutLimit
-	}
-	var found []finding
-	switch kind {
-	case goSource:
-		found, err = inspectSource(ctx, name, src)
-	case abapSource:
-		found, err = inspectABAP(ctx, name, src)
-	default:
-		found, err = inspectStructured(ctx, name, src, kind)
-	}
-	if err != nil {
-		return err
-	}
-	if len(s.findings)+len(found) > maxFindings {
-		return ErrFindingsLimit
-	}
-	s.findings = append(s.findings, found...)
-	return nil
+	return s.inspectBytes(ctx, name, src, kind)
 }

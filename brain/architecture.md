@@ -41,3 +41,9 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 ## Dependency advisories
 
 Inventory adapters label Go declarations separately from npm versions recorded in a lockfile. Both feed the same offline OSV listed-version matcher. The report carries the input snapshot digest, counts withdrawn records, and identifies dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.
+
+## Scoped checkout walking
+
+The scoped commands pin each Linux directory component and probe each child with a no-follow handle. A symbolic link is classified using the handle and never opened as source or descended into. A regular source file is read through its pinned procfs descriptor, not reopened by repository path. The root is supplied by the caller. This is not a filesystem snapshot: supported metadata changes during reading fail closed, but the scan does not certify concurrent edits, mounts, or file provenance.
+
+The walker sorts sibling names, bounds entries, depth, opened files and input bytes, and writes findings only after a completed scan. Its counters describe entries or paths encountered; an excluded directory counts once, not once per descendant. Root ignore policies are bounded; global and nested files are out of scope.

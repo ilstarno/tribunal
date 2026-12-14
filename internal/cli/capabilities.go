@@ -38,6 +38,8 @@ func capabilities(out io.Writer) error {
 		{Name: exportCases, Input: journalNDJSON, Output: caseJSON},
 		{Name: exportHTML, Input: journalNDJSON, Output: staticHTML},
 		{Name: dependencyAdvisories, Arguments: []string{manifestFormatArg, manifestPathArg}, Input: osvJSON, Output: advisoryJSON},
+		{Name: scanScope, Arguments: []string{checkoutArg}, Input: noInput, Output: scopedDocketJSON},
+		{Name: scanFiles, Arguments: []string{checkoutArg}, Input: selectionJSON, Output: scopedDocketJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

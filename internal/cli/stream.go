@@ -7,6 +7,8 @@ type stream string
 
 const (
 	noInput               stream = "none"
+	selectionJSON         stream = "tribunal-file-selection-json"
+	scopedDocketJSON      stream = "tribunal-scoped-scan-json"
 	osvJSON               stream = "osv-record-array-json"
 	advisoryJSON          stream = "tribunal-dependency-advisory-json"
 	goSource              stream = "go-source"

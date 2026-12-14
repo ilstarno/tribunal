@@ -41,6 +41,8 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | --- | --- |
 | `review CHECKOUT JOURNAL` | Scans the checkout and records its review in one command. |
 | `scan CHECKOUT` | Checks supported source files in a checkout and writes a findings docket. |
+| `scan-scope CHECKOUT` | Runs the strict Linux walker and reports what it skipped. |
+| `scan-files CHECKOUT` | Uses the same strict walker policy for a JSON list of paths. |
 | `scan-go PATH` | Reads one Go file from standard input and writes a findings docket. |
 | `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
@@ -52,6 +54,17 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `capabilities` | Prints the versioned CLI contract. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
+
+## Limit a checkout scan
+
+On Linux amd64 and arm64 with procfs, `scan-scope` uses the strict walker and reports scanned files, exclusions, unsupported entries, symlinks, and oversized files. `scan-files` reads an array of checkout-relative slash paths and applies the same rules. An empty array scans nothing.
+
+~~~sh
+./tribunal scan-scope checkout
+printf '%s\n' '["src/client.go"]' | ./tribunal scan-files checkout
+~~~
+
+Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read before the root `.contextgraphignore`; the last matching pattern wins unless a parent is excluded. The strict walker supports common Git-style patterns and rejects unsupported forms. The original `scan` and `review` formats are unchanged.
 
 ## Check dependencies offline
 
