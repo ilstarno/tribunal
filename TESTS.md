@@ -42,3 +42,9 @@
 ## Checkout scanning
 
 The synthetic checkout test asserts all three rule IDs, checks their file references through a journal and exact replay, then requires an empty docket after the three changes. Other tests check skipped paths, missing data, scan bounds, and failure without partial output.
+
+## Intake and consultation
+
+- A synthetic SARIF log contains Python, Java, and JavaScript findings. It passes through the same file-reference and replay checks without importing report text.
+- Malformed, duplicate, remote, and unsupported SARIF locations are rejected before any docket is written.
+- A subprocess fixture exchanged a consultation request and proposal. Concurrent pipe tests cover mismatched cases, invalid states, unknown fields, and size limits. No live model endpoint was used.

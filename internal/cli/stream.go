@@ -9,4 +9,7 @@ const (
 	reportJSON    stream = "tribunal-report-json"
 	journalNDJSON stream = "tribunal-journal-ndjson"
 	contractJSON  stream = "tribunal-contract-json"
+	sarifJSON     stream = "sarif-2.1.0-json"
+	proposalLine  stream = "tribunal-review-proposal-ndjson"
+	consultLines  stream = "tribunal-consultation-ndjson"
 )

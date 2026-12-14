@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strconv"
 
+	"github.com/ilstarno/tribunal/internal/consult"
+	"github.com/ilstarno/tribunal/internal/ingest"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/usecase"
 )
@@ -14,6 +17,11 @@ type command string
 const scanGo command = "scan-go"
 const scanArguments = 2
 const scanCheckout command = "scan"
+const consultFinding command = "consult"
+const consultArguments = 4
+const decimalBase = 10
+const lineBits = 32
+const sarifIntake command = "ingest-sarif"
 const discover command = "capabilities"
 
 const (
@@ -24,7 +32,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal capabilities | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal capabilities | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -38,6 +46,20 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = capabilities(out)
+	case consultFinding:
+		if len(args) != consultArguments {
+			return showUsage(stderr)
+		}
+		line, parseErr := strconv.ParseUint(args[3], decimalBase, lineBits)
+		if parseErr != nil || line == 0 {
+			return showUsage(stderr)
+		}
+		err = consult.Run(ctx, consult.Finding{Rule: args[1], Path: args[2], Line: uint32(line)}, in, out)
+	case sarifIntake:
+		if len(args) != replayArguments {
+			return showUsage(stderr)
+		}
+		err = ingest.SARIF(ctx, in, out)
 	case scanCheckout:
 		if len(args) != scanArguments {
 			return showUsage(stderr)

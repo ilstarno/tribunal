@@ -10,11 +10,15 @@ const (
 	sourceArg       = "relative_path"
 	checkoutArg     = "checkout"
 	journalArg      = "journal"
+	ruleArg         = "rule"
+	lineArg         = "line"
 )
 
 func capabilities(out io.Writer) error {
 	actions := []operation{
 		{Name: discover, Input: noInput, Output: contractJSON},
+		{Name: consultFinding, Arguments: []string{ruleArg, sourceArg, lineArg}, Input: proposalLine, Output: consultLines},
+		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
 		{Name: scanCheckout, Arguments: []string{checkoutArg}, Input: noInput, Output: docketJSON},
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},
