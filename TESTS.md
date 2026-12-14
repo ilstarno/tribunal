@@ -37,7 +37,7 @@
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
 - Contract tests check command names, exit codes, file-write declarations, and extra-argument rejection.
-- Vendor clients were not installed or exercised. Integration uses their normal local command execution, not a vendor-specific skill.
+- The shared CLI contract is exercised directly through local command execution.
 
 ## Checkout scanning
 
@@ -47,4 +47,4 @@ The synthetic checkout test asserts all three rule IDs, checks their file refere
 
 - A synthetic SARIF log contains Python, Java, and JavaScript findings. It passes through the same file-reference and replay checks without importing report text.
 - Malformed, duplicate, remote, and unsupported SARIF locations are rejected before any docket is written.
-- A subprocess fixture exchanged a consultation request and proposal. Concurrent pipe tests cover mismatched cases, invalid states, unknown fields, and size limits. No live model endpoint was used.
+- A subprocess fixture exchanged a consultation request and proposal. Concurrent pipe tests cover mismatched cases, invalid states, unknown fields, and size limits. The consultation fixture uses a local test driver.

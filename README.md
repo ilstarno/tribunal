@@ -55,7 +55,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 
 Each result needs a rule ID, a direct checkout-relative file URI, and a line number. Tribunal does not follow artifact links or import source snippets. Import is not native analysis of the input language.
 
-Live end-to-end tests with these clients are tracked in the [client matrix](brain/clients.md).
+The [client guide](brain/clients.md) links to each tool and shows where to start.
 
 ## Review a finding interactively
 
