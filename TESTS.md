@@ -17,7 +17,7 @@
 
 ## Website
 
-- Hallmark static lint: 0 failures, 0 reflex findings, 0 warnings.
+- Static design lint: 0 failures, 0 reflex findings, 0 warnings.
 - Desktop browser: homepage rendered; “Run the example” opened the guide with the scan command.
 - Visually checked 320px and 375px homepage frames and a 375px guide frame. All scroll widths matched their usable layout widths.
 - Two pages, 15 relative links and assets checked; no third-party scripts or remote assets.

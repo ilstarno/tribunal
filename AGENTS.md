@@ -8,4 +8,4 @@
 - Keep writes in an explicitly selected output location. No merging or automatic patch application. Test parser bounds, traversal handling, immutable reports, and restart behavior before expanding scope.
 - Use encoding/json/v2, stdlib UUIDs, and zero runtime dependencies where possible. Every change includes tests. Do not represent unmeasured performance or unsupported comparison claims as release evidence.
 - Maintain exactly three long-lived branches: `dev`, `test`, and `main`. Develop on `dev`; promote through reviewed pull requests from `dev` to `test`, then from `test` to `main`. Require CI and review via repository rulesets before a production release; workflow checks alone cannot prevent direct pushes.
-- Public materials describe our own behavior and verified results. Do not name comparison projects or claim superiority without a reproducible measure.
+- Document verified behavior, supported platforms, and reproducible test results.

@@ -48,3 +48,5 @@ Claude Code, Codex, Hermes, a CI job, or a plain shell can invoke the same execu
 A docket may contain claims that are wrong. `verify` checks that the path refers to a regular file within the selected checkout; it does not read the file contents or validate the line number. Keep journals in a directory you control. They are not signed or tamper-evident, and Tribunal refuses to overwrite one. On Windows the journal inherits the directory's access rules.
 
 See the [usage guide](web/guide.html), [verification notes](TESTS.md), and [Apache-2.0 license](LICENSE). Development lands on `dev`, then moves to `test` and `main` through reviewed pull requests.
+
+[Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md)
