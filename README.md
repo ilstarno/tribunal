@@ -46,6 +46,12 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `capabilities` | Prints the versioned CLI contract. |
 
+## Set up a coding tool
+
+`tribunal doctor CHECKOUT` checks local checkout access and identifies the executable by its SHA-256. Run `tribunal operator-guide` to read the operating instructions. If you want to install them in a checkout you control, use `tribunal setup --install-agents CHECKOUT` for `AGENTS.md`, or add `claude` for `CLAUDE.md`. Setup preserves any existing instruction file.
+
+The [operator guide](internal/operator/operating.md) explains what to do when a scan fails and how to report it without changing the scanner.
+
 ## Bring findings from another language
 
 ~~~sh

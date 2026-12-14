@@ -15,6 +15,9 @@ const (
 	sarifJSON             stream = "sarif-2.1.0-json"
 	policyModelJSON       stream = "tribunal-authorization-model-json"
 	policyCertificateJSON stream = "tribunal-authorization-certificate-json"
+	diagnosticJSON        stream = "tribunal-diagnostic-json"
+	markdown              stream = "markdown"
+	filename              stream = "filename"
 	proposalLine          stream = "tribunal-review-proposal-ndjson"
 	consultLines          stream = "tribunal-consultation-ndjson"
 )
