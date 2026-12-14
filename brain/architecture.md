@@ -36,7 +36,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 
 ## Case exports
 
-The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. This checks structure, not journal authenticity.
+The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. This checks structure and, for version 2, consistency of the checksums. Neither establishes authenticity.
 
 ## Dependency advisories
 
@@ -47,3 +47,9 @@ Inventory adapters label Go declarations separately from npm versions recorded i
 The scoped commands pin each Linux directory component and probe each child with a no-follow handle. A symbolic link is classified using the handle and never opened as source or descended into. A regular source file is read through its pinned procfs descriptor, not reopened by repository path. The root is supplied by the caller. This is not a filesystem snapshot: supported metadata changes during reading fail closed, but the scan does not certify concurrent edits, mounts, or file provenance.
 
 The walker sorts sibling names, bounds entries, depth, opened files and input bytes, and writes findings only after a completed scan. Its counters describe entries or paths encountered; an excluded directory counts once, not once per descendant. Root ignore policies are bounded; global and nested files are out of scope.
+
+## Journal integrity
+
+New journals write a version 2 envelope around each checkpoint. Each SHA-256 digest covers a fixed format tag, the preceding digest, and the exact checkpoint bytes. The first link uses a zero digest. Replay rejects mixed formats, broken checksums, and incomplete stage sequences before writing a report. Version 1 journals are still read with their original structural checks.
+
+The chain detects corruption; it does not identify the writer or prevent someone with write access from replacing a journal and recalculating the chain. Keep the journal in a directory you control.

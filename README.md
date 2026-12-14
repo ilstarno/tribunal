@@ -102,7 +102,7 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 
 ## Boundaries
 
-The checkout scan skips symlinks, `.git`, `vendor`, and Go test files. It stops without a report on invalid source or when a scan limit is reached. A docket may contain claims that are wrong. `verify` checks that the path refers to a regular file within the selected checkout; it does not read the file contents or validate the line number. Keep journals in a directory you control. They are not signed or tamper-evident, and Tribunal refuses to overwrite one. On Windows the journal inherits the directory's access rules.
+The checkout scan skips symlinks, `.git`, `vendor`, and Go test files. It stops without a report on invalid source or when a scan limit is reached. A docket may contain claims that are wrong. `verify` checks that the path refers to a regular file within the selected checkout; it does not read the file contents or validate the line number. Keep journals in a directory you control. New journals use chained checksums to detect corruption; older journals still replay. The checksums are not signatures and do not prove who wrote the journal. Tribunal refuses to overwrite an existing journal. On Windows the journal inherits the directory's access rules.
 
 See the [usage guide](web/guide.html), [verification notes](TESTS.md), and [Apache-2.0 license](LICENSE). Development lands on `dev`, then moves to `test` and `main` through reviewed pull requests.
 

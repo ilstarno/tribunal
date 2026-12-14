@@ -19,3 +19,9 @@ Dependency advisory tests exercise both manifest formats, exact version matching
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
 CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.
+
+The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.
+
+## Performance baselines
+
+The Linux amd64 job records wall time, allocation counts, and input throughput for scanning 128 generated Go files and matching one npm dependency against 256 synthetic advisory records. The fixtures check expected coverage and result counts before the timed loop. This is a warm-workflow baseline, not a cold-start benchmark or a release speed claim. Compare changes on the same runner and toolchain before setting a wall-time budget.

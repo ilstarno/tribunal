@@ -24,7 +24,10 @@ const (
 	privateMode   = 0600
 )
 
-type Journal struct{ file *os.File }
+type Journal struct {
+	file           *os.File
+	previousDigest checkpointDigest
+}
 
 func Create(path string) (*Journal, error) {
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, privateMode)
@@ -40,7 +43,7 @@ func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	body, err := json.Marshal(checkpoint)
+	body, digest, err := seal(checkpoint, j.previousDigest)
 	if err != nil {
 		return fmt.Errorf("encode checkpoint: %w", err)
 	}
@@ -50,12 +53,14 @@ func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error
 	if _, err := j.file.Write(append(body, newline)); err != nil {
 		return fmt.Errorf("write checkpoint: %w", err)
 	}
+	j.previousDigest = digest
 	return j.file.Sync()
 }
 
 func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 	reader := bufio.NewReaderSize(source, maxCheckpoint)
 	var previous event.Checkpoint
+	var chain replayChain
 	for {
 		if err := ctx.Err(); err != nil {
 			return event.Checkpoint{}, err
@@ -67,7 +72,11 @@ func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 		if err != nil || len(bytes.TrimSpace(line)) == 0 {
 			return event.Checkpoint{}, ErrJournal
 		}
-		current, err := decode(previous, line)
+		payload, err := chain.payload(line)
+		if err != nil {
+			return event.Checkpoint{}, err
+		}
+		current, err := decode(previous, payload)
 		if err != nil {
 			return event.Checkpoint{}, err
 		}

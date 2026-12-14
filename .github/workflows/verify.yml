@@ -112,6 +112,11 @@ jobs:
       - name: Fuzz the docket parser
         if: matrix.target == 'linux-amd64'
         run: go test ./tests -run '^$' -fuzz '^FuzzDocket$' -fuzztime 100x -parallel 2
+      - name: Record offline workflow benchmark baselines
+        if: matrix.target == 'linux-amd64'
+        env:
+          GOMAXPROCS: '2'
+        run: go test ./tests -run '^$' -bench '^BenchmarkOffline' -benchmem -benchtime 50x -count 3
       - name: Build executable
         run: |
           mkdir -p out
