@@ -34,7 +34,7 @@ On Windows, build in Command Prompt with `set "CGO_ENABLED=0"` followed by `go b
 
 ## Bring your own tools
 
-Claude Code, Codex, Hermes, a CI job, or a plain shell can invoke the same executable. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
+The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
 
 | Command | What it does |
 | --- | --- |
@@ -54,6 +54,8 @@ Claude Code, Codex, Hermes, a CI job, or a plain shell can invoke the same execu
 ~~~
 
 Each result needs a rule ID, a direct checkout-relative file URI, and a line number. Tribunal does not follow artifact links or import source snippets. Import is not native analysis of the input language.
+
+Live end-to-end tests with these clients are tracked in the [client matrix](brain/clients.md).
 
 ## Review a finding interactively
 

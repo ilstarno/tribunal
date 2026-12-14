@@ -54,6 +54,12 @@
       <pre><code>./tribunal replay &lt; review.ndjson &gt; replayed.json
 cmp report.json replayed.json</code></pre>
     </section>
+    <section class="chapter" id="clients">
+      <h2>Run Tribunal from your coding tool</h2>
+      <p>Claude Code, Codex, Google Antigravity, and Grok Build are the first planned integration checks. If your tool can run a local command, start by printing Tribunal's command contract.</p>
+      <pre><code>tribunal capabilities</code></pre>
+      <p>Use your tool's normal terminal permissions. Tribunal does not use its account credentials. The interactive review accepts one proposal on standard input and leaves the decision with you.</p>
+    </section>
     <section class="chapter" id="limits">
       <h2>Review boundaries</h2>
       <p><code>verify</code> checks whether a reference points to a regular file. It does not read source contents, confirm the line, or prove the reported vulnerability. Keep the journal in a directory you control: it is neither signed nor tamper-evident.</p>
