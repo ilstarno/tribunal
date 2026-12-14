@@ -14,6 +14,8 @@ const (
 	checkoutArg     = "checkout"
 	journalArg      = "journal"
 	ruleArg         = "rule"
+	clientArg       = "client_optional"
+	guideArg        = "operator_guide"
 	lineArg         = "line"
 )
 
@@ -23,6 +25,9 @@ func capabilities(out io.Writer) error {
 		{Name: consultFinding, Arguments: []string{ruleArg, sourceArg, lineArg}, Input: proposalLine, Output: consultLines},
 		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
 		{Name: provePolicy, Input: policyModelJSON, Output: policyCertificateJSON},
+		{Name: doctor, Arguments: []string{checkoutArg}, Input: noInput, Output: diagnosticJSON},
+		{Name: guide, Input: noInput, Output: markdown},
+		{Name: setup, Arguments: []string{installAgents, checkoutArg, clientArg}, Input: noInput, Output: filename, Writes: []string{guideArg}},
 		{Name: scanCheckout, Arguments: []string{checkoutArg}, Input: noInput, Output: docketJSON},
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},

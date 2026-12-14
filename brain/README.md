@@ -6,6 +6,7 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | --- | --- |
 | [Architecture](architecture.md) | Changing a package, command, data format, or file boundary. |
 | [Decisions](decisions.md) | Revisiting a design choice or considering a new dependency. |
+| [Operator guide](../internal/operator/operating.md) | Running the installed tool and recovering from a failed scan. |
 | [Client matrix](clients.md) | Verifying compatibility and finding official visual references. |
 | [Consultation](consultation.md) | Connecting a local review client or validating proposal handling. |
 | [Language coverage](languages.md) | Separating built-in checks from imported findings. |

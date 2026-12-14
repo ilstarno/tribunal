@@ -9,4 +9,6 @@ Tribunal provides one local command interface for findings and review proposals.
 | Google Antigravity | [Press assets](https://antigravity.google/press/) | Run the command from Antigravity's own terminal. |
 | Grok Build | [Product and mark](https://x.ai/build) | Run `tribunal capabilities` in the terminal. |
 
+Use `tribunal setup --install-agents CHECKOUT` to install the common instructions, or append `claude` for Claude Code. The command preserves existing files.
+
 The same interface is available to other coding tools and CI runners. For two-way reviews, see the [consultation protocol](consultation.md). The shared CLI fixture covers the dry run from a finding through a recorded proposal.

@@ -19,6 +19,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 | --- | --- |
 | `cmd/tribunal`, `internal/cli` | Process entry point, command arguments, exit codes, and the versioned `capabilities` contract. |
 | `internal/scan` | Bounded checkout traversal, language selection, syntax parsing, and source rules. |
+| `internal/operator` | Checkout diagnostics and explicit, no-overwrite installation of the operating guide. |
 | `internal/ingest`, `internal/consult` | Language-neutral intake and a bounded two-way proposal protocol. |
 | `internal/usecase`, `internal/pipeline` | Review orchestration, strict docket intake, normalization, and evidence collection. |
 | `internal/graph`, `internal/platform` | File-reference catalog, path validation, and checkout-relative metadata inspection. The catalog is not a call graph. |

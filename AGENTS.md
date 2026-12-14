@@ -1,6 +1,6 @@
 # Tribunal contributor rules
 
-Tribunal is a local security review harness. Put review behavior in Go, not in caller instructions. Read the [engineering handbook](brain/README.md) before changing a contract.
+Tribunal is a local security review harness. Put review behavior in Go, not in caller instructions. Read the [engineering handbook](brain/README.md) before changing a contract. To use the installed scanner on a checkout, follow the [operator guide](internal/operator/operating.md) instead.
 
 ## Boundaries
 

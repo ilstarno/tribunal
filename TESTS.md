@@ -52,3 +52,9 @@ The synthetic checkout test asserts all three rule IDs, checks their file refere
 ## Native language checks
 
 A mixed checkout containing Python, JavaScript, TypeScript, and TSX produces findings in all four files using the built-in scanner. The corrected checkout, comments, and string-only lookalikes produce an empty docket. A malformed Python file aborts rather than yielding a clean result.
+
+## Operator setup
+
+A fixture exercises checkout diagnostics, guide export, and explicit setup
+for AGENTS.md and CLAUDE.md. Existing instructions and an existing
+symlink target remain unchanged.

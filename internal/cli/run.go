@@ -11,6 +11,7 @@ import (
 
 	"github.com/ilstarno/tribunal/internal/consult"
 	"github.com/ilstarno/tribunal/internal/ingest"
+	"github.com/ilstarno/tribunal/internal/operator"
 	"github.com/ilstarno/tribunal/internal/proof"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/usecase"
@@ -28,6 +29,12 @@ const lineBits = 32
 const sarifIntake command = "ingest-sarif"
 const provePolicy command = "prove-policy"
 const mismatchExit = 3
+const doctor command = "doctor"
+const guide command = "operator-guide"
+const setup command = "setup"
+const installAgents = "--install-agents"
+const setupArguments = 3
+const setupClientArguments = 4
 const discover command = "capabilities"
 
 const (
@@ -38,7 +45,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal capabilities | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -75,6 +82,25 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		if err == nil && !passed {
 			return mismatchExit
 		}
+	case doctor:
+		if len(args) != scanArguments {
+			return showUsage(stderr)
+		}
+		err = operator.Doctor(ctx, args[1], out)
+	case guide:
+		if len(args) != replayArguments {
+			return showUsage(stderr)
+		}
+		err = operator.Guide(out)
+	case setup:
+		if (len(args) != setupArguments && len(args) != setupClientArguments) || args[1] != installAgents {
+			return showUsage(stderr)
+		}
+		var client string
+		if len(args) == setupClientArguments {
+			client = args[3]
+		}
+		err = operator.Setup(ctx, args[2], client, out)
 	case scanCheckout:
 		if len(args) != scanArguments {
 			return showUsage(stderr)
