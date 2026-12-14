@@ -8,6 +8,7 @@ import (
 	"errors"
 
 	gts "github.com/odvcencio/gotreesitter"
+	"github.com/odvcencio/gotreesitter/grammars/apex"
 	"github.com/odvcencio/gotreesitter/grammars/c"
 	"github.com/odvcencio/gotreesitter/grammars/c_sharp"
 	"github.com/odvcencio/gotreesitter/grammars/cpp"
@@ -76,6 +77,8 @@ func grammar(kind language) *gts.Language {
 		return cpp.Language()
 	case csharpSource:
 		return c_sharp.Language()
+	case apexSource:
+		return apex.Language()
 	default:
 		return nil
 	}

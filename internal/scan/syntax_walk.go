@@ -67,6 +67,8 @@ func (w *syntaxWalk) rule(node *gts.Node) string {
 		return w.native(node)
 	case csharpSource:
 		return w.managedUI(node)
+	case apexSource:
+		return w.apex(node)
 	case javascriptSource, typescriptSource, jsxSource, tsxSource:
 		if rule := w.managedUI(node); rule != "" {
 			return rule

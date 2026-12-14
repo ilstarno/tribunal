@@ -64,3 +64,9 @@ symlink target remain unchanged.
 The checkout fixtures exercise Java, Kotlin, Rust, C, C++, C# and React JSX/TSX
 syntax. The one-command review runs the built-in scanner, records the journal,
 and reproduces its report through replay. A failed scan leaves no new journal.
+
+## Apex and ABAP
+
+Apex fixtures cover explicit sharing modifiers and their source locations.
+ABAP fixtures cover Native SQL statements, case and layout changes, comments,
+and literal lookalikes. Both use the same checkout review and findings docket.

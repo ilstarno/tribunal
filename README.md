@@ -4,7 +4,7 @@
 
 Tribunal is a local security review harness. It takes findings from the command line, checks which files they point to, and saves a record you can replay. The review doesn't upload source, run code from your checkout, or edit it.
 
-Tribunal is written in Go. In one checkout it can check Go, Python, Java, Kotlin, Rust, C, C++, C#, JavaScript, and TypeScript, including React JSX and TSX. SARIF findings from other languages enter the same review. The [rule catalog](brain/rules.md) shows what each check looks for.
+Tribunal is written in Go. In one checkout it can check Go, Python, Java, Kotlin, Rust, C, C++, C#, JavaScript, and TypeScript, including React JSX and TSX. Checkout review also includes Salesforce Apex and SAP ABAP checks. SARIF findings from other languages enter the same review. The [rule catalog](brain/rules.md) shows what each check looks for.
 
 ## Try it
 
