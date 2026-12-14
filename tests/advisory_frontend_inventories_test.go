@@ -25,7 +25,7 @@ const (
   version "1.2.3"
   resolved "https://registry.yarnpkg.com/@demo/lib/-/lib-1.2.3.tgz#0123456789abcdef0123456789abcdef01234567"
 `
-	yarnAdvisoryFixture = `[
+	npmFixtureAdvisory = `[
 {"id":"EXAMPLE-1","modified":"2026-01-01T00:00:00Z","affected":[{"package":{"ecosystem":"npm","name":"@demo/lib"},"versions":["1.2.3"]}]},
 {"id":"EXAMPLE-2","modified":"2026-01-01T00:00:00Z","affected":[{"package":{"ecosystem":"npm","name":"@demo/lib"},"ranges":[{"type":"SEMVER","events":[{"introduced":"1.2.0"},{"fixed":"1.2.4"}]}]}]}
 ]`
@@ -55,13 +55,13 @@ func TestYarnClassicAdvisoriesUseLockedVersionAndRegistryIdentity(t *testing.T) 
 	root := t.TempDir()
 	writeFixture(t, root, yarnLockName, yarnLockFixture)
 	args := []string{advisoryCommand, "yarn", filepath.Join(root, yarnLockName)}
-	got := runOK(t, args, yarnAdvisoryFixture)
-	if got != runOK(t, args, yarnAdvisoryFixture) ||
+	got := runOK(t, args, npmFixtureAdvisory)
+	if got != runOK(t, args, npmFixtureAdvisory) ||
 		strings.Count(got, `"name":"@demo/lib"`) != 1 ||
 		!strings.Contains(got, `"id":"EXAMPLE-1"`) || strings.Contains(got, `"id":"EXAMPLE-2"`) {
 		t.Fatal(got)
 	}
-	mode := runOK(t, []string{advisoryCommand, rangeOption, "yarn", filepath.Join(root, yarnLockName)}, yarnAdvisoryFixture)
+	mode := runOK(t, []string{advisoryCommand, rangeOption, "yarn", filepath.Join(root, yarnLockName)}, npmFixtureAdvisory)
 	if !strings.Contains(mode, `"id":"EXAMPLE-2"`) || !strings.Contains(mode, `"basis":["semver-range"]`) {
 		t.Fatal(mode)
 	}
@@ -71,6 +71,6 @@ func TestYarnClassicAdvisoriesUseLockedVersionAndRegistryIdentity(t *testing.T) 
 		"__metadata:\n  version: 6",
 	} {
 		writeFixture(t, root, yarnLockName, invalid)
-		runRejected(t, args, yarnAdvisoryFixture)
+		runRejected(t, args, npmFixtureAdvisory)
 	}
 }

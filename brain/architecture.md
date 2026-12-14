@@ -40,7 +40,7 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 
 ## Dependency advisories
 
-Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, and Yarn versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
+Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
 
 The Cargo adapter accepts the generated v3/v4 package-table form for crates.io. It validates the syntax of checksums but does not authenticate artifacts, resolve dependency edges, or match local packages against public identities. It rejects explicit sources outside crates.io. The NuGet adapter reads resolved package records across target frameworks; it deduplicates equivalent IDs and versions without treating requested ranges as installed versions. It applies [NuGet package version normalization](https://learn.microsoft.com/nuget/concepts/package-versioning) to matching keys, keeping the recorded spelling in output. Lockfiles alone do not identify a NuGet feed; a private package with the same ID and version can share a matching key.
 
@@ -51,6 +51,8 @@ The [Gradle adapter](https://docs.gradle.org/current/userguide/dependency_lockin
 The Composer reader uses the lockfile’s runtime and development package lists and matches stable numeric versions using [Composer’s four-part release identity](https://github.com/composer/semver/blob/main/src/VersionParser.php). It rejects unavailable development inventory, paths, aliases, and versions outside the stable subset. A name and version are not repository or artifact provenance.
 
 The [Yarn Classic reader](https://classic.yarnpkg.com/en/docs/yarn-lock) treats grouped selectors as one lock entry and matches its recorded npm version, not the selector’s range. The tarball URL must use the canonical public npm or Yarn registry hostname and name the same package and version. This validates the lock text, not ownership, artifact integrity, or what a server would deliver. It does not follow the URL. Modern Yarn is a different format.
+
+The [pnpm v9 reader](https://github.com/pnpm/spec/blob/master/lockfile/9.0.md) takes exact package identities from the package table, not importer names or version requests. It validates importer and snapshot references within a single document but counts peer variants of the same name and version once. The parser enforces file, tree, depth, and scalar limits; it does not follow YAML aliases or expand merge keys. Integrity fields are recorded metadata, not evidence of registry origin, artifact verification, or installation. Unsupported layouts and ambiguous YAML fail before any report is written.
 
 The default version 1 report checks listed versions only. The opt-in version 2 report also checks ordered [OSV SEMVER intervals](https://ossf.github.io/osv-schema/#affectedranges-events-field) for npm and crates.io. Introductions are inclusive, fixes exclusive, and last-affected endpoints inclusive. An initial `introduced: "0"` starts below every version, including pre-releases of `0.0.0`. Only range ordering ignores build metadata. An exclusive `limit` caps a timeline; multiple limits use the highest bound, and `*` means uncapped. Matching ranges and listed versions are combined by advisory ID, with each source recorded in `basis`.
 

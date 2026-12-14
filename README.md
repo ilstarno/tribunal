@@ -50,7 +50,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
@@ -78,6 +78,7 @@ Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read b
 ./tribunal advisories gradle gradle.lockfile < local-osv.json
 ./tribunal advisories composer composer.lock < local-osv.json
 ./tribunal advisories yarn yarn.lock < local-osv.json
+./tribunal advisories pnpm pnpm-lock.yaml < local-osv.json
 ~~~
 
 Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/) from a source you trust. Tribunal reports exact versions explicitly listed in the snapshot. Results include advisory IDs and aliases when provided, dependency versions, and the snapshot SHA-256.
@@ -92,6 +93,7 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | Gradle `gradle.lockfile` | Recorded Maven coordinates across the locked configurations in the supplied file. It does not identify the repository. |
 | `composer.lock` | Recorded stable numeric releases in runtime and development packages. No repository proof. |
 | Yarn Classic `yarn.lock` v1 | Registry packages whose tarball URLs name the recorded package and version. Modern Yarn and other sources are outside this reader’s scope. |
+| pnpm `pnpm-lock.yaml` v9 | Exact npm package coordinates from supported single-document locks with integrity-only resolution. Aliases, workspace links, patches, and explicit source overrides are outside this reader’s scope. Integrity text does not verify a registry or a downloaded package. |
 
 To include supported OSV semantic-version ranges for npm or crates.io, add `--semver` before the format:
 

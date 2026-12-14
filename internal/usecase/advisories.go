@@ -24,6 +24,7 @@ const (
 	manifestGradle   = "gradle"
 	manifestComposer = "composer"
 	manifestYarn     = "yarn"
+	manifestPNPM     = "pnpm"
 )
 
 func Advisories(ctx context.Context, request AdvisoryRequest, in io.Reader, out io.Writer) error {
@@ -82,6 +83,8 @@ func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
 		return deps.ReadComposer
 	case manifestYarn:
 		return deps.ReadYarn
+	case manifestPNPM:
+		return deps.ReadPNPM
 	default:
 		return nil
 	}
