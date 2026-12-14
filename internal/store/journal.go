@@ -1,0 +1,113 @@
+package store
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"uuid"
+
+	"github.com/ilstarno/tribunal/internal/event"
+)
+
+const (
+	maxCheckpoint = 4 << 20
+	newline       = '\n'
+	privateMode   = 0600
+)
+
+type Journal struct{ file *os.File }
+
+func Create(path string) (*Journal, error) {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, privateMode)
+	if err != nil {
+		return nil, fmt.Errorf("create journal: %w", err)
+	}
+	return &Journal{file: f}, nil
+}
+
+func (j *Journal) Close() error { return j.file.Close() }
+
+func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	body, err := json.Marshal(checkpoint)
+	if err != nil {
+		return fmt.Errorf("encode checkpoint: %w", err)
+	}
+	if len(body) >= maxCheckpoint {
+		return ErrJournal
+	}
+	if _, err := j.file.Write(append(body, newline)); err != nil {
+		return fmt.Errorf("write checkpoint: %w", err)
+	}
+	return j.file.Sync()
+}
+
+func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
+	reader := bufio.NewReaderSize(source, maxCheckpoint)
+	var previous event.Checkpoint
+	for {
+		if err := ctx.Err(); err != nil {
+			return event.Checkpoint{}, err
+		}
+		line, err := reader.ReadSlice(newline)
+		if errors.Is(err, io.EOF) && len(line) == 0 {
+			break
+		}
+		if err != nil || len(bytes.TrimSpace(line)) == 0 {
+			return event.Checkpoint{}, ErrJournal
+		}
+		current, err := decode(previous, line)
+		if err != nil {
+			return event.Checkpoint{}, err
+		}
+		previous = current
+	}
+	if previous.Stage != event.Record {
+		return event.Checkpoint{}, fmt.Errorf("%w: review has no completed record", ErrJournal)
+	}
+	return previous, nil
+}
+
+func decode(previous event.Checkpoint, line []byte) (event.Checkpoint, error) {
+	var current event.Checkpoint
+	next := event.Next(previous.Stage)
+	if next == "" || json.Unmarshal(line, &current, json.RejectUnknownMembers(true)) != nil ||
+		current.Version != event.JournalVersion || current.Review == uuid.Nil() ||
+		current.Stage != next || (previous.Review != uuid.Nil() && current.Review != previous.Review) ||
+		!consistent(previous, current) {
+		return event.Checkpoint{}, ErrJournal
+	}
+	return current, nil
+}
+
+func consistent(previous, current event.Checkpoint) bool {
+	if previous.Stage != "" && len(previous.Findings) != len(current.Findings) {
+		return false
+	}
+	for i, item := range current.Findings {
+		if current.Stage == event.Docket {
+			if item.Reference != event.Unchecked {
+				return false
+			}
+			continue
+		}
+		old := previous.Findings[i]
+		if old.Rule != item.Rule || old.Path != item.Path || old.Line != item.Line {
+			return false
+		}
+		if item.Reference != event.Present && item.Reference != event.Unavailable {
+			return false
+		}
+		if current.Stage == event.Record && old.Reference != item.Reference {
+			return false
+		}
+	}
+	return true
+}

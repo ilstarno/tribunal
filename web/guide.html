@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Build Tribunal with Go 1.27, review a local findings file, and replay its journal.">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Documentation | Tribunal</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="shell top">
+    <a class="wordmark" href="./"><img src="./mark.svg" width="24" height="24" alt="">Tribunal</a>
+    <nav aria-label="Main"><a href="./guide.html" aria-current="page">Documentation</a></nav>
+  </header>
+  <main id="content" class="shell guide">
+    <header class="guide-head">
+      <h1>Run a local review.</h1>
+      <p>Build from source, open a docket, and replay the record.</p>
+      <a class="primary" href="#build">Start with the build</a>
+    </header>
+    <section class="chapter" id="build">
+      <h2>Build</h2>
+      <p>Use Go 1.27 from the Tribunal source directory. These commands use a POSIX shell.</p>
+      <pre><code>CGO_ENABLED=0 go build -o tribunal ./cmd/tribunal</code></pre>
+    </section>
+    <section class="chapter" id="review">
+      <h2>Review a docket</h2>
+      <p>Save this as <code>findings.json</code> alongside the checkout. Replace <code>api.go</code> with a path relative to your checkout.</p>
+      <pre><code>{
+  "findings": [{
+    "rule": "manual-review",
+    "path": "api.go",
+    "line": 14
+  }]
+}</code></pre>
+      <pre><code>./tribunal verify ./checkout ./review.ndjson &lt; findings.json &gt; report.json</code></pre>
+      <p>The journal directory must exist outside the checkout. Tribunal does not overwrite a journal. A completed review can contain unverified findings.</p>
+    </section>
+    <section class="chapter" id="scan">
+      <h2>Scan a Go checkout</h2>
+      <p>The checkout scan looks for disabled TLS certificate verification, missing HTTP header timeouts, and small RSA key sizes. It writes a docket without running the code.</p>
+      <pre><code>./tribunal scan checkout &gt; findings.json</code></pre>
+      <p>Use the docket with <code>verify</code>. Go test files, vendor directories, and symlinks are skipped. To review just one source file, use <code>tribunal scan-go PATH</code> and pass the file on standard input.</p>
+    </section>
+    <section class="chapter" id="replay">
+      <h2>Replay the review</h2>
+      <p>Replay reads the completed journal. It does not reopen the checkout or perform another review.</p>
+      <pre><code>./tribunal replay &lt; review.ndjson &gt; replayed.json
+cmp report.json replayed.json</code></pre>
+    </section>
+    <section class="chapter" id="limits">
+      <h2>Review boundaries</h2>
+      <p><code>verify</code> checks whether a reference points to a regular file. It does not read source contents, confirm the line, or prove the reported vulnerability. Keep the journal in a directory you control: it is neither signed nor tamper-evident.</p>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Tribunal</span><span>Go 1.27 / Apache-2.0</span></footer>
+</body>
+</html>

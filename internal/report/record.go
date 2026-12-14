@@ -1,0 +1,31 @@
+package report
+
+import (
+	"encoding/json/v2"
+	"fmt"
+	"io"
+
+	"github.com/ilstarno/tribunal/internal/event"
+)
+
+const (
+	schema  = 1
+	verdict = "unverified"
+	newline = '\n'
+)
+
+func Write(out io.Writer, entry event.Checkpoint) error {
+	body, err := json.Marshal(record{Version: schema, Review: entry.Review.String(), Verdict: verdict, Findings: entry.Findings})
+	if err != nil {
+		return fmt.Errorf("encode report: %w", err)
+	}
+	_, err = out.Write(append(body, newline))
+	return err
+}
+
+type record struct {
+	Version  int             `json:"version"`
+	Review   string          `json:"review"`
+	Verdict  string          `json:"verdict"`
+	Findings []event.Finding `json:"findings"`
+}
