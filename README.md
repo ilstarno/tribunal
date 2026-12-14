@@ -51,7 +51,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
@@ -89,6 +89,7 @@ The draft includes the selected case coordinates and recorded file-reference sta
 ./tribunal advisories gradle gradle.lockfile < local-osv.json
 ./tribunal advisories composer composer.lock < local-osv.json
 ./tribunal advisories yarn yarn.lock < local-osv.json
+./tribunal advisories yarn-modern yarn.lock < local-osv.json
 ./tribunal advisories pnpm pnpm-lock.yaml < local-osv.json
 ~~~
 
@@ -103,7 +104,8 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | Python `requirements.txt` | Simple `name==version` declarations; requirements options, includes, markers and ranges are rejected. |
 | Gradle `gradle.lockfile` | Recorded Maven coordinates across the locked configurations in the supplied file. It does not identify the repository. |
 | `composer.lock` | Recorded stable numeric releases in runtime and development packages. No repository proof. |
-| Yarn Classic `yarn.lock` v1 | Registry packages whose tarball URLs name the recorded package and version. Modern Yarn and other sources are outside this reader’s scope. |
+| Yarn Classic `yarn.lock` v1 | Registry packages whose tarball URLs name the recorded package and version. Use the separate command for modern Yarn. |
+| Modern Yarn `yarn.lock` v8 | Exact npm package versions from supported `npm:` resolutions. Local workspaces do not count as released packages. Aliases and unsupported sources are rejected; checksums and locator labels do not establish registry origin. |
 | pnpm `pnpm-lock.yaml` v9 | Exact npm package coordinates from supported single-document locks with integrity-only resolution. Aliases, workspace links, patches, and explicit source overrides are outside this reader’s scope. Integrity text does not verify a registry or a downloaded package. |
 
 To include supported OSV semantic-version ranges for npm or crates.io, add `--semver` before the format:

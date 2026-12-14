@@ -16,15 +16,16 @@ import (
 )
 
 const (
-	manifestGo       = "go"
-	manifestNPM      = "npm"
-	manifestCargo    = "cargo"
-	manifestNuGet    = "nuget"
-	manifestPyPI     = "pypi"
-	manifestGradle   = "gradle"
-	manifestComposer = "composer"
-	manifestYarn     = "yarn"
-	manifestPNPM     = "pnpm"
+	manifestGo         = "go"
+	manifestNPM        = "npm"
+	manifestCargo      = "cargo"
+	manifestNuGet      = "nuget"
+	manifestPyPI       = "pypi"
+	manifestGradle     = "gradle"
+	manifestComposer   = "composer"
+	manifestYarn       = "yarn"
+	manifestYarnModern = "yarn-modern"
+	manifestPNPM       = "pnpm"
 )
 
 func Advisories(ctx context.Context, request AdvisoryRequest, in io.Reader, out io.Writer) error {
@@ -83,6 +84,8 @@ func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
 		return deps.ReadComposer
 	case manifestYarn:
 		return deps.ReadYarn
+	case manifestYarnModern:
+		return deps.ReadYarnModern
 	case manifestPNPM:
 		return deps.ReadPNPM
 	default:
