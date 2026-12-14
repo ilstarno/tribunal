@@ -1,10 +1,12 @@
+// Project: Tribunal contributors
+// Author: Indrit Zeqiri
+
 package pipeline
 
 import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -15,7 +17,6 @@ import (
 const (
 	maxDocketBytes = 1 << 20
 	maxClaims      = 1024
-	ruleToken      = `^[A-Za-z0-9_.-]{1,128}$`
 )
 
 func Docket(in io.Reader) ([]event.Finding, error) {
@@ -33,11 +34,10 @@ func Docket(in io.Reader) ([]event.Finding, error) {
 	if input.Findings == nil || len(input.Findings) > maxClaims {
 		return nil, fmt.Errorf("%w: invalid findings list", ErrDocket)
 	}
-	rule := regexp.MustCompile(ruleToken)
 	findings := make([]event.Finding, 0, len(input.Findings))
 	seen := make(map[claim]struct{}, len(input.Findings))
 	for i, item := range input.Findings {
-		if item.Line == 0 || !rule.MatchString(item.Rule) || !platform.ValidPath(item.Path) {
+		if item.Line == 0 || !platform.ValidRule(item.Rule) || !platform.ValidPath(item.Path) {
 			return nil, fmt.Errorf("%w: invalid finding at index %d", ErrDocket, i)
 		}
 		if _, exists := seen[item]; exists {

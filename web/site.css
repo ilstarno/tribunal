@@ -1,3 +1,6 @@
+/* Project: Tribunal contributors
+   Author: Indrit Zeqiri */
+
 :root {
   color-scheme: dark;
   --color-paper: #181a1e;
@@ -137,6 +140,15 @@ code {
   padding: .8rem 0;
 }
 dd { margin: 0; color: var(--color-muted); }
+.client-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.client-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .footer { border-block-start: 1px solid var(--color-rule); padding-block: 1rem 1.45rem; color: var(--color-muted); }
 .guide-head { padding-block: var(--section-gap); }
 .chapter { max-width: 49rem; }

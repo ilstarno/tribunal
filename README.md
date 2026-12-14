@@ -4,7 +4,7 @@
 
 Tribunal is a local security review harness. It takes findings from the command line, checks which files they point to, and saves a record you can replay. The review doesn't upload source, run code from your checkout, or edit it.
 
-The Go scanner checks a checkout for certificate verification deliberately disabled, HTTP server literals with no explicit header-read deadline, and literal RSA key sizes below 2,048 bits. These are source observations, not proof of what runs in production.
+Tribunal is written in Go. The built-in scanner currently checks Go source; findings from other languages enter the same review through SARIF. The Go scanner checks a checkout for certificate verification deliberately disabled, HTTP server literals with no explicit header-read deadline, and literal RSA key sizes below 2,048 bits. These are source observations, not proof of what runs in production.
 
 ## Try it
 
@@ -34,15 +34,32 @@ On Windows, build in Command Prompt with `set "CGO_ENABLED=0"` followed by `go b
 
 ## Bring your own tools
 
-Claude Code, Codex, Hermes, a CI job, or a plain shell can invoke the same executable. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
+The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
 
 | Command | What it does |
 | --- | --- |
 | `scan CHECKOUT` | Inspects Go source in a checkout and writes a findings docket. |
 | `scan-go PATH` | Reads one Go file from standard input and writes a findings docket. |
+| `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |
+| `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `capabilities` | Prints the versioned CLI contract. |
+
+## Bring findings from another language
+
+~~~sh
+./tribunal ingest-sarif < scanner.sarif > findings.json
+./tribunal verify checkout review.ndjson < findings.json > report.json
+~~~
+
+Each result needs a rule ID, a direct checkout-relative file URI, and a line number. Tribunal does not follow artifact links or import source snippets. Import is not native analysis of the input language.
+
+The [client guide](brain/clients.md) links to each tool and shows where to start.
+
+## Review a finding interactively
+
+`tribunal consult RULE PATH LINE` writes a case request, reads one proposal, and returns a record marked `needs-human-review`. Your tool can send the request to a model it already uses and pass the reply back. Tribunal sends nothing itself and never applies the proposal. The [integration protocol](brain/consultation.md) defines the exact payload.
 
 ## Boundaries
 

@@ -7,6 +7,8 @@ Go checkout -> scan -> findings docket
 Go file on stdin -> scan-go -> findings docket
 findings docket -> verify -> file-reference check -> journal -> JSON report
 completed journal -> replay -> JSON report
+SARIF 2.1.0 -> ingest-sarif -> findings docket
+selected rule + file + line -> consult <-> caller -> proposed change for human review
 ~~~
 
 The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md) for inclusion, coverage, and limits. The findings docket also accepts claims prepared by a separate reviewer. A file match is evidence that the reference resolved; it does not establish that a line exists, a configuration is active, or a vulnerability is exploitable. The report records an unverified verdict.
@@ -17,6 +19,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 | --- | --- |
 | `cmd/tribunal`, `internal/cli` | Process entry point, command arguments, exit codes, and the versioned `capabilities` contract. |
 | `internal/scan` | Bounded checkout traversal, Go parsing, and source rules. |
+| `internal/ingest`, `internal/consult` | Language-neutral intake and a bounded two-way proposal protocol. |
 | `internal/usecase`, `internal/pipeline` | Review orchestration, strict docket intake, normalization, and evidence collection. |
 | `internal/graph`, `internal/platform` | File-reference catalog, path validation, and checkout-relative metadata inspection. The catalog is not a call graph. |
 | `internal/event`, `internal/store` | Typed checkpoints and bounded journal I/O. The journal is ordered and versioned, not signed. |

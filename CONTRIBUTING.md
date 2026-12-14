@@ -14,3 +14,6 @@ A change to a review rule should include a small source fixture that triggers
 it and a nearby case that shouldn't. Explain what the check establishes, what
 it leaves uncertain, and how to reproduce the result. Use synthetic fixtures;
 do not include production code, credentials, or customer data.
+
+Keep files at or below 500 lines and split by responsibility. The source
+headers identify the Tribunal contributors and Indrit Zeqiri as project author.

@@ -1,3 +1,6 @@
+// Project: Tribunal contributors
+// Author: Indrit Zeqiri
+
 package cli
 
 type exitCodes struct {

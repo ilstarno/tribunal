@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- Project: Tribunal contributors
+     Author: Indrit Zeqiri -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -51,6 +53,12 @@
       <p>Replay reads the completed journal. It does not reopen the checkout or perform another review.</p>
       <pre><code>./tribunal replay &lt; review.ndjson &gt; replayed.json
 cmp report.json replayed.json</code></pre>
+    </section>
+    <section class="chapter" id="clients">
+      <h2>Run Tribunal from your coding tool</h2>
+      <p>In Claude Code, Codex, Google Antigravity, or Grok Build, start by printing Tribunal's command contract from the terminal.</p>
+      <pre><code>tribunal capabilities</code></pre>
+      <p>Use your tool's normal terminal permissions. Tribunal does not use its account credentials. The interactive review accepts one proposal on standard input and leaves the decision with you.</p>
     </section>
     <section class="chapter" id="limits">
       <h2>Review boundaries</h2>
