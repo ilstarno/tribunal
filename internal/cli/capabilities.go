@@ -9,14 +9,16 @@ import (
 )
 
 const (
-	protocolVersion = 1
-	sourceArg       = "relative_path"
-	checkoutArg     = "checkout"
-	journalArg      = "journal"
-	ruleArg         = "rule"
-	clientArg       = "client_optional"
-	guideArg        = "operator_guide"
-	lineArg         = "line"
+	protocolVersion   = 1
+	sourceArg         = "relative_path"
+	checkoutArg       = "checkout"
+	journalArg        = "journal"
+	ruleArg           = "rule"
+	clientArg         = "client_optional"
+	guideArg          = "operator_guide"
+	lineArg           = "line"
+	manifestFormatArg = "manifest_format"
+	manifestPathArg   = "manifest_path"
 )
 
 func capabilities(out io.Writer) error {
@@ -35,6 +37,7 @@ func capabilities(out io.Writer) error {
 		{Name: replay, Input: journalNDJSON, Output: reportJSON},
 		{Name: exportCases, Input: journalNDJSON, Output: caseJSON},
 		{Name: exportHTML, Input: journalNDJSON, Output: staticHTML},
+		{Name: dependencyAdvisories, Arguments: []string{manifestFormatArg, manifestPathArg}, Input: osvJSON, Output: advisoryJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

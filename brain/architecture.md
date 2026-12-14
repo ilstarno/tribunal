@@ -37,3 +37,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 ## Case exports
 
 The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. This checks structure, not journal authenticity.
+
+## Dependency advisories
+
+Inventory adapters label Go declarations separately from npm versions recorded in a lockfile. Both feed the same offline OSV listed-version matcher. The report carries the input snapshot digest, counts withdrawn records, and identifies dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.

@@ -39,6 +39,7 @@ const setupArguments = 3
 const setupClientArguments = 4
 const reviewCheckout command = "review"
 const discover command = "capabilities"
+const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
 const exportHTML command = "replay-html"
 
@@ -50,7 +51,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal advisories (go|npm) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -59,6 +60,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 	}
 	var err error
 	switch command(args[0]) {
+	case dependencyAdvisories:
+		if len(args) != verifyArguments || (args[1] != usecase.ManifestGo && args[1] != usecase.ManifestNPM) {
+			return showUsage(stderr)
+		}
+		err = usecase.Advisories(ctx, args[1], args[2], in, out)
 	case discover:
 		if len(args) != replayArguments {
 			return showUsage(stderr)

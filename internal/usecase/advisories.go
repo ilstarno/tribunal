@@ -1,0 +1,60 @@
+// Project: Tribunal contributors
+// Author: Indrit Zeqiri
+
+package usecase
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/ilstarno/tribunal/internal/deps"
+	"github.com/ilstarno/tribunal/internal/deps/gomod"
+	"github.com/ilstarno/tribunal/internal/deps/npm"
+	"github.com/ilstarno/tribunal/internal/deps/osv"
+)
+
+const (
+	ManifestGo  = "go"
+	ManifestNPM = "npm"
+)
+
+func Advisories(ctx context.Context, format, manifest string, in io.Reader, out io.Writer) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	var read func(io.Reader) ([]deps.Dependency, error)
+	switch format {
+	case ManifestGo:
+		read = gomod.Read
+	case ManifestNPM:
+		read = npm.Read
+	default:
+		return fmt.Errorf("unsupported dependency manifest format %q", format)
+	}
+	initial, err := os.Lstat(manifest)
+	if err != nil {
+		return fmt.Errorf("inspect manifest: %w", err)
+	}
+	if !initial.Mode().IsRegular() {
+		return fmt.Errorf("manifest must be a regular file")
+	}
+	file, err := os.Open(manifest)
+	if err != nil {
+		return fmt.Errorf("open manifest: %w", err)
+	}
+	defer file.Close()
+	current, err := file.Stat()
+	if err != nil {
+		return fmt.Errorf("inspect opened manifest: %w", err)
+	}
+	if !current.Mode().IsRegular() || !os.SameFile(initial, current) {
+		return fmt.Errorf("manifest changed while opening")
+	}
+	inventory, err := read(file)
+	if err != nil {
+		return fmt.Errorf("read dependency inventory: %w", err)
+	}
+	return osv.Write(ctx, in, inventory, out)
+}
