@@ -14,6 +14,8 @@
 
 For the next coverage increase, start with a small fixture set that includes both a defect and a plausible safe variant. Check precision, missed cases, and review time on the same corpus and revision. Cross-compiling a binary does not count as running its tests on that platform. A syntax match is not a verified vulnerability, and a passing unit test is not a blanket security claim.
 
+The offline review corpus puts seeded examples and their corresponding controls in one checkout. Its test checks candidate counts by rule and relative path, fails on missed or unexpected candidates, and requires each registered rule to appear. The same checkout must produce identical docket bytes on consecutive scans. These are regression measurements on known fixtures, not real-world detection rates or a comparison with another tool.
+
 Dependency advisory tests cover the supported manifest formats, exact matches and advisory aliases, withdrawn and duplicate records, range-only uncertainty, and rejection without partial output. The pnpm v9 fixtures distinguish a locked package version from the importer’s request and check that unsupported source layouts do not produce partial results. Modern Yarn v8 fixtures check grouped descriptors, resolved versions, workspace exclusion, and rejection of explicit archive overrides; Yarn Classic remains a separate parser. The Maven tree fixtures exercise root exclusion, transitive dependencies, repeated coordinates, and rejection before output, without running Maven.
 
 CycloneDX fixtures match scoped npm and normalized PyPI components, omit BOM subject details, and reject unsupported identities without emitting a partial report.
