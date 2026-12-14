@@ -25,6 +25,8 @@ END
 ./tribunal review checkout review.ndjson > report.json
 ./tribunal replay < review.ndjson > replayed.json
 cmp report.json replayed.json
+./tribunal cases < review.ndjson > cases.json
+./tribunal replay-html < review.ndjson > report.html
 ~~~
 
 The report points to `src/client.go:3` with rule `go.security.tls-verification-disabled`. It marks the file reference present and leaves the verdict **unverified**. Remove the setting and rerun `review` with a new journal filename; the finding clears. A successful command means the review ran, not that the checkout is secure.
@@ -44,7 +46,11 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
+| `cases` | Exports stable finding coordinates and file-reference status as JSON. |
+| `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `capabilities` | Prints the versioned CLI contract. |
+
+The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
 
 ## Set up a coding tool
 

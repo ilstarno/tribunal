@@ -8,16 +8,12 @@ import (
 	"fmt"
 	"io"
 	"slices"
-	"strings"
 
 	"github.com/ilstarno/tribunal/internal/event"
 	"github.com/ilstarno/tribunal/internal/platform"
 )
 
-const (
-	maxDocketBytes = 1 << 20
-	maxClaims      = 1024
-)
+const maxDocketBytes = 1 << 20
 
 func Docket(in io.Reader) ([]event.Finding, error) {
 	data, err := io.ReadAll(io.LimitReader(in, maxDocketBytes+1))
@@ -31,7 +27,7 @@ func Docket(in io.Reader) ([]event.Finding, error) {
 	if err := json.Unmarshal(data, &input, json.RejectUnknownMembers(true)); err != nil {
 		return nil, fmt.Errorf("%w: expected one strict JSON docket", ErrDocket)
 	}
-	if input.Findings == nil || len(input.Findings) > maxClaims {
+	if input.Findings == nil || len(input.Findings) > event.MaxFindings {
 		return nil, fmt.Errorf("%w: invalid findings list", ErrDocket)
 	}
 	findings := make([]event.Finding, 0, len(input.Findings))
@@ -46,19 +42,6 @@ func Docket(in io.Reader) ([]event.Finding, error) {
 		seen[item] = struct{}{}
 		findings = append(findings, event.Finding{Rule: item.Rule, Path: item.Path, Line: item.Line, Reference: event.Unchecked})
 	}
-	slices.SortFunc(findings, compare)
+	slices.SortFunc(findings, event.CompareFindings)
 	return findings, nil
-}
-
-func compare(a, b event.Finding) int {
-	if byPath := strings.Compare(a.Path, b.Path); byPath != 0 {
-		return byPath
-	}
-	if a.Line < b.Line {
-		return -1
-	}
-	if a.Line > b.Line {
-		return 1
-	}
-	return strings.Compare(a.Rule, b.Rule)
 }

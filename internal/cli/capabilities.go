@@ -33,6 +33,8 @@ func capabilities(out io.Writer) error {
 		{Name: scanGo, Arguments: []string{sourceArg}, Input: goSource, Output: docketJSON},
 		{Name: verify, Arguments: []string{checkoutArg, journalArg}, Input: docketJSON, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: replay, Input: journalNDJSON, Output: reportJSON},
+		{Name: exportCases, Input: journalNDJSON, Output: caseJSON},
+		{Name: exportHTML, Input: journalNDJSON, Output: staticHTML},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }

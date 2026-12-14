@@ -133,6 +133,11 @@ jobs:
           grep -Fq '"reference":"file-present"' "$smoke/one-step.json"
           "$bin" replay < "$smoke/one-step.ndjson" > "$smoke/one-step-replay.json"
           cmp "$smoke/one-step.json" "$smoke/one-step-replay.json"
+          "$bin" cases < "$smoke/one-step.ndjson" > "$smoke/cases.json"
+          grep -Fq '"cases":[{"case":{"version":1,"id":"' "$smoke/cases.json"
+          "$bin" replay-html < "$smoke/one-step.ndjson" > "$smoke/review.html"
+          grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.html"
+          grep -Fq 'unverified candidates' "$smoke/review.html"
       - name: Archive verified executable
         if: github.event_name == 'push'
         run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md THIRD_PARTY_NOTICES

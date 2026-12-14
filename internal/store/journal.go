@@ -15,6 +15,7 @@ import (
 	"uuid"
 
 	"github.com/ilstarno/tribunal/internal/event"
+	"github.com/ilstarno/tribunal/internal/platform"
 )
 
 const (
@@ -91,12 +92,15 @@ func decode(previous event.Checkpoint, line []byte) (event.Checkpoint, error) {
 }
 
 func consistent(previous, current event.Checkpoint) bool {
-	if previous.Stage != "" && len(previous.Findings) != len(current.Findings) {
+	if current.Findings == nil || len(current.Findings) > event.MaxFindings ||
+		(previous.Stage != "" && len(previous.Findings) != len(current.Findings)) {
 		return false
 	}
 	for i, item := range current.Findings {
 		if current.Stage == event.Docket {
-			if item.Reference != event.Unchecked {
+			if item.Reference != event.Unchecked || item.Line == 0 ||
+				!platform.ValidRule(item.Rule) || !platform.ValidPath(item.Path) ||
+				(i > 0 && event.CompareFindings(current.Findings[i-1], item) >= 0) {
 				return false
 			}
 			continue

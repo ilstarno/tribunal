@@ -33,3 +33,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 - Use checkout-relative paths; reject traversal. Resolve the selected output parent and compare its ancestors by filesystem identity against the checkout before creating a new journal.
 - A journal is an explicitly chosen local output. Keep it outside the checkout in a directory the operator controls. A successful command means it completed, not that the code passed a security assessment.
 - Tool integrations invoke the same executable. The CLI reports input, output, side effects, and exit codes; a caller is responsible for what it forwards.
+
+## Case exports
+
+The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. This checks structure, not journal authenticity.

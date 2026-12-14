@@ -13,6 +13,8 @@ import (
 	"github.com/ilstarno/tribunal/internal/ingest"
 	"github.com/ilstarno/tribunal/internal/operator"
 	"github.com/ilstarno/tribunal/internal/proof"
+	"github.com/ilstarno/tribunal/internal/report"
+	"github.com/ilstarno/tribunal/internal/reportview"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/usecase"
 )
@@ -37,6 +39,8 @@ const setupArguments = 3
 const setupClientArguments = 4
 const reviewCheckout command = "review"
 const discover command = "capabilities"
+const exportCases command = "cases"
+const exportHTML command = "replay-html"
 
 const (
 	verify          command = "verify"
@@ -46,7 +50,7 @@ const (
 	usage                   = 2
 	verifyArguments         = 3
 	replayArguments         = 1
-	usageText               = "usage: tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText               = "usage: tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal replay-html < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -127,6 +131,16 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.Replay(ctx, in, out)
+	case exportCases:
+		if len(args) != replayArguments {
+			return showUsage(stderr)
+		}
+		err = usecase.Export(ctx, in, out, report.Cases)
+	case exportHTML:
+		if len(args) != replayArguments {
+			return showUsage(stderr)
+		}
+		err = usecase.Export(ctx, in, out, reportview.HTML)
 	default:
 		return showUsage(stderr)
 	}

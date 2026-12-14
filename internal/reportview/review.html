@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tribunal review</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
+    body { margin: 0; color: CanvasText; background: Canvas; }
+    main { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+    h1 { margin-block: 0 .5rem; line-height: 1.1; }
+    code, td { overflow-wrap: anywhere; }
+    td small { display: block; margin-top: .2rem; }
+    table { width: 100%; border-collapse: collapse; }
+    caption, th, td { text-align: left; padding: .6rem; }
+    caption { font-weight: 600; padding-inline: 0; }
+    th, td { border-bottom: 1px solid GrayText; vertical-align: top; }
+    @media (max-width: 42rem) { table { font-size: .875rem; } th, td { padding: .4rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tribunal review</h1>
+    <p>Review <code>{{.Review}}</code></p>
+    <p>These findings are unverified candidates. A file reference does not establish a vulnerability.</p>
+    {{if .Rows}}<table>
+      <caption>Findings ({{len .Rows}})</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">File</th><th scope="col">Line</th><th scope="col">Reference</th></tr></thead>
+      <tbody>{{range .Rows}}
+        <tr><td><code>{{.Rule}}</code><small>Case <code>{{.Case}}</code></small></td><td><code>{{.Path}}</code></td><td>{{.Line}}</td><td>{{.Reference}}</td></tr>{{end}}
+      </tbody>
+    </table>{{else}}<p>No candidates recorded in this review.</p>{{end}}
+  </main>
+</body>
+</html>

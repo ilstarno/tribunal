@@ -59,9 +59,5 @@ func Review(ctx context.Context, checkout, journal string, in io.Reader, out io.
 }
 
 func Replay(ctx context.Context, in io.Reader, out io.Writer) error {
-	record, err := store.Replay(ctx, in)
-	if err != nil {
-		return err
-	}
-	return report.Write(out, record)
+	return Export(ctx, in, out, report.Write)
 }
