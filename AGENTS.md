@@ -1,11 +1,17 @@
-# Tribunal engineering contract
+# Tribunal contributor rules
 
-- Go 1.27, CGO disabled, Apache-2.0 license file only. The CLI is wiring; use cases orchestrate typed stages; platform details stay below the pipeline.
-- Keep one exported type per file. Put local constants first, shared constants in their owning package. Use typed boundary validation, sentinel errors, explicit ownership, short functions, and comments only for non-obvious invariants.
-- Treat all repository and report content as hostile data. Do not execute repository content, follow external references, listen on sockets, send telemetry, or write to the checkout.
-- Keep deterministic stages offline. Any future outbound integration requires a separately verified default-deny transport; do not assume a parent process can constrain a subprocess's network access.
-- Imported findings are claims, not verdicts. A resolved file reference does not prove exploitability or establish that a fix works. Keep unknown verdicts explicit.
-- Keep writes in an explicitly selected output location. No merging or automatic patch application. Test parser bounds, traversal handling, immutable reports, and restart behavior before expanding scope.
-- Use encoding/json/v2, stdlib UUIDs, and zero runtime dependencies where possible. Every change includes tests. Do not represent unmeasured performance or unsupported comparison claims as release evidence.
-- Maintain exactly three long-lived branches: `dev`, `test`, and `main`. Develop on `dev`; promote through reviewed pull requests from `dev` to `test`, then from `test` to `main`. Require CI and review via repository rulesets before a production release; workflow checks alone cannot prevent direct pushes.
-- Document verified behavior, supported platforms, and reproducible test results.
+Tribunal is a local security review harness. Put review behavior in Go, not in caller instructions. Read the [engineering handbook](brain/README.md) before changing a contract.
+
+## Boundaries
+
+- No telemetry, network listeners, source execution, or writes to the checkout. Any future outbound integration needs a default-deny boundary and its own tests.
+- Treat source, dockets, and reports as untrusted input. Validate paths and sizes before use. Keep raw data separate from conclusions. A resolved path never proves a vulnerability.
+- Keep the CLI thin, use cases explicit, and platform details in their own package. Use Go 1.27, standard-library JSON v2 and UUIDs, and no CGO. Justify any new dependency in the change review.
+- Keep one exported type per file. Put file-local constants first; share constants only when two packages need the same contract. Use typed errors, context for cancellable work, and short comments only for non-obvious constraints.
+- Do not add product claims without a runnable test or a linked result. Keep public text to project facts, engineering decisions, and verified behavior.
+
+## Before promotion
+
+Develop on `dev`; promote `dev` to `test`, then `test` to `main`. Do not promote a failed or untested revision.
+
+Run `go test ./...` and `go vet ./...`. Add a positive fixture and a nearby non-match for any new rule. Add bounds and malformed-input tests where parsing changes. Update the README for user-visible behavior, this file for contributor rules, and the handbook when the design or evidence changes.

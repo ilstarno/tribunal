@@ -1,0 +1,17 @@
+# Decisions
+
+## 001: Findings need evidence
+
+Keep the imported claim and the observed file-reference status distinct. No code path upgrades a claim simply because a file exists. A future proof of a fix must record the tested revision and the regression check that supports the conclusion.
+
+## 002: One executable and one contract
+
+Keep review behavior in Go 1.27 and expose it through typed CLI commands. The same contract is used by a terminal, CI, and other local tools. Standard-library JSON and explicit output declarations make the contract inspectable without a vendor adapter.
+
+## 003: Journal outside the checkout
+
+Write a newly created, versioned journal to a directory selected by the operator. Replay reads only a complete record and never reopens the checkout. This supports reproducible reports without claiming crash recovery, authentication, or protection from a malicious owner of the output directory.
+
+## 004: Promote verified revisions
+
+Develop on `dev`, review the promotion into `test`, then review the promotion into `main`. Native tests on all supported runner platforms must pass for the revision being promoted. The workflow checks promotion direction; repository settings are responsible for enforcing direct-push restrictions.

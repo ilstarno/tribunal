@@ -1,0 +1,11 @@
+# Tribunal engineering handbook
+
+Tribunal is a local, report-only security review harness. A review records a finding, what could be checked against the checkout, and what remains unverified. It does not run the application or modify its source.
+
+| Start here | Use this when |
+| --- | --- |
+| [Architecture](architecture.md) | Changing a package, command, data format, or file boundary. |
+| [Decisions](decisions.md) | Revisiting a design choice or considering a new dependency. |
+| [Verification](verification.md) | Assessing coverage or preparing a promotion. |
+
+The [README](../README.md) is the user guide. [AGENTS.md](../AGENTS.md) gives contributors the rules. The handbook explains design decisions and links to evidence rather than repeating either document.

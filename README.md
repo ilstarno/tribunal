@@ -50,3 +50,6 @@ A docket may contain claims that are wrong. `verify` checks that the path refers
 See the [usage guide](web/guide.html), [verification notes](TESTS.md), and [Apache-2.0 license](LICENSE). Development lands on `dev`, then moves to `test` and `main` through reviewed pull requests.
 
 [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md)
+
+For the code map, design decisions, and test coverage, see the
+[engineering handbook](brain/README.md).

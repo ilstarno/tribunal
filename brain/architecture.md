@@ -1,0 +1,29 @@
+# Architecture
+
+## What runs today
+
+~~~text
+Go file on stdin -> scan-go -> findings docket
+findings docket -> verify -> file-reference check -> journal -> JSON report
+completed journal -> replay -> JSON report
+~~~
+
+The scanner checks for an explicit certificate-verification disablement in a Go TLS configuration literal. The findings docket also accepts claims prepared by a separate reviewer. A file match is evidence that the reference resolved; it does not establish that a line exists, a configuration is active, or a vulnerability is exploitable. The report records an unverified verdict.
+
+## Package boundaries
+
+| Package | Owns |
+| --- | --- |
+| `cmd/tribunal`, `internal/cli` | Process entry point, command arguments, exit codes, and the versioned `capabilities` contract. |
+| `internal/scan` | Bounded source parsing and the Go rule, with no checkout traversal. |
+| `internal/usecase`, `internal/pipeline` | Review orchestration, strict docket intake, normalization, and evidence collection. |
+| `internal/graph`, `internal/platform` | File-reference catalog, path validation, and checkout-relative metadata inspection. The catalog is not a call graph. |
+| `internal/event`, `internal/store` | Typed checkpoints and bounded journal I/O. The journal is ordered and versioned, not signed. |
+| `internal/report` | Machine-readable output, separate from journal storage. |
+
+## Boundaries that matter
+
+- Source text and imported findings are data. The executable does not follow embedded instructions, start other processes, or dial a remote service.
+- Use checkout-relative paths; reject traversal. Resolve the selected output parent and compare its ancestors by filesystem identity against the checkout before creating a new journal.
+- A journal is an explicitly chosen local output. Keep it outside the checkout in a directory the operator controls. A successful command means it completed, not that the code passed a security assessment.
+- Tool integrations invoke the same executable. The CLI reports input, output, side effects, and exit codes; a caller is responsible for what it forwards.
