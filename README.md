@@ -50,7 +50,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories (go\|npm\|cargo\|nuget) MANIFEST` | Matches exact dependency versions against a local OSV snapshot. |
+| `advisories (go\|npm\|cargo\|nuget\|pypi\|gradle) MANIFEST` | Matches exact dependency versions against a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
@@ -73,6 +73,8 @@ Hidden entries and `vendor` are hard exclusions. The root `.gitignore` is read b
 ./tribunal advisories npm package-lock.json < local-osv.json
 ./tribunal advisories cargo Cargo.lock < local-osv.json
 ./tribunal advisories nuget packages.lock.json < local-osv.json
+./tribunal advisories pypi requirements.txt < local-osv.json
+./tribunal advisories gradle gradle.lockfile < local-osv.json
 ~~~
 
 Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/) from a source you trust. Tribunal reports exact versions explicitly listed in the snapshot. Results include advisory IDs and aliases when provided, dependency versions, and the snapshot SHA-256.
@@ -83,6 +85,8 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | npm `package-lock.json` v2/v3 | Recorded package versions. |
 | `Cargo.lock` v3/v4 | Recorded crates.io versions from generated package tables; local packages are excluded and other sources are rejected. |
 | NuGet `packages.lock.json` v1/v2 | Resolved package IDs and versions across target frameworks; project references are excluded. The lockfile does not identify the feed. |
+| Python `requirements.txt` | Simple `name==version` declarations; requirements options, includes, markers and ranges are rejected. |
+| Gradle `gradle.lockfile` | Recorded Maven coordinates across the locked configurations in the supplied file. It does not identify the repository. |
 
 Zero matches does not establish safety: ranges and runtime use are not evaluated, and the snapshot may be incomplete or stale.
 

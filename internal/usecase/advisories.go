@@ -16,10 +16,12 @@ import (
 )
 
 const (
-	manifestGo    = "go"
-	manifestNPM   = "npm"
-	manifestCargo = "cargo"
-	manifestNuGet = "nuget"
+	manifestGo     = "go"
+	manifestNPM    = "npm"
+	manifestCargo  = "cargo"
+	manifestNuGet  = "nuget"
+	manifestPyPI   = "pypi"
+	manifestGradle = "gradle"
 )
 
 func Advisories(ctx context.Context, format, manifest string, in io.Reader, out io.Writer) error {
@@ -70,6 +72,10 @@ func manifestReader(format string) func(io.Reader) ([]deps.Dependency, error) {
 		return deps.ReadCargo
 	case manifestNuGet:
 		return deps.ReadNuGet
+	case manifestPyPI:
+		return deps.ReadPyPI
+	case manifestGradle:
+		return deps.ReadGradle
 	default:
 		return nil
 	}

@@ -124,6 +124,9 @@ func addScope(index map[packageID]*listing, scope affected, item match) error {
 		return errSnapshot
 	}
 	id = packageKey(id)
+	if !token(id.Name) {
+		return errSnapshot
+	}
 	entry := index[id]
 	if entry == nil {
 		entry = &listing{versions: make(map[string]map[string]match)}
@@ -175,8 +178,11 @@ func collect(ctx context.Context, index map[packageID]*listing, dependencies []d
 }
 
 func packageKey(id packageID) packageID {
-	if deps.Ecosystem(id.Ecosystem) == deps.NuGet {
+	switch deps.Ecosystem(id.Ecosystem) {
+	case deps.NuGet:
 		id.Name = strings.ToLower(id.Name)
+	case deps.PyPI:
+		id.Name, _ = deps.PyPIName(id.Name)
 	}
 	return id
 }
@@ -187,6 +193,9 @@ func version(ecosystem, value string) string {
 		return strings.TrimPrefix(value, goPrefix)
 	case deps.NuGet:
 		key, _ := deps.NuGetVersion(value)
+		return key
+	case deps.PyPI:
+		key, _ := deps.PyPIVersion(value)
 		return key
 	default:
 		return value

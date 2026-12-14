@@ -76,5 +76,10 @@ and literal lookalikes. Both use the same checkout review and findings docket.
 Fixtures cover Cargo.lock v3/v4 registry records and NuGet lock v1/v2 records,
 including equivalent package IDs and versions across frameworks. CLI tests
 check exact matches, nearby non-matches, stable output, and rejection without
-a report when a lock format or registry is unsupported. Linux amd64 also runs
-bounded fuzzing over both input parsers.
+a report when a lock format or registry is unsupported. Gradle fixtures keep
+versions from disjoint configurations separate and reject overlap. Python
+fixtures check name and version normalization, distinct local builds and
+epochs, and unsupported requirement syntax. A separate comparison against
+PyPA packaging 26.4 covered 3,252 generated valid and invalid version strings.
+Linux amd64 runs bounded fuzzing
+over the four inventory parsers.

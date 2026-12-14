@@ -5,7 +5,6 @@ package deps
 
 import (
 	"errors"
-	"io"
 	"strings"
 	"testing"
 )
@@ -56,29 +55,4 @@ func TestCargoRejection(t *testing.T) {
 			t.Fatalf("got %v, %v; want %v", rows, err, tc.want)
 		}
 	}
-}
-
-func FuzzLockInventories(f *testing.F) {
-	f.Add(cargoExample)
-	f.Add(`{"version":1,"dependencies":{"net8.0":{"Example.Lib":{"type":"Direct","resolved":"1.0.0"}}}}`)
-	f.Add("")
-	f.Fuzz(func(t *testing.T, input string) {
-		for _, sample := range []struct {
-			read      func(io.Reader) ([]Dependency, error)
-			ecosystem Ecosystem
-		}{
-			{ReadCargo, Cargo},
-			{ReadNuGet, NuGet},
-		} {
-			rows, err := sample.read(strings.NewReader(input))
-			if err != nil && len(rows) != 0 {
-				t.Fatal("partial inventory on error")
-			}
-			for _, row := range rows {
-				if row.Ecosystem != sample.ecosystem || row.Evidence != Resolved || row.Name == "" || row.Version == "" {
-					t.Fatalf("invalid row: %+v", row)
-				}
-			}
-		}
-	})
 }

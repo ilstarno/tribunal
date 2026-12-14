@@ -112,9 +112,9 @@ jobs:
       - name: Fuzz the docket parser
         if: matrix.target == 'linux-amd64'
         run: go test ./tests -run '^$' -fuzz '^FuzzDocket$' -fuzztime 100x -parallel 2
-      - name: Fuzz the lockfile inventory parsers
+      - name: Fuzz the dependency inventory parsers
         if: matrix.target == 'linux-amd64'
-        run: go test ./internal/deps -run '^$' -fuzz '^FuzzLockInventories$' -fuzztime 100x -parallel 2
+        run: go test ./internal/deps -run '^$' -fuzz '^FuzzDependencyInventories$' -fuzztime 100x -parallel 2
       - name: Record offline workflow benchmark baselines
         if: matrix.target == 'linux-amd64'
         env:

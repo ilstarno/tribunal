@@ -40,9 +40,13 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 
 ## Dependency advisories
 
-Inventory adapters label Go declarations separately from npm, Cargo, and NuGet versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
+Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, and Gradle versions recorded in lockfiles. They feed the same offline OSV listed-version matcher.
 
 The Cargo adapter accepts the generated v3/v4 package-table form for crates.io. It validates the syntax of checksums but does not authenticate artifacts, resolve dependency edges, or match local packages against public identities. It rejects explicit sources outside crates.io. The NuGet adapter reads resolved package records across target frameworks; it deduplicates equivalent IDs and versions without treating requested ranges as installed versions. It applies [NuGet package version normalization](https://learn.microsoft.com/nuget/concepts/package-versioning) to matching keys, keeping the recorded spelling in output. Lockfiles alone do not identify a NuGet feed; a private package with the same ID and version can share a matching key.
+
+The Python adapter accepts a plain UTF-8 requirements file containing simple exact pins, not a pip execution plan. It matches [normalized PyPI names](https://packaging.python.org/en/latest/specifications/name-normalization/) and [PEP 440 version identities](https://packaging.python.org/en/latest/specifications/version-specifiers/) on both sides. Local build labels remain distinct from public versions; an exact advisory list is not a pip version specifier. The adapter does not evaluate markers, includes, hashes, or dependency resolution.
+
+The [Gradle adapter](https://docs.gradle.org/current/userguide/dependency_locking.html) reads one generated unified lockfile and exports recorded Maven package IDs and versions. Distinct locked versions in disjoint configurations remain distinct. It rejects conflicting versions in one configuration and dynamic selectors. It does not infer repository or artifact identity, process Gradle scripts, or combine project lockfiles.
 
 The report carries the input snapshot digest, counts withdrawn records, and identifies dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.
 
