@@ -1,5 +1,8 @@
 //go:build !linux && !darwin
 
+// Project: Tribunal contributors
+// Author: Indrit Zeqiri
+
 package scan
 
 import "os"

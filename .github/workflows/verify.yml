@@ -1,3 +1,6 @@
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
 name: Verify
 
 on:
@@ -72,6 +75,27 @@ jobs:
           go version
           test "$(go env GOOS)" = "$EXPECTED_GOOS"
           test "$(go env GOARCH)" = "$EXPECTED_GOARCH"
+      - name: Check source headers and file lengths
+        run: |
+          set -eu
+          max_lines=500
+          header_lines=8
+          while IFS= read -r -d '' file; do
+            lines=$(awk 'END {print NR}' "$file")
+            if (( lines > max_lines )); then
+              printf '%s has %d lines; maximum is %d\n' "$file" "$lines" "$max_lines" >&2
+              exit 1
+            fi
+            case "$file" in
+              *.go | go.mod | .gitignore | .github/workflows/*.yml | web/*.css | web/*.html | web/*.svg)
+                header=$(head -n "$header_lines" "$file")
+                if [[ "$header" != *'Author: Indrit Zeqiri'* || "$header" != *'Project: Tribunal contributors'* ]]; then
+                  printf '%s is missing its source header\n' "$file" >&2
+                  exit 1
+                fi
+                ;;
+            esac
+          done < <(git ls-files -z)
       - run: go mod verify
       - run: go vet ./...
       - run: go test -count=1 ./...

@@ -1,3 +1,6 @@
+// Project: Tribunal contributors
+// Author: Indrit Zeqiri
+
 package platform
 
 const maxRuleBytes = 128
