@@ -51,7 +51,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories [--semver] (go\|npm\|cargo\|nuget\|pypi\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
@@ -117,6 +117,8 @@ To include supported OSV semantic-version ranges for npm or crates.io, add `--se
 ~~~
 
 Without the flag, the JSON and exact-version behavior are unchanged. With it, the version 2 report distinguishes listed versions from range matches. A finite advisory `limit` is exclusive; several limits use the highest, and a `*` limit leaves the timeline uncapped. It marks unsupported package-scoped ranges as unevaluated. Matches use the package name and version; an npm lockfile match does not verify the registry that supplied the package. Neither mode establishes runtime use or guarantees the snapshot is complete or current.
+
+Add `--coverage` to either mode for counts of inventory rows with no catalog entry, with an entry but no match, and with a match. Withdrawn records do not supply catalog entries. Counts for unevaluated ranges, listed-version matches, and SemVer range matches can overlap those groups; they are not safety scores. No entry or no match does not show that a dependency is safe. The original report is unchanged when the option is omitted.
 
 ## Set up a coding tool
 

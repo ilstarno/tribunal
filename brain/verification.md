@@ -16,6 +16,8 @@ For the next coverage increase, start with a small fixture set that includes bot
 
 Dependency advisory tests cover the supported manifest formats, exact matches and advisory aliases, withdrawn and duplicate records, range-only uncertainty, and rejection without partial output. The pnpm v9 fixtures distinguish a locked package version from the importer’s request and check that unsupported source layouts do not produce partial results. Modern Yarn v8 fixtures check grouped descriptors, resolved versions, workspace exclusion, and rejection of explicit archive overrides; Yarn Classic remains a separate parser. The Maven tree fixtures exercise root exclusion, transitive dependencies, repeated coordinates, and rejection before output, without running Maven.
 
+The advisory coverage fixture checks rows rather than unique names: two installed copies count twice, a match can coexist with an unevaluated range, and a withdrawn-only identity has no catalog entry. Tests exercise both flag orders and leave the original reports unchanged without the option.
+
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
 CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.

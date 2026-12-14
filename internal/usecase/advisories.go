@@ -60,7 +60,7 @@ func Advisories(ctx context.Context, request AdvisoryRequest, in io.Reader, out 
 	if err != nil {
 		return fmt.Errorf("read dependency inventory: %w", err)
 	}
-	return osv.Write(ctx, in, inventory, out, request.Semver)
+	return osv.Write(ctx, in, inventory, out, osv.Options{Semver: request.Semver, Coverage: request.Coverage})
 }
 
 func SupportedManifest(format string) bool {

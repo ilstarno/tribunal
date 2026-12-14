@@ -7,4 +7,5 @@ type AdvisoryRequest struct {
 	Format   string
 	Manifest string
 	Semver   bool
+	Coverage bool
 }

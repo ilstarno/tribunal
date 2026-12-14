@@ -62,7 +62,9 @@ The default version 1 report checks listed versions only. The opt-in version 2 r
 
 Unordered timelines, other package-scoped range types, and unsupported ecosystems remain unevaluated. This matcher requires affected scopes with package identities; it rejects package-less Git scopes. Invalid structures in a supported range fail before output. npm matching does not establish which registry supplied the package. Interval count and comparisons are bounded across the scan; hitting a bound fails without writing a partial report.
 
-Both modes carry the input snapshot digest, count withdrawn records, and identify dependency entries for which ranges were not evaluated. It does not read the module cache, run build tools, or infer runtime reachability.
+Both modes carry the input snapshot digest, count withdrawn records, and identify dependency entries for which ranges were not evaluated.
+
+Opt-in `--coverage` summarizes rows already present in the result. `no_catalog_entry`, `catalog_no_match`, and `catalog_match` partition `inventory_rows`; an identity present only in withdrawn records has no catalog entry. The independent `ranges_not_evaluated`, `listed_version_match_rows`, and `semver_range_match_rows` counters may overlap. Multiple findings or bases on one row count at most once per counter. The default v1 and v2 JSON is unchanged. It does not read the module cache, run build tools, or infer runtime reachability.
 
 ## Scoped checkout walking
 

@@ -34,7 +34,8 @@ var (
 	errLimits   = errors.New("advisory scan exceeds limits")
 )
 
-func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, out io.Writer, evaluate bool) error {
+func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, out io.Writer, options Options) error {
+	evaluate := options.Semver
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -65,10 +66,14 @@ func Write(ctx context.Context, in io.Reader, dependencies []deps.Dependency, ou
 	if evaluate {
 		revision, mode = semverReportVersion, semverRanges
 	}
+	var coverage *coverageSummary
+	if options.Coverage {
+		coverage = summarizeCoverage(results, evaluate)
+	}
 	var encoded reportBuffer
 	if err := json.MarshalWrite(&encoded, report{
 		Version: revision, Mode: mode, SnapshotSHA256: hex.EncodeToString(sum[:]),
-		Records: len(input), Withdrawn: withdrawn, Results: results,
+		Records: len(input), Withdrawn: withdrawn, Results: results, Coverage: coverage,
 	}); err != nil {
 		return err
 	}
