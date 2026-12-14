@@ -51,7 +51,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
-| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 
@@ -86,6 +86,7 @@ The draft includes the selected case coordinates and recorded file-reference sta
 ./tribunal advisories cargo Cargo.lock < local-osv.json
 ./tribunal advisories nuget packages.lock.json < local-osv.json
 ./tribunal advisories pypi requirements.txt < local-osv.json
+./tribunal advisories pip-inspect installed.json < local-osv.json
 ./tribunal advisories gradle gradle.lockfile < local-osv.json
 ./tribunal advisories maven-tree dependency-tree.json < local-osv.json
 ./tribunal advisories composer composer.lock < local-osv.json
@@ -103,12 +104,15 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | `Cargo.lock` v3/v4 | Recorded crates.io versions from generated package tables; local packages are excluded and other sources are rejected. |
 | NuGet `packages.lock.json` v1/v2 | Resolved package IDs and versions across target frameworks; project references are excluded. The lockfile does not identify the feed. |
 | Python `requirements.txt` | Simple `name==version` declarations; requirements options, includes, markers and ranges are rejected. |
+| [pip inspect JSON](https://pip.pypa.io/en/stable/reference/inspect-report/) v1 | Exact Python versions in a saved environment inventory. Direct-URL installs and duplicate normalized names are rejected. No package files are opened. |
 | Gradle `gradle.lockfile` | Recorded Maven coordinates across the locked configurations in the supplied file. It does not identify the repository. |
 | Maven dependency-tree JSON | Exact dependency versions in a supported, single-module, non-verbose Maven Dependency Plugin 3.9.0 export. Checks numbered, non-snapshot JAR dependencies without classifiers. The project itself is excluded. Tribunal does not run Maven. |
 | `composer.lock` | Recorded stable numeric releases in runtime and development packages. No repository proof. |
 | Yarn Classic `yarn.lock` v1 | Registry packages whose tarball URLs name the recorded package and version. Use the separate command for modern Yarn. |
 | Modern Yarn `yarn.lock` v8 | Exact npm package versions from supported `npm:` resolutions. Local workspaces do not count as released packages. Aliases and unsupported sources are rejected; checksums and locator labels do not establish registry origin. |
 | pnpm `pnpm-lock.yaml` v9 | Exact npm package coordinates from supported single-document locks with integrity-only resolution. Aliases, workspace links, patches, and explicit source overrides are outside this reader’s scope. Integrity text does not verify a registry or a downloaded package. |
+
+For Python, a requirements file checks what the project requests. A saved `pip inspect` report checks what that snapshot records as installed. It may describe only a filtered part of an environment. Neither input proves the source of the package or that the application uses it.
 
 To include supported OSV semantic-version ranges for npm or crates.io, add `--semver` before the format:
 
