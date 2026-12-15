@@ -180,6 +180,10 @@ jobs:
           "$bin" replay-markdown < "$smoke/one-step.ndjson" > "$smoke/review.md"
           grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.md"
           grep -Fiq 'unverified' "$smoke/review.md"
+      - name: Verify Windows PowerShell report redirection
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: ./.github/scripts/replay-markdown.ps1 -Executable ./out/tribunal.exe
       - name: Verify native scoped scan boundary
         run: |
           smoke=$(mktemp -d)
