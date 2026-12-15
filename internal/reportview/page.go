@@ -22,6 +22,9 @@ type page struct {
 }
 
 func makePage(entry event.Checkpoint) (page, error) {
+	if err := validateCheckpoint(entry); err != nil {
+		return page{}, err
+	}
 	rows := make([]row, 0, len(entry.Findings))
 	for index, finding := range entry.Findings {
 		c, err := casefile.New(finding.Rule, finding.Path, finding.Line)

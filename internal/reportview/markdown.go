@@ -4,7 +4,6 @@
 package reportview
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -21,12 +20,7 @@ const (
 	asciiSpace        = " "
 )
 
-var errMarkdownCheckpoint = errors.New("Markdown report requires a bounded terminal checkpoint")
-
 func Markdown(out io.Writer, entry event.Checkpoint) error {
-	if entry.Stage != event.Record || entry.Findings == nil || len(entry.Findings) > event.MaxFindings {
-		return errMarkdownCheckpoint
-	}
 	page, err := makePage(entry)
 	if err != nil {
 		return err

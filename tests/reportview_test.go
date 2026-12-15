@@ -81,7 +81,7 @@ func htmlReportEntry(t *testing.T, path string) event.Checkpoint {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return event.Checkpoint{Review: review, Findings: []event.Finding{
+	return event.Checkpoint{Review: review, Stage: event.Record, Findings: []event.Finding{
 		{Rule: reportRule, Path: path, Line: reportLine, Reference: event.Present},
 	}}
 }

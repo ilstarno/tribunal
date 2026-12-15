@@ -5,7 +5,6 @@ package reportview
 
 import (
 	"encoding/json/v2"
-	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -23,11 +22,9 @@ const (
 	sarifReviewMessage = "Unverified review candidate. Human review is required."
 )
 
-var errSARIFCheckpoint = errors.New("SARIF report requires a bounded terminal checkpoint")
-
 func SARIF(out io.Writer, entry event.Checkpoint) error {
-	if entry.Stage != event.Record || entry.Findings == nil || len(entry.Findings) > event.MaxFindings {
-		return errSARIFCheckpoint
+	if err := validateCheckpoint(entry); err != nil {
+		return err
 	}
 	results := make([]sarifResult, 0, len(entry.Findings))
 	for index, finding := range entry.Findings {
