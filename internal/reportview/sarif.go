@@ -42,7 +42,7 @@ func SARIF(out io.Writer, entry event.Checkpoint) error {
 			Results: results,
 		}},
 	}
-	if err := json.MarshalWrite(out, log); err != nil {
+	if err := json.MarshalWrite(reportWriter{out}, log); err != nil {
 		return fmt.Errorf("write SARIF report: %w", err)
 	}
 	return nil

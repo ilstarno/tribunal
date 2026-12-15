@@ -33,19 +33,8 @@ func Markdown(out io.Writer, entry event.Checkpoint) error {
 	for _, r := range page.Rows {
 		fmt.Fprintf(&report, markdownRow, inlineCode(string(r.Case)), inlineCode(r.Rule), inlineCode(r.Path), r.Line, r.Reference)
 	}
-	if err := writeMarkdown(out, report.String()); err != nil {
+	if _, err := (reportWriter{out}).WriteString(report.String()); err != nil {
 		return fmt.Errorf("write Markdown report: %w", err)
-	}
-	return nil
-}
-
-func writeMarkdown(out io.Writer, report string) error {
-	written, err := io.WriteString(out, report)
-	if err != nil {
-		return err
-	}
-	if written != len(report) {
-		return io.ErrShortWrite
 	}
 	return nil
 }

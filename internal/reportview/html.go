@@ -26,7 +26,7 @@ func HTML(out io.Writer, entry event.Checkpoint) error {
 	if err != nil {
 		return fmt.Errorf("prepare HTML report: %w", err)
 	}
-	if err := view.Execute(out, page); err != nil {
+	if err := view.Execute(reportWriter{out}, page); err != nil {
 		return fmt.Errorf("write HTML report: %w", err)
 	}
 	return nil

@@ -90,9 +90,9 @@ func TestMarkdownRejectsBeforeWriting(t *testing.T) {
 	}
 }
 
-type shortMarkdownWriter struct{}
+type shortReportWriter struct{}
 
-func (shortMarkdownWriter) Write([]byte) (int, error) {
+func (shortReportWriter) Write([]byte) (int, error) {
 	return 0, nil
 }
 
@@ -101,7 +101,7 @@ func TestMarkdownWriterFailure(t *testing.T) {
 	if err := Markdown(brokenWriter{}, entry); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("want closed pipe, got %v", err)
 	}
-	if err := Markdown(shortMarkdownWriter{}, entry); !errors.Is(err, io.ErrShortWrite) {
+	if err := Markdown(shortReportWriter{}, entry); !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("want short write, got %v", err)
 	}
 }

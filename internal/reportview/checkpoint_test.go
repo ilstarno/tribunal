@@ -39,3 +39,17 @@ func TestRenderersRequireBoundedTerminalCheckpoint(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderersRejectShortWrites(t *testing.T) {
+	renderers := map[string]func(io.Writer, event.Checkpoint) error{
+		"html": HTML, "markdown": Markdown, "sarif": SARIF,
+	}
+	entry := event.Checkpoint{Stage: event.Record, Findings: []event.Finding{}}
+	for name, render := range renderers {
+		t.Run(name, func(t *testing.T) {
+			if err := render(shortReportWriter{}, entry); !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("want short write, got %v", err)
+			}
+		})
+	}
+}
