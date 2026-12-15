@@ -120,7 +120,7 @@ func consistent(previous, current event.Checkpoint) bool {
 	for i, item := range current.Findings {
 		if current.Stage == event.Docket {
 			if item.Reference != event.Unchecked || item.Line == 0 ||
-				!platform.ValidRule(item.Rule) || !platform.ValidPath(item.Path) ||
+				!platform.ValidRule(item.Rule) || !platform.ValidCoordinatePath(item.Path) ||
 				(i > 0 && event.CompareFindings(current.Findings[i-1], item) >= 0) {
 				return false
 			}

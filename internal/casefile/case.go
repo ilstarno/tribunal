@@ -14,7 +14,7 @@ type Case struct {
 }
 
 func New(rule, path string, line uint32) (Case, error) {
-	if !platform.ValidRule(rule) || !platform.ValidPath(path) || line == 0 {
+	if !platform.ValidRule(rule) || !platform.ValidCoordinatePath(path) || line == 0 {
 		return Case{}, ErrInvalidFinding
 	}
 	return Case{

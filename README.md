@@ -138,7 +138,7 @@ The [operator guide](internal/operator/operating.md) explains what to do when a 
 
 ## Export findings for review
 
-`replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. `replay-markdown` is the human-readable alternative. It keeps stable case IDs and the journal’s recorded file-reference status, without rereading source. Review the paths before sharing either report outside your project.
+`replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. `replay-markdown` is the human-readable alternative. It keeps stable case IDs and the journal’s recorded file-reference status, without rereading source. A recorded path stays the same when you replay the journal on another operating system, even if that system cannot open the source path. Review the paths before sharing either report outside your project.
 
 ## Bring findings from another language
 

@@ -36,7 +36,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 
 ## Case exports
 
-The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. This checks structure and, for version 2, consistency of the checksums. Neither establishes authenticity.
+The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. It checks the serialized coordinate without applying the replay host’s filesystem naming rules. Checkout reads still require the host-specific local-path check. This checks structure and, for version 2, consistency of the checksums. Neither establishes authenticity.
 
 Journal replay also exports [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) for tools that consume it. Results use `kind: review` and `level: none`. Each includes a recorded rule ID and a direct, encoded checkout-relative location with a line number. It does not consult the checkout, attach imported text, infer severity, or send the report.
 
