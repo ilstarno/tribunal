@@ -50,6 +50,13 @@ func Setup(ctx context.Context, checkout, client string, out io.Writer) error {
 	if err := errors.Join(writeErr, closeErr); err != nil {
 		return fmt.Errorf("setup: write guide: %w", err)
 	}
-	_, err = fmt.Fprintln(out, file)
-	return err
+	confirmation := file + "\n"
+	written, err := io.WriteString(out, confirmation)
+	if err == nil && written != len(confirmation) {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
+		return fmt.Errorf("setup: installed %s, but could not write confirmation: %w", file, err)
+	}
+	return nil
 }

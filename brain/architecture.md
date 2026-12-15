@@ -36,6 +36,8 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 
 The top-level `--help` writes usage to stdout and succeeds without reading input. Invalid invocations keep the existing usage exit code and stderr output. The machine-readable capability contract is unchanged.
 
+Setup prints the installed filename only after the guide is written and closed. If that receipt fails, the completed guide stays in place and the error distinguishes installation from output failure.
+
 ## Case exports
 
 The case JSON and static HTML views both read the existing completed journal. Case IDs bind a versioned rule, checkout-relative path, and line. They do not bind source bytes or revisions, so equal IDs across checkouts are not evidence of equal contents. Replay rejects invalid or noncanonical finding coordinates before any renderer writes output. It must reach a clean end of input before publishing a report. A read failure remains distinct from a malformed journal. It checks the serialized coordinate without applying the replay host’s filesystem naming rules. Checkout reads still require the host-specific local-path check. Replay tests cover exact Unicode coordinates, including decomposed characters, without creating a source file. The native test matrix replays the same frozen v2 journal and compares every Markdown byte against one LF-pinned report. The Windows jobs also exercise file redirection from PowerShell using .NET byte streams with the native binary and the same fixture. SARIF percent-encodes the recorded bytes and its importer recovers the same coordinate. This checks structure and, for version 2, consistency of the checksums. Neither establishes authenticity.
