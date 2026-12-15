@@ -1,0 +1,4 @@
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
+tests/testdata/portable-replay.* text eol=lf
