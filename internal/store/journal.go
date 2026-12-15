@@ -69,7 +69,13 @@ func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 		if errors.Is(err, io.EOF) && len(line) == 0 {
 			break
 		}
-		if err != nil || len(bytes.TrimSpace(line)) == 0 {
+		if err != nil {
+			if errors.Is(err, io.EOF) || errors.Is(err, bufio.ErrBufferFull) {
+				return event.Checkpoint{}, ErrJournal
+			}
+			return event.Checkpoint{}, fmt.Errorf("read journal: %w", err)
+		}
+		if len(bytes.TrimSpace(line)) == 0 {
 			return event.Checkpoint{}, ErrJournal
 		}
 		payload, err := chain.payload(line)
