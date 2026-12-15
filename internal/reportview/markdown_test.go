@@ -9,6 +9,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"uuid"
 
 	"github.com/ilstarno/tribunal/internal/casefile"
 	"github.com/ilstarno/tribunal/internal/event"
@@ -19,6 +20,8 @@ const (
 	markdownPathLine = "- File: ``` `p [text](file) <img> &copy; | `` ```\n"
 	markdownRule     = "vendor/check"
 	markdownLine     = 13
+	markdownReviewID = "a1d5f304-67bf-4996-9ddc-a76be223c163"
+	secondReviewID   = "a1d5f304-67bf-4996-9ddc-a76be223c164"
 )
 
 func TestMarkdownReview(t *testing.T) {
@@ -33,7 +36,7 @@ func TestMarkdownReview(t *testing.T) {
 	if err := Markdown(&output, entry); err != nil {
 		t.Fatal(err)
 	}
-	want := "# Tribunal review\n\nCandidates are unverified and require human review. A file reference does not establish a vulnerability.\n" +
+	want := "# Tribunal review\n\nReview: 00000000-0000-0000-0000-000000000000\n\nCandidates are unverified and require human review. A file reference does not establish a vulnerability.\n" +
 		"\n## Review candidate\n\n- Case: ` " + string(item.ID) + " `\n- Rule: ` vendor/check `\n" +
 		markdownPathLine + "- Line: 13\n- Reference: File unavailable\n"
 	if got := output.String(); got != want {
@@ -100,5 +103,22 @@ func TestMarkdownWriterFailure(t *testing.T) {
 	}
 	if err := Markdown(shortMarkdownWriter{}, entry); !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("want short write, got %v", err)
+	}
+}
+
+func TestMarkdownDistinguishesEmptyReviews(t *testing.T) {
+	for _, id := range []string{markdownReviewID, secondReviewID} {
+		review, err := uuid.Parse(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		entry := event.Checkpoint{Review: review, Stage: event.Record, Findings: []event.Finding{}}
+		var output bytes.Buffer
+		if err := Markdown(&output, entry); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(output.String(), "\nReview: "+id+"\n") {
+			t.Fatalf("missing review %s in %q", id, output.String())
+		}
 	}
 }

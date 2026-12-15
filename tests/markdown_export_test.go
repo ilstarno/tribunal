@@ -8,7 +8,10 @@ import (
 	"testing"
 )
 
-const replayMarkdownCommand = "replay-markdown"
+const (
+	replayMarkdownCommand = "replay-markdown"
+	reviewIDLine          = "Review: "
+)
 
 func TestMarkdownExportUsesRecordedCases(t *testing.T) {
 	log := disclosureJournal(t)
@@ -22,7 +25,7 @@ func TestMarkdownExportUsesRecordedCases(t *testing.T) {
 		}
 	}
 	if !strings.Contains(strings.ToLower(out), "unverified") || strings.Contains(out, draftPrivateBody) ||
-		out != runOK(t, args, log) {
+		!strings.Contains(out, "\n"+reviewIDLine) || out != runOK(t, args, log) {
 		t.Fatal(out)
 	}
 	runRejected(t, args, log[:len(log)-1])

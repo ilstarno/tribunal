@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	markdownIntro     = "# Tribunal review\n\nCandidates are unverified and require human review. A file reference does not establish a vulnerability.\n"
+	markdownIntro     = "# Tribunal review\n\nReview: %s\n\nCandidates are unverified and require human review. A file reference does not establish a vulnerability.\n"
 	markdownEmpty     = "\nNo review candidates were recorded. This is not a safety assessment.\n"
 	markdownRow       = "\n## Review candidate\n\n- Case: %s\n- Rule: %s\n- File: %s\n- Line: %d\n- Reference: %s\n"
 	codeBacktick      = '`'
@@ -26,7 +26,7 @@ func Markdown(out io.Writer, entry event.Checkpoint) error {
 		return err
 	}
 	var report strings.Builder
-	report.WriteString(markdownIntro)
+	fmt.Fprintf(&report, markdownIntro, page.Review)
 	if len(page.Rows) == 0 {
 		report.WriteString(markdownEmpty)
 	}
