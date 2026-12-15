@@ -6,6 +6,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"uuid"
@@ -17,7 +18,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/store"
 )
 
-func Review(ctx context.Context, checkout, journal string, in io.Reader, out io.Writer) (err error) {
+func Review(ctx context.Context, checkout, journal string, in io.Reader, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -38,7 +39,21 @@ func Review(ctx context.Context, checkout, journal string, in io.Reader, out io.
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, log.Close()) }()
+	return writeReview(ctx, source, log, findings, out)
+}
+
+type reviewJournal interface {
+	Append(context.Context, event.Checkpoint) error
+	Close() error
+}
+
+func writeReview(ctx context.Context, source *os.Root, log reviewJournal, findings []event.Finding, out io.Writer) (err error) {
+	closed := false
+	defer func() {
+		if !closed {
+			err = errors.Join(err, closeReviewJournal(log))
+		}
+	}()
 	current := event.Checkpoint{Version: event.JournalVersion, Review: uuid.NewV7(), Stage: event.Docket, Findings: findings}
 	if err := log.Append(ctx, current); err != nil {
 		return err
@@ -55,7 +70,18 @@ func Review(ctx context.Context, checkout, journal string, in io.Reader, out io.
 	if err := log.Append(ctx, current); err != nil {
 		return err
 	}
+	closed = true
+	if err := closeReviewJournal(log); err != nil {
+		return err
+	}
 	return report.Write(out, current)
+}
+
+func closeReviewJournal(log reviewJournal) error {
+	if err := log.Close(); err != nil {
+		return fmt.Errorf("close review journal: %w", err)
+	}
+	return nil
 }
 
 func Replay(ctx context.Context, in io.Reader, out io.Writer) error {

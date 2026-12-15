@@ -86,6 +86,8 @@ The walker sorts sibling names, bounds entries, depth, opened files and input by
 
 ## Journal integrity
 
+`review` and `verify` append the terminal record and close the journal before writing the report. A close failure leaves stdout empty and preserves the journal file. If a stage fails, cleanup closes the journal and preserves both errors if closing also fails. Focused use-case tests inject these failures without a live filesystem fault.
+
 New journals write a version 2 envelope around each checkpoint. Each SHA-256 digest covers a fixed format tag, the preceding digest, and the exact checkpoint bytes. The first link uses a zero digest. Replay rejects mixed formats, broken checksums, and incomplete stage sequences before writing a report. Version 1 journals are still read with their original structural checks.
 
 The chain detects corruption; it does not identify the writer or prevent someone with write access from replacing a journal and recalculating the chain. Keep the journal in a directory you control.
