@@ -56,6 +56,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
 | `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `--help` | Prints usage without running a review. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 

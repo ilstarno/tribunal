@@ -31,6 +31,7 @@ const provePolicy command = "prove-policy"
 const doctor command = "doctor"
 const guide command = "operator-guide"
 const setup command = "setup"
+const help command = "--help"
 const installAgents = "--install-agents"
 const reviewCheckout command = "review"
 const scanScope command = "scan-scope"
@@ -65,6 +66,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 	}
 	var err error
 	switch command(args[0]) {
+	case help:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = writeUsage(out)
 	case dependencyAdvisories:
 		request, ok := parseAdvisoryArguments(args[1:])
 		if !ok {
@@ -194,6 +200,15 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 }
 
 func showUsage(out io.Writer) int {
-	fmt.Fprintln(out, usageText)
+	_ = writeUsage(out)
 	return usage
+}
+
+func writeUsage(out io.Writer) error {
+	body := usageText + "\n"
+	written, err := io.WriteString(out, body)
+	if err == nil && written != len(body) {
+		return io.ErrShortWrite
+	}
+	return err
 }
