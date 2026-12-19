@@ -60,6 +60,15 @@ func TestWindowsScopedCheckoutKeepsReadsInsideRoot(t *testing.T) {
 			t.Fatalf("unexpected source: %q", finding.Path)
 		}
 	}
+	journal := filepath.Join(t.TempDir(), exampleName)
+	reportJSON := runOK(t, []string{scopedReviewCommand, root, journal}, "")
+	if strings.Count(reportJSON, windowsInsideSource) != len(report.Findings) ||
+		strings.Contains(reportJSON, windowsOutsideSource) || strings.Contains(reportJSON, "linked.go") {
+		t.Fatal(reportJSON)
+	}
+	if replayed := runOK(t, []string{"replay"}, read(t, journal)); replayed != reportJSON {
+		t.Fatal("strict review replay did not reproduce the report")
+	}
 	runRejected(t, []string{windowsScopeFiles, root}, `["src/inside.go","../outside.go"]`)
 	runRejected(t, []string{windowsScopeWalk, filepath.Join(root, "junction")}, "")
 }

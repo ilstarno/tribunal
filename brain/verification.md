@@ -30,7 +30,7 @@ Markdown replay tests keep recorded file references and case IDs stable after ch
 
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
-Native CLI verification checks scoped walk and list on Linux and Windows. The Windows fixture requires one expected source finding set and equivalent walk/list output; it also checks that a junction and a hard link to sources outside the checkout are skipped. macOS refuses scoped scans without output and does not consume a supplied selection. The ordinary checkout scan remains covered on all six targets.
+Native CLI verification checks scoped walk and list on Linux and Windows. The Windows fixture requires one expected source finding set and equivalent walk/list output; it also checks that a junction and a hard link to sources outside the checkout are skipped. macOS refuses scoped scans without output and does not consume a supplied selection. The ordinary checkout scan remains covered on all six targets. The strict review check verifies a finding is recorded and replayed and that a failed scan leaves no journal.
 
 CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.
 

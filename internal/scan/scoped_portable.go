@@ -23,3 +23,7 @@ func ScopedCheckout(ctx context.Context, _ string, _ []string, _ io.Writer) erro
 	}
 	return errStrictScopeUnavailable
 }
+
+func StrictDocket(ctx context.Context, directory string, out io.Writer) error {
+	return ScopedCheckout(ctx, directory, nil, out)
+}

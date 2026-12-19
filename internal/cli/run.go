@@ -34,6 +34,7 @@ const setup command = "setup"
 const help command = "--help"
 const installAgents = "--install-agents"
 const reviewCheckout command = "review"
+const reviewScope command = "review-scope"
 const scanScope command = "scan-scope"
 const scanFiles command = "scan-files"
 const discover command = "capabilities"
@@ -57,7 +58,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -134,6 +135,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.ScanReview(ctx, args[1], args[2], out)
+	case reviewScope:
+		if len(args) != commandAndTwoValuesArity {
+			return showUsage(stderr)
+		}
+		err = usecase.StrictReview(ctx, args[1], args[2], out)
 	case scanScope:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

@@ -42,6 +42,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | Command | What it does |
 | --- | --- |
 | `review CHECKOUT JOURNAL` | Scans the checkout and records its review in one command. |
+| `review-scope CHECKOUT JOURNAL` | Runs the strict walker and records its findings in an external journal. |
 | `scan CHECKOUT` | Checks supported source files in a checkout and writes a findings docket. |
 | `scan-scope CHECKOUT` | Runs the strict checkout walker and reports what it skipped. |
 | `scan-files CHECKOUT` | Uses the same strict walker policy for a JSON list of paths. |
@@ -64,7 +65,7 @@ The JSON case export and the HTML report share case IDs. An ID follows the rule,
 
 ## Limit a checkout scan
 
-On amd64 and arm64, the strict walker supports Linux with procfs and Windows on local NTFS. `scan-scope` reports scanned files, exclusions, unsupported entries, symlinks, and oversized files. `scan-files` reads an array of checkout-relative slash paths and applies the same rules. An empty array scans nothing. On Windows the walker skips junctions and other reparse points, and skips multiply linked files rather than reading them.
+On amd64 and arm64, the strict walker supports Linux with procfs and Windows on local NTFS. `scan-scope` reports scanned files, exclusions, unsupported entries, symlinks, and oversized files. `scan-files` reads an array of checkout-relative slash paths and applies the same rules. An empty array scans nothing. Use `review-scope CHECKOUT JOURNAL` to review the whole checkout under this policy and write a replayable journal outside it. On Windows the walker skips junctions and other reparse points, and skips multiply linked files rather than reading them.
 
 ~~~sh
 ./tribunal scan-scope checkout

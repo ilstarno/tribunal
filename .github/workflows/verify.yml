@@ -198,6 +198,11 @@ jobs:
             "$bin" scan-files "$checkout" < "$smoke/selection.json" > "$smoke/files.json"
             cmp "$smoke/walk.json" "$smoke/files.json"
             grep -Fq '"scanned":1' "$smoke/walk.json"
+            printf '%s\n' 'package fixture' 'import "crypto/tls"' 'var cfg = tls.Config{InsecureSkipVerify: true}' > "$checkout/plain.go"
+            "$bin" review-scope "$checkout" "$smoke/scoped.ndjson" > "$smoke/scoped.json"
+            grep -Fq 'go.security.tls-verification-disabled' "$smoke/scoped.json"
+            "$bin" replay < "$smoke/scoped.ndjson" > "$smoke/scoped-replay.json"
+            cmp "$smoke/scoped.json" "$smoke/scoped-replay.json"
           else
             for command in scan-scope scan-files; do
               status=0

@@ -4,6 +4,7 @@
 
 ~~~text
 checkout -> review -> findings docket -> evidence -> journal and report
+checkout -> review-scope -> strict walker -> same review pipeline
 checkout -> scan -> findings docket
 Go file on stdin -> scan-go -> findings docket
 findings docket -> verify -> file-reference check -> journal -> JSON report
