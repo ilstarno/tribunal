@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="identity" version="1">
+  <field id="case_id" kind="identifier" description="Stable identity of this rule and coordinate"></field>
+  <field id="review_id" kind="identifier" description="Identifier of the recorded review"></field>
+  <field id="catalog_revision" kind="identifier" description="Revision of the package catalog used to classify the case"></field>
+  <field id="schema_version" kind="nonnegative-integer" description="Version of the case evidence contract"></field>
+  <field id="rule_id" kind="identifier" description="Rule label recorded in the journal"></field>
+  <field id="package_id" kind="identifier" description="Package that lists the rule label in the shipped catalog"></field>
+  <field id="candidate_state" kind="enum" description="Evidence status of the candidate, not a severity"></field>
+  <field id="external_source_id" kind="identifier" description="Identifier supplied by an imported record"></field>
+  <field id="parent_case_id" kind="identifier" description="Identifier of a previously linked parent case"></field>
+  <field id="correlation_id" kind="identifier" description="Opaque identifier linking related records across systems"></field>
+</field-group>

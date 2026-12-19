@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="remediation" version="1">
+  <field id="work_item_id" kind="identifier" description="Identifier of the associated work item"></field>
+  <field id="remedy_state" kind="enum" description="Current state of the remediation work"></field>
+  <field id="owner_alias" kind="text" description="Local alias of the person accountable for the work"></field>
+  <field id="remedy_summary" kind="text" description="Summary of the proposed or applied change"></field>
+  <field id="remedy_reference" kind="identifier" description="Local reference to the remediation record"></field>
+  <field id="remedy_revision" kind="identifier" description="Revision that identifies the remediation change"></field>
+  <field id="proposed_at" kind="utc-timestamp" description="Time the change was proposed"></field>
+  <field id="merged_at" kind="utc-timestamp" description="Time the change was merged"></field>
+  <field id="due_at" kind="utc-timestamp" description="Due date for the remediation work"></field>
+  <field id="closure_reason" kind="enum" description="Reason the remediation record was closed"></field>
+</field-group>

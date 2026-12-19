@@ -15,6 +15,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/proof"
 	"github.com/ilstarno/tribunal/internal/report"
 	"github.com/ilstarno/tribunal/internal/reportview"
+	"github.com/ilstarno/tribunal/internal/reviewmeta"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/usecase"
 )
@@ -39,6 +40,8 @@ const scanScope command = "scan-scope"
 const scanFiles command = "scan-files"
 const discover command = "capabilities"
 const listRules command = "rules"
+const listReviewPackages command = "review-packages"
+const caseEvidence command = "case-evidence"
 const listCoverage command = "coverage"
 const showBuildVersion command = "version"
 const gateReview command = "review-gate"
@@ -63,7 +66,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -93,6 +96,16 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = scan.WriteRuleCatalog(out)
+	case listReviewPackages:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = reviewmeta.WriteCatalog(out)
+	case caseEvidence:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = usecase.CaseEvidence(ctx, args[1], in, out)
 	case listCoverage:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

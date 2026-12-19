@@ -50,6 +50,8 @@ func capabilities(out io.Writer) error {
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
 		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
 		{Name: gateReview, Arguments: []string{candidateBudgetArg}, Input: journalNDJSON, Output: noOutput},
+		{Name: listReviewPackages, Input: noInput, Output: reviewPackagesXML},
+		{Name: caseEvidence, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: caseEvidenceXML},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

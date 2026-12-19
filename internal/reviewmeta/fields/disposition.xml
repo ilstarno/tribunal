@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="disposition" version="1">
+  <field id="triage_state" kind="enum" description="Current human triage disposition"></field>
+  <field id="triage_reason" kind="enum" description="Reason attached to that disposition"></field>
+  <field id="triaged_at" kind="utc-timestamp" description="Time of the recorded triage decision"></field>
+  <field id="reviewer_alias" kind="text" description="Local alias of the reviewer"></field>
+  <field id="assessment_summary" kind="text" description="Human review notes about the disposition"></field>
+  <field id="documented_exception_id" kind="identifier" description="Identifier of an approved exception record"></field>
+  <field id="exception_expires_at" kind="utc-timestamp" description="Expiry of that approved exception"></field>
+  <field id="decision_reference" kind="identifier" description="Local reference to the review decision"></field>
+  <field id="confidence_basis" kind="enum" description="Declared basis for the confidence assessment"></field>
+  <field id="disposition_history_id" kind="identifier" description="Identifier of the case disposition history"></field>
+</field-group>

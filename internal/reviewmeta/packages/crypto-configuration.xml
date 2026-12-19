@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="crypto-configuration" version="1">
+  <title>Cryptographic configuration</title>
+  <scope>Declared choices only; no statement about effective protection.</scope>
+  <rule ref="go.security.rsa-key-below-2048"></rule>
+  <rule ref="java.security.weak-message-digest"></rule>
+  <rule ref="kotlin.security.weak-message-digest"></rule>
+</review-package>

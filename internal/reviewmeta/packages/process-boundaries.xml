@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="process-boundaries" version="1">
+  <title>Process boundaries</title>
+  <scope>Explicit invocation options; no assertion about runtime input.</scope>
+  <rule ref="python.security.subprocess-shell-enabled"></rule>
+</review-package>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="verification" version="1">
+  <field id="followup_review_id" kind="identifier" description="Identifier of a recorded follow-up review"></field>
+  <field id="checked_at" kind="utc-timestamp" description="Time the follow-up check ran"></field>
+  <field id="check_type" kind="enum" description="Kind of defensive follow-up check"></field>
+  <field id="check_status" kind="enum" description="Outcome of the recorded follow-up check"></field>
+  <field id="check_version" kind="text" description="Version of the check that produced the outcome"></field>
+  <field id="comparison_revision" kind="identifier" description="Revision used for comparison"></field>
+  <field id="baseline_candidate_count" kind="nonnegative-integer" description="Candidate count recorded for the baseline"></field>
+  <field id="comparison_candidate_count" kind="nonnegative-integer" description="Candidate count recorded for the comparison"></field>
+  <field id="regression_reference" kind="identifier" description="Local reference to the regression check"></field>
+  <field id="verification_summary" kind="text" description="Summary of what the follow-up actually verified"></field>
+</field-group>

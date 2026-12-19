@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="transport-identity" version="1">
+  <title>Transport identity</title>
+  <scope>Declared peer-validation settings; no runtime assertion.</scope>
+  <rule ref="csharp.security.certificate-verification-disabled"></rule>
+  <rule ref="go.security.tls-verification-disabled"></rule>
+  <rule ref="javascript.security.https-certificate-verification-disabled"></rule>
+  <rule ref="rust.security.reqwest-certificate-verification-disabled"></rule>
+</review-package>

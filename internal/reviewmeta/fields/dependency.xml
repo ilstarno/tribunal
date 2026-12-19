@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="dependency" version="1">
+  <field id="inventory_id" kind="identifier" description="Identifier of the supplied inventory snapshot"></field>
+  <field id="ecosystem" kind="enum" description="Identifier of the package ecosystem"></field>
+  <field id="package_name" kind="text" description="Package name in the supplied inventory"></field>
+  <field id="package_version" kind="text" description="Package version in the supplied inventory"></field>
+  <field id="package_locator" kind="text" description="Location of the package entry within the inventory"></field>
+  <field id="advisory_id" kind="identifier" description="Identifier of a matched advisory if established"></field>
+  <field id="advisory_catalog_digest" kind="digest" description="Tagged digest of the supplied advisory snapshot"></field>
+  <field id="declared_scope" kind="enum" description="Declared dependency scope, not reachability"></field>
+  <field id="match_basis" kind="enum" description="Basis for an independently recorded advisory match"></field>
+  <field id="advisory_state" kind="enum" description="Published advisory state, if known"></field>
+</field-group>

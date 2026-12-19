@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="browser-rendering" version="1">
+  <title>Browser rendering</title>
+  <scope>Explicit rendering options; no statement about input handling.</scope>
+  <rule ref="react.security.raw-html-review"></rule>
+</review-package>

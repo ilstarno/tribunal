@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="provenance" version="1">
+  <field id="journal_id" kind="identifier" description="Identifier of the journal that supplied the record"></field>
+  <field id="checkpoint_schema_version" kind="nonnegative-integer" description="Version of the decoded checkpoint payload, not its envelope"></field>
+  <field id="journal_terminal_state" kind="enum" description="Terminal stage returned by journal replay"></field>
+  <field id="journal_digest" kind="digest" description="Tagged digest of the supplied external journal artifact"></field>
+  <field id="checkpoint_ordinal" kind="nonnegative-integer" description="Ordinal of the recorded checkpoint if retained"></field>
+  <field id="report_format" kind="enum" description="Format of the case document"></field>
+  <field id="report_schema_version" kind="nonnegative-integer" description="Version of the case report structure"></field>
+  <field id="report_digest" kind="digest" description="Tagged digest of a previously produced external report"></field>
+  <field id="recorded_at" kind="utc-timestamp" description="Recorded time of the review, not the export time"></field>
+  <field id="export_id" kind="identifier" description="Identifier of the export operation if retained"></field>
+</field-group>

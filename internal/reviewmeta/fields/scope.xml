@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="scope" version="1">
+  <field id="scope_mode" kind="enum" description="How review inputs were selected"></field>
+  <field id="scope_label" kind="text" description="User-approved name for the selection"></field>
+  <field id="selected_file_count" kind="nonnegative-integer" description="Number of files requested in an explicit selection"></field>
+  <field id="reviewed_file_count" kind="nonnegative-integer" description="Number of files actually examined"></field>
+  <field id="excluded_file_count" kind="nonnegative-integer" description="Number of files excluded by the review policy"></field>
+  <field id="missing_file_count" kind="nonnegative-integer" description="Number of selected paths that were not available"></field>
+  <field id="was_checkout_opened" kind="boolean" description="Whether the review opened the checkout"></field>
+  <field id="partial_scope" kind="boolean" description="Whether coverage was explicitly partial"></field>
+  <field id="cap_reached" kind="boolean" description="Whether a review bound was reached"></field>
+  <field id="scope_snapshot_id" kind="identifier" description="Identifier of the exact selection snapshot"></field>
+</field-group>

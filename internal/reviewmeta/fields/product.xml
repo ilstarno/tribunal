@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="product" version="1">
+  <field id="product_id" kind="identifier" description="Identifier of the product evaluated by a separate determination"></field>
+  <field id="product_version" kind="text" description="Product version covered by that determination"></field>
+  <field id="product_status" kind="enum" description="Status from a separately verified product record"></field>
+  <field id="product_status_reference" kind="identifier" description="Reference to evidence supporting the product status"></field>
+  <field id="product_status_at" kind="utc-timestamp" description="Time of the product status determination"></field>
+  <field id="fixed_version" kind="text" description="Version independently established to contain a fix"></field>
+  <field id="root_cause_category" kind="identifier" description="Classification of the reviewed root cause"></field>
+  <field id="root_cause_reference" kind="identifier" description="Local reference to the root cause investigation"></field>
+  <field id="preventive_control_reference" kind="identifier" description="Local reference to a control preventing recurrence"></field>
+  <field id="review_owner_reference" kind="identifier" description="Local reference to the assigned review owner"></field>
+</field-group>

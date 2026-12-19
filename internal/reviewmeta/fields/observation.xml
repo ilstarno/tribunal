@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="observation" version="1">
+  <field id="observed_at" kind="utc-timestamp" description="Time the observation was recorded"></field>
+  <field id="origin_kind" kind="enum" description="How the observation entered the review"></field>
+  <field id="file_reference_state" kind="enum" description="Recorded state of the checkout-relative file reference"></field>
+  <field id="match_kind" kind="enum" description="Class of evidence reported by the producing tool"></field>
+  <field id="match_count" kind="nonnegative-integer" description="Count attached to this observation by its producer"></field>
+  <field id="column_end" kind="nonnegative-integer" description="One-based last source column if recorded"></field>
+  <field id="evidence_reference" kind="identifier" description="Opaque handle to locally retained evidence"></field>
+  <field id="evidence_digest" kind="digest" description="Tagged digest of that externally retained evidence"></field>
+  <field id="dedup_group_id" kind="identifier" description="Identifier of a group created by deduplication"></field>
+  <field id="rule_summary" kind="text" description="Catalog wording for the recorded rule label"></field>
+</field-group>

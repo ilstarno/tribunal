@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="database-boundaries" version="1">
+  <title>Database boundaries</title>
+  <scope>Explicit native database blocks; no assertion about runtime boundaries.</scope>
+  <rule ref="abap.security.native-sql-review"></rule>
+</review-package>

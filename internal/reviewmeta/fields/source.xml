@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="source" version="1">
+  <field id="checkout_revision" kind="identifier" description="Version-control revision of the reviewed tree"></field>
+  <field id="checkout_tree_digest" kind="digest" description="Tagged digest of the reviewed tree snapshot"></field>
+  <field id="working_tree_state" kind="enum" description="Whether tracked source differed from the identified revision"></field>
+  <field id="repository_alias" kind="text" description="Local alias rather than a repository URL or filesystem path"></field>
+  <field id="relative_path" kind="text" description="Checkout-relative source coordinate with slash separators"></field>
+  <field id="language_id" kind="identifier" description="Language assigned by the review input"></field>
+  <field id="syntax_variant" kind="enum" description="Syntax flavor such as JSX or TSX"></field>
+  <field id="line_start" kind="nonnegative-integer" description="One-based first source line"></field>
+  <field id="column_start" kind="nonnegative-integer" description="One-based first source column if recorded"></field>
+  <field id="line_end" kind="nonnegative-integer" description="One-based last source line if recorded"></field>
+</field-group>

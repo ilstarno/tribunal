@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="request-limits" version="1">
+  <title>Request limits</title>
+  <scope>Explicit server configuration; no statement about deployed limits.</scope>
+  <rule ref="go.security.http-header-timeout-implicit"></rule>
+</review-package>

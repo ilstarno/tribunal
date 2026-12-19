@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="tooling" version="1">
+  <field id="tool_version" kind="text" description="Version of the tool that produced the observation"></field>
+  <field id="tool_revision" kind="identifier" description="Source revision of the producing tool"></field>
+  <field id="toolchain_version" kind="text" description="Toolchain version recorded by the producing tool"></field>
+  <field id="target_os" kind="enum" description="Target operating system of the producing tool"></field>
+  <field id="target_arch" kind="enum" description="Target architecture of the producing tool"></field>
+  <field id="check_engine_id" kind="identifier" description="Identifier of the check implementation"></field>
+  <field id="parser_version" kind="text" description="Version of the parser that produced the observation"></field>
+  <field id="ruleset_version" kind="text" description="Version of executable rules used for the review"></field>
+  <field id="input_format" kind="enum" description="Format consumed by the producing invocation"></field>
+  <field id="run_mode" kind="enum" description="Mode of the invocation, not inferred from the rule label"></field>
+</field-group>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="record-access" version="1">
+  <title>Record access</title>
+  <scope>Explicit access declarations; no assertion about effective permissions.</scope>
+  <rule ref="apex.security.explicit-without-sharing"></rule>
+</review-package>

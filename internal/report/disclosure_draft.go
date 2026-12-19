@@ -39,16 +39,11 @@ type disclosureUnknowns struct {
 }
 
 func DisclosureDraft(out io.Writer, entry event.Checkpoint, id casefile.ID) error {
-	for _, finding := range entry.Findings {
-		item, err := casefile.New(finding.Rule, finding.Path, finding.Line)
-		if err != nil {
-			return err
-		}
-		if item.ID == id {
-			return writeDisclosureDraft(out, item, finding.Reference)
-		}
+	item, reference, err := selectCase(entry, id)
+	if err != nil {
+		return err
 	}
-	return ErrCaseNotFound
+	return writeDisclosureDraft(out, item, reference)
 }
 
 func writeDisclosureDraft(out io.Writer, item casefile.Case, reference event.Reference) error {

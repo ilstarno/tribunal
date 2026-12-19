@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<field-group id="continuity" version="1">
+  <field id="baseline_state" kind="enum" description="Relationship to a recorded baseline"></field>
+  <field id="baseline_review_id" kind="identifier" description="Identifier of the earlier review used as a baseline"></field>
+  <field id="suppression_status" kind="enum" description="Recorded suppression state, not an inferred disposition"></field>
+  <field id="suppression_reference" kind="identifier" description="Local reference to a suppression decision"></field>
+  <field id="source_fingerprint" kind="digest" description="Tagged source fingerprint from the producing tool"></field>
+  <field id="source_fingerprint_method" kind="identifier" description="Identifier of the fingerprint algorithm or scheme"></field>
+  <field id="invocation_id" kind="identifier" description="Identifier of the recorded tool invocation"></field>
+  <field id="invocation_completed" kind="boolean" description="Whether the producing invocation completed"></field>
+  <field id="run_started_at" kind="utc-timestamp" description="Recorded start time of that invocation"></field>
+  <field id="run_completed_at" kind="utc-timestamp" description="Recorded finish time of that invocation"></field>
+</field-group>

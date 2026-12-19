@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package id="native-memory" version="1">
+  <title>Native memory</title>
+  <scope>Selected calls; no statement about memory safety.</scope>
+  <rule ref="c.security.unbounded-gets"></rule>
+  <rule ref="cpp.security.unbounded-gets"></rule>
+</review-package>

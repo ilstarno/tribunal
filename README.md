@@ -83,10 +83,18 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `--help` | Prints usage without running a review. |
 | `version` | Prints build metadata as JSON without opening a checkout. |
 | `capabilities` | Prints the versioned CLI contract. |
+| `review-packages` | Exports the XML review packages and case-field definitions by concern. |
+| `case-evidence CASE-ID` | Exports one recorded case as XML, with an explicit state for each evidence field. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 | `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
+
+## Read a case as XML
+
+`tribunal review-packages` prints the catalog. Its eight review packages organize the built-in checks by concern. The 120 case fields are defined in twelve separate XML groups, covering identity, scope, source, tools, observation, triage, remediation, verification, dependencies, provenance, continuity and product status.
+
+Get a case ID from `tribunal cases < review.ndjson`, then run `tribunal case-evidence CASE-ID < review.ndjson`. Every field is present. Observed values identify their source; unavailable values are marked `not-collected` or `not-applicable`. The export uses the completed journal and does not reopen the checkout. It does not collect new evidence or change what Tribunal checks.
 
 ## Limit a checkout scan
 

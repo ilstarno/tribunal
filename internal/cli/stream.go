@@ -6,6 +6,8 @@ package cli
 type stream string
 
 const (
+	reviewPackagesXML     stream = "tribunal-review-packages-xml"
+	caseEvidenceXML       stream = "tribunal-case-evidence-xml"
 	noInput               stream = "none"
 	noOutput              stream = noInput
 	selectionJSON         stream = "tribunal-file-selection-json"
