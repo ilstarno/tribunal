@@ -48,6 +48,8 @@ Linux amd64 CI runs the example’s exact review step against the current Tribun
 
 The example's exact shell step ran locally on Linux amd64 with Go 1.27.5. A clean fixture at a path containing a space produced zero candidates and byte-identical replay without changing the source. A missing checkout failed without a summary, and both paths removed their temporary outputs. The hosted workflow itself was not exercised.
 
+The Windows x64 job exercises the exact PowerShell step in the [Windows example](../examples/tribunal-review-windows.yml). It checks the candidate summary, budget exit codes, paths containing spaces, an untouched and unexecuted checkout, cleanup, and failure without a summary for a missing checkout. The example compares the SHA-256 of the original and replayed report. The regression does not execute a downstream repository’s workflow or validate its Actions setting.
+
 ## Performance baselines
 
 The Linux amd64 job records wall time, allocation counts, and input throughput for scanning 128 generated Go files and matching one npm dependency against 256 synthetic advisory records. The fixtures check expected coverage and result counts before the timed loop. This is a warm-workflow baseline, not a cold-start benchmark or a release speed claim. Compare changes on the same runner and toolchain before setting a wall-time budget.

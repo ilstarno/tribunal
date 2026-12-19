@@ -1,0 +1,128 @@
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
+name: Tribunal review (Windows)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CGO_ENABLED: '0'
+      GOENV: 'off'
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: project
+          persist-credentials: false
+      - name: Check out Tribunal
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilstarno/tribunal
+          ref: 13c55dc59d072bf6c66efb9be438587f643d28e0
+          path: tribunal-source
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Fetch pinned dependencies
+        working-directory: tribunal-source
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: go mod download
+      - name: Build and review
+        working-directory: tribunal-source
+        env:
+          TRIBUNAL_MAX_CANDIDATES: ${{ vars.TRIBUNAL_MAX_CANDIDATES }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          if ($PSVersionTable.PSVersion -lt [version]'7.4') {
+              throw 'PowerShell 7.4 or newer is required for byte-preserving review output.'
+          }
+
+          function Invoke-RecordedReview {
+              param([string[]] $Arguments, [string] $Journal, [IO.Stream] $OutputStream)
+              $start = [Diagnostics.ProcessStartInfo]::new($binary)
+              $start.UseShellExecute = $false
+              $start.RedirectStandardInput = $true
+              $start.RedirectStandardOutput = $true
+              foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+              $inputFile = [IO.File]::OpenRead($Journal)
+              try {
+                  $process = [Diagnostics.Process]::Start($start)
+                  try {
+                      $copy = $process.StandardOutput.BaseStream.CopyToAsync($OutputStream)
+                      $inputFailure = $null
+                      try {
+                          $inputFile.CopyTo($process.StandardInput.BaseStream)
+                      } catch [IO.IOException] {
+                          $inputFailure = $_
+                      } finally {
+                          $process.StandardInput.BaseStream.Close()
+                      }
+                      [void] $copy.GetAwaiter().GetResult()
+                      $process.WaitForExit()
+                      if ($process.ExitCode -eq 0 -and $null -ne $inputFailure) { throw $inputFailure }
+                      return $process.ExitCode
+                  } finally {
+                      $process.Dispose()
+                  }
+              } finally {
+                  $inputFile.Dispose()
+              }
+          }
+
+          $outputName = 'tribunal-review-' + [guid]::NewGuid().ToString('N')
+          $output = [IO.Directory]::CreateDirectory((Join-Path $env:RUNNER_TEMP $outputName))
+          try {
+              $binary = Join-Path $output.FullName 'tribunal.exe'
+              $journal = Join-Path $output.FullName 'review.ndjson'
+              $report = Join-Path $output.FullName 'report.json'
+              $replayed = Join-Path $output.FullName 'replayed.json'
+              & go mod verify
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & go build -trimpath -o $binary ./cmd/tribunal
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & $binary review-scope (Join-Path $env:GITHUB_WORKSPACE 'project') $journal > $report
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+              $replayStream = [IO.File]::Create($replayed)
+              try {
+                  $status = Invoke-RecordedReview -Arguments @('replay') -Journal $journal -OutputStream $replayStream
+                  if ($status -ne 0) { exit $status }
+              } finally {
+                  $replayStream.Dispose()
+              }
+              if ((Get-FileHash -LiteralPath $report).Hash -cne (Get-FileHash -LiteralPath $replayed).Hash) {
+                  throw 'The replayed report differs from the original.'
+              }
+              $document = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json -AsHashtable
+              if ($document.findings -isnot [array]) { throw 'The review report has no findings array.' }
+              $count = $document.findings.Count
+              [IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, "Tribunal recorded **$count** review candidates. They are not confirmed vulnerabilities." + [char]10)
+              if (-not [string]::IsNullOrEmpty($env:TRIBUNAL_MAX_CANDIDATES)) {
+                  $status = Invoke-RecordedReview -Arguments @('review-gate', $env:TRIBUNAL_MAX_CANDIDATES) -Journal $journal -OutputStream ([IO.Stream]::Null)
+                  if ($status -ne 0) { exit $status }
+              }
+          } finally {
+              $output.Delete($true)
+          }

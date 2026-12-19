@@ -49,6 +49,8 @@ Run `./tribunal version` (or `.\tribunal.exe version` on Windows) to see the tar
 
 For a repository you maintain, copy the [review workflow](examples/tribunal-review.yml) to `.github/workflows/tribunal-review.yml`. It builds a pinned Tribunal revision separately from the project, runs the strict Linux checkout review, and checks that the journal replays byte for byte. The review step does not build or run your project.
 
+For Windows, copy the [Windows review workflow](examples/tribunal-review-windows.yml) instead. It runs on a hosted Windows x64 runner with a local NTFS checkout and PowerShell 7.4 or newer. Both examples use the same optional candidate budget.
+
 A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates by default, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 
 ### Set a candidate budget

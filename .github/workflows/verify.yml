@@ -150,6 +150,10 @@ jobs:
       - name: Verify copyable consumer workflow
         if: matrix.target == 'linux-amd64'
         run: bash .github/scripts/verify-consumer-review.sh
+      - name: Verify copyable Windows consumer workflow
+        if: matrix.target == 'windows-amd64'
+        shell: pwsh
+        run: ./.github/scripts/verify-consumer-review-windows.ps1
       - name: Smoke-test native executable
         run: |
           smoke=$(mktemp -d)
