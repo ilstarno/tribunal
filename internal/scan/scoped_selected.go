@@ -1,4 +1,4 @@
-//go:build linux && (amd64 || arm64)
+//go:build (linux || windows) && (amd64 || arm64)
 
 // Project: Tribunal contributors
 // Author: Indrit Zeqiri
@@ -43,12 +43,12 @@ func (s *scopedState) selectFile(ctx context.Context, parent *os.File, segments 
 	if prefix != "" {
 		rel = prefix + "/" + name
 	}
-	probe, err := scopeAt(parent, name, probeFlags)
+	probe, err := scopeProbe(parent, name)
 	if err != nil {
 		return err
 	}
 	defer probe.Close()
-	info, err := probe.Stat()
+	info, err := scopeInfo(probe)
 	if err != nil {
 		return err
 	}
@@ -64,10 +64,5 @@ func (s *scopedState) selectFile(ctx context.Context, parent *os.File, segments 
 	if !info.IsDir() {
 		return ErrPath
 	}
-	dir, err := scopeAt(probe, checkoutRoot, directoryFlags)
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
-	return s.selectFile(ctx, dir, segments[1:], rel)
+	return s.selectFile(ctx, probe, segments[1:], rel)
 }

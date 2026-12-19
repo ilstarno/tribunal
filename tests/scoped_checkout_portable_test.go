@@ -1,4 +1,4 @@
-//go:build !linux || (!amd64 && !arm64)
+//go:build (!linux && !windows) || (!amd64 && !arm64)
 
 // Project: Tribunal contributors
 // Author: Indrit Zeqiri
@@ -17,7 +17,7 @@ import (
 const (
 	portableScopedWalk  = "scan-scope"
 	portableScopedFiles = "scan-files"
-	scopeUnsupported    = "tribunal: strict checkout scope is available on Linux amd64 and arm64\n"
+	scopeUnsupported    = "tribunal: strict checkout scope is available on Linux and Windows amd64 or arm64\n"
 	scopeFailureExit    = 1
 )
 

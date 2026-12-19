@@ -193,7 +193,7 @@ jobs:
           printf '%s\n' 'package fixture' > "$checkout/plain.go"
           bin="./out/tribunal${TRIBUNAL_SUFFIX}"
           printf '%s\n' '["plain.go"]' > "$smoke/selection.json"
-          if [[ "$EXPECTED_GOOS" == linux ]]; then
+          if [[ "$EXPECTED_GOOS" != darwin ]]; then
             "$bin" scan-scope "$checkout" > "$smoke/walk.json"
             "$bin" scan-files "$checkout" < "$smoke/selection.json" > "$smoke/files.json"
             cmp "$smoke/walk.json" "$smoke/files.json"
@@ -204,7 +204,7 @@ jobs:
               "$bin" "$command" "$checkout" < "$smoke/selection.json" > "$smoke/result.json" 2> "$smoke/diagnostic" || status=$?
               test "$status" -eq 1
               test ! -s "$smoke/result.json"
-              grep -Fxq 'tribunal: strict checkout scope is available on Linux amd64 and arm64' "$smoke/diagnostic"
+              grep -Fxq 'tribunal: strict checkout scope is available on Linux and Windows amd64 or arm64' "$smoke/diagnostic"
             done
           fi
       - name: Archive verified executable

@@ -1,4 +1,4 @@
-//go:build linux && (amd64 || arm64)
+//go:build (linux || windows) && (amd64 || arm64)
 
 // Project: Tribunal contributors
 // Author: Indrit Zeqiri
@@ -29,16 +29,16 @@ func ScopedCheckout(ctx context.Context, directory string, selection []string, o
 		return fmt.Errorf("open scoped checkout: %w", err)
 	}
 	defer root.Close()
-	descriptors, err := descriptorDirectory()
+	access, err := newScopeAccess(root)
 	if err != nil {
-		return fmt.Errorf("open checkout descriptor directory: %w", err)
+		return fmt.Errorf("initialize checkout access: %w", err)
 	}
-	defer descriptors.Close()
-	policy, err := scopePolicy(root, descriptors)
+	defer access.close()
+	policy, err := scopePolicy(root, access)
 	if err != nil {
 		return fmt.Errorf("read checkout ignore policy: %w", err)
 	}
-	s := scopedState{descriptors: descriptors, policy: policy}
+	s := scopedState{access: access, policy: policy}
 	s.scanner.findings = make([]finding, 0)
 	if selection == nil {
 		err = s.walk(ctx, root, checkoutRoot, 0)

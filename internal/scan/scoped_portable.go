@@ -1,4 +1,4 @@
-//go:build !linux || (!amd64 && !arm64)
+//go:build (!linux && !windows) || (!amd64 && !arm64)
 
 // Project: Tribunal contributors
 // Author: Indrit Zeqiri
@@ -11,7 +11,7 @@ import (
 	"io"
 )
 
-var errStrictScopeUnavailable = errors.New("strict checkout scope is available on Linux amd64 and arm64")
+var errStrictScopeUnavailable = errors.New("strict checkout scope is available on Linux and Windows amd64 or arm64")
 
 func ScopedFiles(ctx context.Context, directory string, _ io.Reader, out io.Writer) error {
 	return ScopedCheckout(ctx, directory, nil, out)

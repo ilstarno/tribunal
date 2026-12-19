@@ -1,4 +1,4 @@
-//go:build linux && (amd64 || arm64)
+//go:build (linux || windows) && (amd64 || arm64)
 
 // Project: Tribunal contributors
 // Author: Indrit Zeqiri
@@ -22,10 +22,10 @@ import (
 const hiddenPrefix = "."
 
 type scopedState struct {
-	descriptors *os.File
-	policy      ignore.Policy
-	coverage    scopeCoverage
-	scanner     walkState
+	access   scopeAccess
+	policy   ignore.Policy
+	coverage scopeCoverage
+	scanner  walkState
 }
 
 func (s *scopedState) walk(ctx context.Context, parent *os.File, parentPath string, depth int) error {
@@ -79,12 +79,12 @@ func (s *scopedState) visitScoped(ctx context.Context, parent *os.File, name, re
 	if !platform.ValidPath(rel) {
 		return ErrPath
 	}
-	probe, err := scopeAt(parent, name, probeFlags)
+	probe, err := scopeProbe(parent, name)
 	if err != nil {
 		return err
 	}
 	defer probe.Close()
-	info, err := probe.Stat()
+	info, err := scopeInfo(probe)
 	if err != nil {
 		return err
 	}
@@ -94,7 +94,7 @@ func (s *scopedState) visitScoped(ctx context.Context, parent *os.File, name, re
 	if !info.IsDir() {
 		return s.inspectScoped(ctx, probe, rel, info)
 	}
-	dir, err := scopeAt(probe, checkoutRoot, directoryFlags)
+	dir, err := scopeListHandle(probe)
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func (s *scopedState) inspectScoped(ctx context.Context, probe *os.File, rel str
 	if s.scanner.files > maxCheckoutFiles {
 		return errCheckoutLimit
 	}
-	source, err := readScopedFile(s.descriptors, probe, info, maxSourceBytes)
+	source, err := s.access.read(probe, info, maxSourceBytes)
 	if err != nil {
 		return err
 	}

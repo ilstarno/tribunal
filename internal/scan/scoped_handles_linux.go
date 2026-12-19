@@ -7,7 +7,6 @@ package scan
 
 import (
 	"fmt"
-	"io"
 	"os"
 	"strconv"
 	"syscall"
@@ -54,9 +53,9 @@ func descriptorDirectory() (*os.File, error) {
 	return entries, nil
 }
 
-func readScopedFile(descriptors, probe *os.File, expected os.FileInfo, limit int) ([]byte, error) {
+func (a scopeAccess) read(probe *os.File, expected os.FileInfo, limit int) ([]byte, error) {
 	// reopen the pinned regular inode rather than resolving the repository path twice
-	file, err := scopeAt(descriptors, strconv.FormatUint(uint64(probe.Fd()), 10), syscall.O_RDONLY|syscall.O_CLOEXEC|syscall.O_NONBLOCK)
+	file, err := scopeAt(a.descriptors, strconv.FormatUint(uint64(probe.Fd()), 10), syscall.O_RDONLY|syscall.O_CLOEXEC|syscall.O_NONBLOCK)
 	if err != nil {
 		return nil, err
 	}
@@ -68,20 +67,30 @@ func readScopedFile(descriptors, probe *os.File, expected os.FileInfo, limit int
 	if !initial.Mode().IsRegular() || !os.SameFile(initial, expected) || !sameMetadata(initial, expected) {
 		return nil, errSourceChanged
 	}
-	data, err := io.ReadAll(io.LimitReader(file, int64(limit)+1))
-	if err != nil {
-		return nil, err
-	}
-	final, err := file.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if len(data) > limit || int64(len(data)) != final.Size() || !sameMetadata(initial, final) {
-		return nil, errSourceChanged
-	}
-	return data, nil
+	return readScopedBytes(file, initial, limit)
 }
 
-func sameMetadata(a, b os.FileInfo) bool {
-	return a.Size() == b.Size() && a.ModTime().Equal(b.ModTime())
+func scopeProbe(parent *os.File, name string) (*os.File, error) {
+	return scopeAt(parent, name, probeFlags)
+}
+
+func scopeInfo(file *os.File) (os.FileInfo, error) {
+	return file.Stat()
+}
+
+func scopeListHandle(probe *os.File) (*os.File, error) {
+	return scopeAt(probe, checkoutRoot, directoryFlags)
+}
+
+type scopeAccess struct {
+	descriptors *os.File
+}
+
+func newScopeAccess(_ *os.File) (scopeAccess, error) {
+	descriptors, err := descriptorDirectory()
+	return scopeAccess{descriptors: descriptors}, err
+}
+
+func (a scopeAccess) close() {
+	a.descriptors.Close()
 }

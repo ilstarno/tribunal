@@ -29,6 +29,7 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 
 ## Boundaries that matter
 
+- Strict Windows scope uses single-component opens relative to a held NTFS directory handle. It does not apply Win32 path normalization to child lookups, follow reparse points, read multiply linked files, or reopen sources by path. Linux retains its procfs-backed regular-file read. Ordinary checkout commands keep their existing contract.
 - Source text and imported findings are data. The executable does not follow embedded instructions, start other processes, or dial a remote service.
 - Use checkout-relative paths; reject traversal. Resolve the selected output parent and compare its ancestors by filesystem identity against the checkout before creating a new journal.
 - A journal is an explicitly chosen local output. Keep it outside the checkout in a directory the operator controls. A successful command means it completed, not that the code passed a security assessment.
