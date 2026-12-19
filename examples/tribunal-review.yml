@@ -1,0 +1,65 @@
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
+name: Tribunal review
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: '0'
+      GOENV: 'off'
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: project
+          persist-credentials: false
+      - name: Check out Tribunal
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilstarno/tribunal
+          ref: 4a23e1fb665402133eff109faf9df50db08cae6c
+          path: tribunal-source
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Fetch pinned dependencies
+        working-directory: tribunal-source
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: go mod download
+      - name: Build and review
+        working-directory: tribunal-source
+        run: |
+          set -euo pipefail
+          output=$(mktemp -d "${RUNNER_TEMP}/tribunal.XXXXXX")
+          trap 'rm -rf -- "$output"' EXIT
+
+          go mod verify
+          go build -trimpath -o "$output/tribunal" ./cmd/tribunal
+          "$output/tribunal" review-scope "$GITHUB_WORKSPACE/project" "$output/review.ndjson" > "$output/report.json"
+          "$output/tribunal" replay < "$output/review.ndjson" > "$output/replayed.json"
+          cmp "$output/report.json" "$output/replayed.json"
+
+          count=$(jq -er '.findings | arrays | length' "$output/report.json")
+          printf 'Tribunal recorded **%s** review candidates. They are not confirmed vulnerabilities.\n' "$count" >> "$GITHUB_STEP_SUMMARY"

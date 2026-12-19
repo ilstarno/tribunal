@@ -35,6 +35,12 @@ The report points to `src/client.go:3` with rule `go.security.tls-verification-d
 
 On Windows, build in Command Prompt with `set "CGO_ENABLED=0"` followed by `go build -o tribunal.exe .\cmd\tribunal`. Use `tribunal.exe` with the same subcommands and compare reports with `fc /b report.json replayed.json`.
 
+## Run it in GitHub Actions
+
+For a repository you maintain, copy the [review workflow](examples/tribunal-review.yml) to `.github/workflows/tribunal-review.yml`. It builds a pinned Tribunal revision separately from the project, runs the strict Linux checkout review, and checks that the journal replays byte for byte. The review step does not build or run your project.
+
+A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
+
 ## Bring your own tools
 
 The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.

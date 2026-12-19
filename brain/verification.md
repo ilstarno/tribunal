@@ -36,6 +36,12 @@ CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. T
 
 The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.
 
+## Consumer CI example
+
+The [copyable workflow](../examples/tribunal-review.yml) builds a pinned Tribunal revision in a separate checkout and runs the strict review on a Linux runner. It compares replay bytes, writes only the candidate count to the job summary, and removes temporary outputs. Candidate counts are advisory rather than a merge gate.
+
+The example's exact shell step ran locally on Linux amd64 with Go 1.27.5. A clean fixture at a path containing a space produced zero candidates and byte-identical replay without changing the source. A missing checkout failed without a summary, and both paths removed their temporary outputs. The hosted workflow itself was not exercised.
+
 ## Performance baselines
 
 The Linux amd64 job records wall time, allocation counts, and input throughput for scanning 128 generated Go files and matching one npm dependency against 256 synthetic advisory records. The fixtures check expected coverage and result counts before the timed loop. This is a warm-workflow baseline, not a cold-start benchmark or a release speed claim. Compare changes on the same runner and toolchain before setting a wall-time budget.
