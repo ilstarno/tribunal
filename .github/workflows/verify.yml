@@ -214,11 +214,41 @@ jobs:
           fi
       - name: Archive verified executable
         if: github.event_name == 'push'
-        run: tar -czf "out/tribunal-${TRIBUNAL_TARGET}.tar.gz" -C out "tribunal${TRIBUNAL_SUFFIX}" -C .. LICENSE README.md THIRD_PARTY_NOTICES
+        run: |
+          set -euo pipefail
+          archive="tribunal-${TRIBUNAL_TARGET}.tar.gz"
+          bin="tribunal${TRIBUNAL_SUFFIX}"
+          cd out
+          tar -czf "$archive" "$bin" -C .. LICENSE README.md THIRD_PARTY_NOTICES
+          if command -v sha256sum >/dev/null; then
+            checksum=(sha256sum)
+          else
+            checksum=(shasum -a 256)
+          fi
+          "${checksum[@]}" "$archive" > "$archive.sha256"
+          "${checksum[@]}" -c "$archive.sha256"
+
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          extracted="$smoke/extracted bundle"
+          checkout="$smoke/fixture checkout"
+          mkdir "$extracted" "$checkout"
+          tar -xzf "$archive" -C "$extracted"
+          for file in LICENSE README.md THIRD_PARTY_NOTICES; do
+            cmp "../$file" "$extracted/$file"
+          done
+          cmp "$bin" "$extracted/$bin"
+          printf '%s\n' 'package fixture' > "$checkout/plain.go"
+          "$extracted/$bin" review "$checkout" "$smoke/review.ndjson" > "$smoke/report.json"
+          grep -Fq '"findings":[]' "$smoke/report.json"
+          "$extracted/$bin" replay < "$smoke/review.ndjson" > "$smoke/replayed.json"
+          cmp "$smoke/report.json" "$smoke/replayed.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name == 'push'
         with:
           name: tribunal-${{ matrix.target }}
-          path: out/tribunal-${{ matrix.target }}.tar.gz
+          path: |
+            out/tribunal-${{ matrix.target }}.tar.gz
+            out/tribunal-${{ matrix.target }}.tar.gz.sha256
           if-no-files-found: error
           retention-days: 14
