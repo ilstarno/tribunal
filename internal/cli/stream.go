@@ -7,6 +7,7 @@ type stream string
 
 const (
 	noInput               stream = "none"
+	noOutput              stream = noInput
 	selectionJSON         stream = "tribunal-file-selection-json"
 	scopedDocketJSON      stream = "tribunal-scoped-scan-json"
 	osvJSON               stream = "osv-record-array-json"

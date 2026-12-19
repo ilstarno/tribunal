@@ -9,17 +9,18 @@ import (
 )
 
 const (
-	protocolVersion   = 1
-	sourceArg         = "relative_path"
-	caseIDArg         = "case_id"
-	checkoutArg       = "checkout"
-	journalArg        = "journal"
-	ruleArg           = "rule"
-	clientArg         = "client_optional"
-	guideArg          = "operator_guide"
-	lineArg           = "line"
-	manifestFormatArg = "manifest_format"
-	manifestPathArg   = "manifest_path"
+	protocolVersion    = 1
+	sourceArg          = "relative_path"
+	caseIDArg          = "case_id"
+	checkoutArg        = "checkout"
+	journalArg         = "journal"
+	ruleArg            = "rule"
+	clientArg          = "client_optional"
+	guideArg           = "operator_guide"
+	lineArg            = "line"
+	manifestFormatArg  = "manifest_format"
+	manifestPathArg    = "manifest_path"
+	candidateBudgetArg = "max_candidates"
 )
 
 func capabilities(out io.Writer) error {
@@ -48,6 +49,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewScope, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
 		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
+		{Name: gateReview, Arguments: []string{candidateBudgetArg}, Input: journalNDJSON, Output: noOutput},
 	}
-	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
+	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

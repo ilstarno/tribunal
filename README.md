@@ -51,6 +51,10 @@ For a repository you maintain, copy the [review workflow](examples/tribunal-revi
 
 A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 
+### Set a candidate budget
+
+After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail a job when the journal records any candidates. Substitute the maximum count your project accepts. Exit 0 means the completed journal is within budget, 4 means over budget, 1 means the journal could not be read or validated, and 2 means invalid arguments. The gate is silent on success and never reads project files. It counts all recorded candidates, including unverified or unresolved entries. Passing is not evidence that the code is secure. The copyable workflow above remains advisory by default.
+
 ## Bring your own tools
 
 The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
@@ -67,6 +71,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
+| `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |

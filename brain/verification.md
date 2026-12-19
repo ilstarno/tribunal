@@ -36,6 +36,10 @@ CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. T
 
 The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.
 
+## Candidate budget
+
+The gate reuses terminal journal replay and does not open a checkout. Tests cover counts below, equal to, and above the budget, distinguish usage errors from replay errors, and reject incomplete and trailing input. A passed budget does not establish the source or safety of the reviewed code.
+
 ## Consumer CI example
 
 The [copyable workflow](../examples/tribunal-review.yml) builds a pinned Tribunal revision in a separate checkout and runs the strict review on a Linux runner. It compares replay bytes, writes only the candidate count to the job summary, and removes temporary outputs. Candidate counts are advisory rather than a merge gate.

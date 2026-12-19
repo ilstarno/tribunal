@@ -41,6 +41,9 @@ const discover command = "capabilities"
 const listRules command = "rules"
 const listCoverage command = "coverage"
 const showBuildVersion command = "version"
+const gateReview command = "review-gate"
+const candidateBudgetBits = 32
+const candidateBudgetDiagnostic = "tribunal: candidate budget exceeded: %d > %d\n"
 const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
 const disclosureDraft command = "disclosure-draft"
@@ -60,7 +63,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -177,6 +180,20 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.Review(ctx, args[1], args[2], in, out)
+	case gateReview:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		budget, parseErr := strconv.ParseUint(args[1], decimalBase, candidateBudgetBits)
+		if parseErr != nil {
+			return showUsage(stderr)
+		}
+		count, countErr := usecase.ReviewCandidateCount(ctx, in)
+		err = countErr
+		if err == nil && uint64(count) > budget {
+			fmt.Fprintf(stderr, candidateBudgetDiagnostic, count, budget)
+			return candidateBudgetExit
+		}
 	case replay:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)
