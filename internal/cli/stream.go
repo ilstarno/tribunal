@@ -21,6 +21,7 @@ const (
 	contractJSON          stream = "tribunal-contract-json"
 	ruleCatalogJSON       stream = "tribunal-rule-catalog-json"
 	coverageCatalogJSON   stream = "tribunal-coverage-catalog-json"
+	buildVersionJSON      stream = "tribunal-build-info-json"
 	sarifJSON             stream = "sarif-2.1.0-json"
 	policyModelJSON       stream = "tribunal-authorization-model-json"
 	policyCertificateJSON stream = "tribunal-authorization-certificate-json"

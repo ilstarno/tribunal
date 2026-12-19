@@ -43,6 +43,8 @@ From the directory containing both files, verify the archive before extracting i
 
 Extract the archive with `tar -xzf` into a fresh directory, then run `./tribunal --help` (or `.\tribunal.exe --help` on Windows). The binary runs offline and does not require Go on the target machine.
 
+Run `./tribunal version` (or `.\tribunal.exe version` on Windows) to see the target, Go toolchain, and embedded source revision. Compare the revision with the commit shown in Verify. Locally built binaries can omit revision and dirty status when those details were not embedded. Build metadata is not a signature.
+
 ## Run it in GitHub Actions
 
 For a repository you maintain, copy the [review workflow](examples/tribunal-review.yml) to `.github/workflows/tribunal-review.yml`. It builds a pinned Tribunal revision separately from the project, runs the strict Linux checkout review, and checks that the journal replays byte for byte. The review step does not build or run your project.
@@ -72,6 +74,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `--help` | Prints usage without running a review. |
+| `version` | Prints build metadata as JSON without opening a checkout. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 | `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |

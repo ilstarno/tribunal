@@ -134,7 +134,7 @@ jobs:
       - name: Build executable
         run: |
           mkdir -p out
-          go build -trimpath -o "out/tribunal${TRIBUNAL_SUFFIX}" ./cmd/tribunal
+          go build -trimpath -buildvcs=true -o "out/tribunal${TRIBUNAL_SUFFIX}" ./cmd/tribunal
       - name: Install the pinned Go vulnerability checker
         if: matrix.target == 'linux-amd64'
         env:
@@ -241,6 +241,9 @@ jobs:
             cmp "../$file" "$extracted/$file"
           done
           cmp "$bin" "$extracted/$bin"
+          "$extracted/$bin" version > "$smoke/version.json"
+          revision=$(git rev-parse HEAD)
+          grep -Fq "\"revision\":\"$revision\"" "$smoke/version.json"
           printf '%s\n' 'package fixture' > "$checkout/plain.go"
           "$extracted/$bin" review "$checkout" "$smoke/review.ndjson" > "$smoke/report.json"
           grep -Fq '"findings":[]' "$smoke/report.json"

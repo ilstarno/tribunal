@@ -47,6 +47,7 @@ func capabilities(out io.Writer) error {
 		{Name: exportMarkdown, Input: journalNDJSON, Output: markdown},
 		{Name: reviewScope, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
+		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit}})
 }
