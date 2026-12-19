@@ -17,6 +17,7 @@ import (
 
 const (
 	ntFileOpen            = 1
+	ntFileGenericRead     = 0x00120089
 	ntSynchronousNonalert = 0x20
 	ntOpenReparsePoint    = syscall.FILE_FLAG_OPEN_REPARSE_POINT
 	volumeNameGUID        = 1
@@ -82,13 +83,13 @@ func scopeProbe(parent *os.File, name string) (*os.File, error) {
 	var handle syscall.Handle
 	var result ntIOStatus
 	// one name relative to the held directory, without following a reparse point
-	status, _, _ := ntCreateFile.Call(uintptr(unsafe.Pointer(&handle)), syscall.GENERIC_READ,
+	status, _, _ := ntCreateFile.Call(uintptr(unsafe.Pointer(&handle)), ntFileGenericRead,
 		uintptr(unsafe.Pointer(&object)), uintptr(unsafe.Pointer(&result)), 0, 0,
 		syscall.FILE_SHARE_READ, ntFileOpen, ntSynchronousNonalert|ntOpenReparsePoint, 0, 0)
 	runtime.KeepAlive(parent)
 	if status != 0 {
 		errno, _, _ := ntStatusToDosError.Call(status)
-		return nil, syscall.Errno(errno)
+		return nil, fmt.Errorf("open checkout entry: %w", syscall.Errno(errno))
 	}
 	return os.NewFile(uintptr(handle), name), nil
 }
