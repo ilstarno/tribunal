@@ -40,6 +40,8 @@ The journal integrity fixtures replay both formats and reject changed checkpoint
 
 The [copyable workflow](../examples/tribunal-review.yml) builds a pinned Tribunal revision in a separate checkout and runs the strict review on a Linux runner. It compares replay bytes, writes only the candidate count to the job summary, and removes temporary outputs. Candidate counts are advisory rather than a merge gate.
 
+Linux amd64 CI runs the example’s exact review step against the current Tribunal checkout. It checks that the fixture is unchanged and unexecuted, requires a candidate-count summary on success, and checks cleanup on success and on a missing checkout. This tests the review step, not GitHub’s execution of the separate copyable workflow or its pinned build revision.
+
 The example's exact shell step ran locally on Linux amd64 with Go 1.27.5. A clean fixture at a path containing a space produced zero candidates and byte-identical replay without changing the source. A missing checkout failed without a summary, and both paths removed their temporary outputs. The hosted workflow itself was not exercised.
 
 ## Performance baselines

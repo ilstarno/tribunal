@@ -147,6 +147,9 @@ jobs:
         env:
           SCANNER: ${{ runner.temp }}/tribunal-tools/govulncheck
         run: '"$SCANNER" -db https://vuln.go.dev -mode binary out/tribunal'
+      - name: Verify copyable consumer workflow
+        if: matrix.target == 'linux-amd64'
+        run: bash .github/scripts/verify-consumer-review.sh
       - name: Smoke-test native executable
         run: |
           smoke=$(mktemp -d)
