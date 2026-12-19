@@ -66,6 +66,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `--help` | Prints usage without running a review. |
 | `capabilities` | Prints the versioned CLI contract. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
+| `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
 

@@ -21,4 +21,4 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 
 Develop on `dev`; promote `dev` to `test`, then `test` to `main`. Do not promote a failed or untested revision.
 
-Run `go test ./...` and `go vet ./...`. Add a positive fixture and a nearby non-match for any new rule. Add bounds and malformed-input tests where parsing changes. Update the README for user-visible behavior, this file for contributor rules, and the handbook when the design or evidence changes.
+Run `go test ./...` and `go vet ./...`. Add a positive fixture and a nearby non-match for any new rule. Add bounds and malformed-input tests where parsing changes. Update the README for user-visible behavior, this file for contributor rules, and the handbook when the design or evidence changes. Keep the coverage catalog aligned with rule registrations and distinguish shared syntax checks from dedicated framework support.

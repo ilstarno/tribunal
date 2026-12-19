@@ -1,5 +1,24 @@
 # Language coverage
 
+Run `tribunal coverage` to read the versioned coverage catalog without a checkout.
+Each target has a stable `id`, a `status`, and `rule_ids` linking to the output of
+`tribunal rules`. The catalog describes shipped checks, not which rules fired
+in a particular project. The status values are:
+
+- `built_in_checks`: the target has one or more dedicated source checks. The
+  list can also include shared rules that apply to that source.
+- `shared_source_checks`: the listed checks run on the underlying source
+  language, without resolving the framework or runtime.
+- `import_only`: there are no built-in checks for this target; use
+  `ingest-sarif` with findings from an external tool.
+
+The JavaScript and TypeScript entries describe plain source; JSX and TSX are
+represented by the React entry, which includes a dedicated JSX check and the
+shared JavaScript check. Angular and Node.js are listed separately:
+existing JavaScript and TypeScript checks can apply to their source, but
+Tribunal does not inspect Angular templates or resolve Node module bindings.
+Ruby is import-only.
+
 | Built-in checkout checks | Parse and review evidence |
 | --- | --- |
 | Go | Standard-library syntax tree. Certificate verification, HTTP header timeouts, and literal RSA key sizes. |
