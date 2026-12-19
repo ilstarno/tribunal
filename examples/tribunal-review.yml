@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ilstarno/tribunal
-          ref: 4a23e1fb665402133eff109faf9df50db08cae6c
+          ref: aaf495fa169a848e60e2dd09d4bbcd8facf4b51e
           path: tribunal-source
           persist-credentials: false
       - name: Set up Go
@@ -50,6 +50,8 @@ jobs:
         run: go mod download
       - name: Build and review
         working-directory: tribunal-source
+        env:
+          TRIBUNAL_MAX_CANDIDATES: ${{ vars.TRIBUNAL_MAX_CANDIDATES }}
         run: |
           set -euo pipefail
           output=$(mktemp -d "${RUNNER_TEMP}/tribunal.XXXXXX")
@@ -63,3 +65,7 @@ jobs:
 
           count=$(jq -er '.findings | arrays | length' "$output/report.json")
           printf 'Tribunal recorded **%s** review candidates. They are not confirmed vulnerabilities.\n' "$count" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -n "${TRIBUNAL_MAX_CANDIDATES:-}" ]]; then
+            "$output/tribunal" review-gate "$TRIBUNAL_MAX_CANDIDATES" < "$output/review.ndjson"
+          fi

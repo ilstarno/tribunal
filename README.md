@@ -49,11 +49,11 @@ Run `./tribunal version` (or `.\tribunal.exe version` on Windows) to see the tar
 
 For a repository you maintain, copy the [review workflow](examples/tribunal-review.yml) to `.github/workflows/tribunal-review.yml`. It builds a pinned Tribunal revision separately from the project, runs the strict Linux checkout review, and checks that the journal replays byte for byte. The review step does not build or run your project.
 
-A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
+A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates by default, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 
 ### Set a candidate budget
 
-After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail a job when the journal records any candidates. Substitute the maximum count your project accepts. Exit 0 means the completed journal is within budget, 4 means over budget, 1 means the journal could not be read or validated, and 2 means invalid arguments. The gate is silent on success and never reads project files. It counts all recorded candidates, including unverified or unresolved entries. Passing is not evidence that the code is secure. The copyable workflow above remains advisory by default.
+After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail a job when the journal records any candidates. Substitute the maximum count your project accepts. Exit 0 means the completed journal is within budget, 4 means over budget, 1 means the journal could not be read or validated, and 2 means invalid arguments. The gate is silent on success and never reads project files. It counts all recorded candidates, including unverified or unresolved entries. Passing is not evidence that the code is secure. To enable it in the copyable GitHub workflow, set the Actions variable **TRIBUNAL_MAX_CANDIDATES** to a nonnegative integer, such as 0. An unset or empty value keeps the workflow advisory; an invalid value fails the step. The candidate count still appears in the job summary.
 
 ## Bring your own tools
 

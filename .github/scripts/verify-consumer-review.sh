@@ -31,7 +31,12 @@ for setting, count in (
         raise SystemExit(f"unexpected consumer setting: {setting.strip()}")
 
 heading = "      - name: Build and review\n"
-prefix = "        working-directory: tribunal-source\n        run: |\n"
+prefix = (
+    "        working-directory: tribunal-source\n"
+    "        env:\n"
+    "          TRIBUNAL_MAX_CANDIDATES: ${{ vars.TRIBUNAL_MAX_CANDIDATES }}\n"
+    "        run: |\n"
+)
 if source.count(heading) != 1:
     raise SystemExit("expected exactly one Build and review step")
 block = source.split(heading, 1)[1]
@@ -67,12 +72,41 @@ func main() {
 GO
 cp "$smoke/source.go" "$project/main.go"
 cp "$project/go.mod" "$smoke/go.mod"
+unset TRIBUNAL_MAX_CANDIDATES
 bash "$smoke/review.sh"
 cmp "$smoke/source.go" "$project/main.go"
 cmp "$smoke/go.mod" "$project/go.mod"
 test ! -e "$TRIBUNAL_TEST_EXECUTED"
 test -z "$(find "$RUNNER_TEMP" -mindepth 1 -print -quit)"
 printf '%s\n' 'Tribunal recorded **0** review candidates. They are not confirmed vulnerabilities.' | cmp - "$GITHUB_STEP_SUMMARY"
+
+cat > "$smoke/prototype.go" <<'GO'
+package main
+
+import "net/http"
+
+var prototype = &http.Server{}
+GO
+cp "$smoke/prototype.go" "$project/prototype.go"
+
+check_gate() {
+  local budget=$1 expected=$2 status=0
+  rm "$GITHUB_STEP_SUMMARY"
+  TRIBUNAL_MAX_CANDIDATES="$budget" bash "$smoke/review.sh" || status=$?
+  if [[ "$status" != "$expected" ]]; then
+    printf 'Expected candidate-gate status %s, got %s\n' "$expected" "$status" >&2
+    exit 1
+  fi
+  printf '%s\n' 'Tribunal recorded **1** review candidates. They are not confirmed vulnerabilities.' | cmp - "$GITHUB_STEP_SUMMARY"
+  cmp "$smoke/prototype.go" "$project/prototype.go"
+  test ! -e "$TRIBUNAL_TEST_EXECUTED"
+  test -z "$(find "$RUNNER_TEMP" -mindepth 1 -print -quit)"
+}
+
+check_gate '' 0
+check_gate 1 0
+check_gate 0 4
+check_gate invalid 2
 
 mv "$project" "$smoke/original project"
 rm "$GITHUB_STEP_SUMMARY"

@@ -42,9 +42,9 @@ The gate reuses terminal journal replay and does not open a checkout. Tests cove
 
 ## Consumer CI example
 
-The [copyable workflow](../examples/tribunal-review.yml) builds a pinned Tribunal revision in a separate checkout and runs the strict review on a Linux runner. It compares replay bytes, writes only the candidate count to the job summary, and removes temporary outputs. Candidate counts are advisory rather than a merge gate.
+The [copyable workflow](../examples/tribunal-review.yml) builds a pinned Tribunal revision in a separate checkout and runs the strict review on a Linux runner. It compares replay bytes, writes only the candidate count to the job summary, and removes temporary outputs. Candidate counts are advisory unless a nonempty Actions variable enables the budget check. The example does not configure branch protection.
 
-Linux amd64 CI runs the example’s exact review step against the current Tribunal checkout. It checks that the fixture is unchanged and unexecuted, requires a candidate-count summary on success, and checks cleanup on success and on a missing checkout. This tests the review step, not GitHub’s execution of the separate copyable workflow or its pinned build revision.
+Linux amd64 CI runs the example’s exact review step against the current Tribunal checkout. It checks that the fixture is unchanged and unexecuted, requires a candidate-count summary on success, and checks cleanup on success and on a missing checkout. A one-candidate fixture checks that an empty budget stays advisory, a budget of one passes, zero fails, and malformed values are rejected. Each case preserves the candidate summary and removes the temporary review files. This tests the review step, not GitHub’s execution of the separate copyable workflow or its pinned build revision.
 
 The example's exact shell step ran locally on Linux amd64 with Go 1.27.5. A clean fixture at a path containing a space produced zero candidates and byte-identical replay without changing the source. A missing checkout failed without a summary, and both paths removed their temporary outputs. The hosted workflow itself was not exercised.
 
