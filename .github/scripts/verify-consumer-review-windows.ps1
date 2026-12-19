@@ -71,3 +71,6 @@ func main() {
 } finally {
     Remove-Item -LiteralPath $smoke.FullName -Recurse -Force
 }
+
+# the actions shell would otherwise propagate the expected failure from the last test
+$global:LASTEXITCODE = 0
