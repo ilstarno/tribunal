@@ -17,6 +17,7 @@ const (
 	goSource              stream = "go-source"
 	docketJSON            stream = "tribunal-docket-json"
 	reportJSON            stream = "tribunal-report-json"
+	reviewStatusJSON      stream = "tribunal-review-status-json"
 	caseJSON              stream = "tribunal-case-report-json"
 	disclosureJSON        stream = "tribunal-disclosure-draft-json"
 	staticHTML            stream = "static-html"

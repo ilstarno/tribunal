@@ -58,6 +58,17 @@ func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error
 }
 
 func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
+	previous, err := ReadCheckpoint(ctx, source)
+	if err != nil {
+		return event.Checkpoint{}, err
+	}
+	if previous.Stage != event.Record {
+		return event.Checkpoint{}, fmt.Errorf("%w: review has no completed record", ErrJournal)
+	}
+	return previous, nil
+}
+
+func ReadCheckpoint(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 	reader := bufio.NewReaderSize(source, maxCheckpoint)
 	var previous event.Checkpoint
 	var chain replayChain
@@ -88,8 +99,11 @@ func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 		}
 		previous = current
 	}
-	if previous.Stage != event.Record {
-		return event.Checkpoint{}, fmt.Errorf("%w: review has no completed record", ErrJournal)
+	if previous.Stage == event.NoStage {
+		return event.Checkpoint{}, ErrJournal
+	}
+	if err := ctx.Err(); err != nil {
+		return event.Checkpoint{}, err
 	}
 	return previous, nil
 }

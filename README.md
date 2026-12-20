@@ -51,6 +51,8 @@ For a repository you maintain, copy the [review workflow](examples/tribunal-revi
 
 For Windows, copy the [Windows review workflow](examples/tribunal-review-windows.yml) instead. It runs on a hosted Windows x64 runner with a local NTFS checkout and PowerShell 7.4 or newer. Both examples use the same optional candidate budget.
 
+To inspect a saved journal after an interruption, run `tribunal review-status < review.ndjson`. `incomplete` identifies the last checkpoint and the next expected one; `recorded` means report data was written. Neither status is a release decision. Inspect closed journals, not files that are still being written. This command does not resume work or upload the journal.
+
 A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates by default, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 
 ### Set a candidate budget
@@ -72,6 +74,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
+| `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |

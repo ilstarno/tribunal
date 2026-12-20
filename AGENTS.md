@@ -32,3 +32,5 @@ Keep plan-to-release bindings behind independently trusted in-process callers. N
 Check explicitly designated private origins against their planned scheme. Keep scheme, edge attachment, and network reachability as separate observations.
 
 Project readers report typed declarations, not effective runtime or tooling state. Omit private commands, package selectors, and SDK search paths from inventory output.
+
+Keep review progress separate from release eligibility. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.

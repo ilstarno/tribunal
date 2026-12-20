@@ -97,3 +97,9 @@ The chain detects corruption; it does not identify the writer or prevent someone
 ## Local disclosure draft
 
 `disclosure-draft CASE-ID` validates one lowercase case ID and replays and validates the complete journal before selecting a case. It emits a versioned JSON projection using the same identity, location, file-reference status and unverified verdict as case reporting. It never reopens the checkout or includes a review ID or other findings. Unknown assessment fields are explicit rather than inferred. Drafts may carry sensitive locations; the command does not redact identifiers, communicate externally, or declare an official disclosure.
+
+### Durable review progress
+
+Local runs and CI read the same journal with `review-status`. It validates the same ordered checkpoint sequence as replay but accepts a complete checkpoint prefix. An empty file or torn trailing checkpoint fails with no report. Progress does not reveal the review ID, sources, or findings. A recorded review can still contain unverified candidates. Replay, exports, and the candidate gate still require the terminal record.
+
+Continuing a run is a separate contract: bind work to the same input snapshot and policy revision, checkpoint at stage boundaries, and repeat only unfinished work. A deadline or exhausted budget must hold the release when required evidence is missing. A local runner, CI job, or optional service subscription must not change the verdict for identical evidence and policy.
