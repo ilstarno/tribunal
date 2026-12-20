@@ -139,6 +139,10 @@ The Cloud Storage configuration adapter binds one bounded SDK metadata response 
 
 The check evaluates configured certificate validation when HTTPS is used on the origin connection. The mode is not evidence of a successful TLS handshake, browser HTTPS enforcement, Authenticated Origin Pulls, host-specific rules, or live origin reachability.
 
+### HAProxy stats socket fragments
+
+`inspect-haproxy-stats-sockets` checks a selected `global` fragment against a narrow profile for [HAProxy 3.2 stats socket declarations](https://docs.haproxy.org/3.2/configuration.html#stats%20socket). Each supported line declares one literal absolute Unix path. The counter summarizes the explicit [level](https://docs.haproxy.org/3.2/configuration.html#level), with omission kept separate. It counts declarations, not distinct sockets. The profile limits input to 64 KiB, up to 256 declarations, and tokens no longer than 512 bytes. It accepts simple mode and ownership options as syntax, not as audited file permissions. Unsupported or conflicting syntax fails before publication. It does not read other configuration files, contact HAProxy, or identify the sockets in its report.
+
 ### NGINX location fragments
 
 `inspect-nginx-autoindex` reads one isolated, literal prefix location from standard input. It recognizes one explicit [directory-listing directive](https://nginx.org/en/docs/http/ngx_http_autoindex_module.html#autoindex), keeps absence distinct, and ignores accepted simple neighboring directives. The reader rejects ambiguous or unsupported syntax rather than scanning arbitrary text for a keyword. It emits no path or operand and neither expands includes nor evaluates routing or inheritance. The accepted route token contains only ASCII letters, digits, dots, underscores, hyphens, and slashes. Other statements accept up to 16 bare operands. The reader does not check whether an unrelated directive is known to NGINX or valid in this context.

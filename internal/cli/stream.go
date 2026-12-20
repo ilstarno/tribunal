@@ -72,3 +72,8 @@ const (
 	reviewJournalPairNDJSON stream = "tribunal-journal-pair-ndjson"
 	reviewDeltaJSON         stream = "tribunal-review-delta-json"
 )
+
+const (
+	haProxyGlobalCfg                stream = "haproxy-global-cfg"
+	haProxyStatsSocketsSnapshotJSON stream = "tribunal-haproxy-stats-sockets-snapshot-json"
+)

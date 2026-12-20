@@ -116,6 +116,7 @@ func capabilities(out io.Writer) error {
 		{Name: exportGitLabCodeQuality, Input: journalNDJSON, Output: gitLabCodeQualityJSON},
 		{Name: inspectNginxAutoindex, Input: nginxLocationConf, Output: nginxAutoindexSnapshotJSON},
 		{Name: reviewDelta, Input: reviewJournalPairNDJSON, Output: reviewDeltaJSON},
+		{Name: inspectHAProxyStatsSockets, Input: haProxyGlobalCfg, Output: haProxyStatsSocketsSnapshotJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

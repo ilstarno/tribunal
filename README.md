@@ -119,6 +119,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
 | [`check-k8s-deployment-host-network NAMESPACE NAME`](#check-a-kubernetes-deployment-snapshot) | Checks host networking in one Deployment exported with kubectl. |
+| [`inspect-haproxy-stats-sockets`](#inspect-haproxy-stats-socket-levels) | Counts explicit privilege levels in selected HAProxy Unix stats socket declarations. |
 | [`inspect-nginx-autoindex`](#inspect-an-nginx-location-fragment) | Reads the directory-listing setting in one saved NGINX location fragment. |
 | [`check-sf-permission-set-modify-all-data EXPECTED_ID`](#check-a-salesforce-permissionset-snapshot) | Checks the Modify All Data flag on one supplied PermissionSet record. |
 | [`check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID`](#check-a-sap-btp-subaccount-snapshot) | Checks the beta-features setting on one supplied SAP BTP subaccount record. |
@@ -437,6 +438,12 @@ kubectl --kubeconfig "$KUBECONFIG_PATH" --context "$CLUSTER_CONTEXT" \
 ```
 
 Tribunal uses only that JSON input. It does not run kubectl, read kubeconfig, or contact the cluster. The declared namespace and name must match. `hostNetwork: true` violates the disabled-host-network policy; `false` or the Kubernetes default when omitted satisfies it. The report distinguishes explicit values from the default. It checks the supplied template, not running Pods, admission decisions, or whether the snapshot came from the expected cluster.
+
+## Inspect HAProxy stats socket levels
+
+Run `./tribunal inspect-haproxy-stats-sockets < global-fragment.cfg` with a saved fragment containing a single `global` header and the Unix `stats socket` lines you want to review. The report counts declarations at `user`, `operator`, and `admin`, leaving omitted levels under `not_stated`. An explicit `admin` entry is a reason to check whether the socket needs that privilege and who can open it.
+
+Use literal absolute Unix paths and, where needed, simple `level`, `mode`, `user`, and `group` options. This command is not a full HAProxy config reader: TCP addresses, expressions, and other directives are refused. Tribunal prints no socket paths or ownership values, does not start or contact HAProxy, and does not infer defaults, filesystem permissions, or who can use a deployed socket.
 
 ## Inspect an NGINX location fragment
 

@@ -164,6 +164,9 @@ jobs:
       - name: Fuzz CSAF VEX snapshot parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/csafvex -run '^$' -fuzz '^FuzzCSAFVEXSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz the HAProxy fragment reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/haproxysnapshot -run '^$' -fuzz '^FuzzInspectGlobalStatsSockets$' -fuzztime 100x -parallel 2
       - name: Fuzz the NGINX location reader
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/nginxsnapshot -run '^$' -fuzz '^FuzzInspectNginxAutoindex$' -fuzztime 100x -parallel 2
@@ -250,6 +253,11 @@ jobs:
           grep -Fq '"ruleId":"manual"' "$smoke/issues.json"
           grep -Fq '"startLine":13' "$smoke/issues.json"
           grep -Fq 'Unverified review candidate' "$smoke/issues.json"
+      - name: Verify native HAProxy stats socket inspection
+        run: |
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          report=$("$bin" inspect-haproxy-stats-sockets < tests/testdata/haproxy-stats-sockets.cfg)
+          test "$report" = '{"version":1,"profile":"haproxy-unix-stats-sockets","user":1,"operator":1,"admin":1,"not_stated":1,"assessment":"configuration-only"}'
       - name: Verify native NGINX location inspection
         run: |
           smoke=$(mktemp -d)

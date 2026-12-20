@@ -74,3 +74,5 @@ Keep CycloneDX VEX state inspection offline and aggregate-only. Do not reuse it 
 Keep NGINX fragment inspection local and limited to an explicit declaration. Reject includes and unsupported grammar. Never infer effective defaults, inheritance, or exposure from one fragment.
 
 Keep journal comparisons terminal-only. Compare exact rule, path, and line; never interpret coordinate differences as verified fixes, new vulnerabilities, or release decisions.
+
+Keep HAProxy stats socket reviews offline and limited to explicit declarations in one supplied fragment. Do not echo private socket operands or turn a declared level into a finding about effective permissions, exposure, or a deployed instance.
