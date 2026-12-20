@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	npmManifestJSON      = "npm_manifest_json"
+	projectManifestJSON  = "project_manifest_json"
 	projectInventoryJSON = "project_inventory_json"
 	protocolVersion      = 1
 	sourceArg            = "relative_path"
@@ -49,7 +49,7 @@ func capabilities(out io.Writer) error {
 		{Name: exportSARIF, Input: journalNDJSON, Output: sarifJSON},
 		{Name: exportMarkdown, Input: journalNDJSON, Output: markdown},
 		{Name: reviewScope, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
-		{Name: projectInventory, Arguments: []string{manifestFormatArg}, Input: npmManifestJSON, Output: projectInventoryJSON},
+		{Name: projectInventory, Arguments: []string{manifestFormatArg}, Input: projectManifestJSON, Output: projectInventoryJSON},
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
 		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
 		{Name: gateReview, Arguments: []string{candidateBudgetArg}, Input: journalNDJSON, Output: noOutput},

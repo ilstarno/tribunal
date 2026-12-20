@@ -45,6 +45,7 @@ const listReviewPackages command = "review-packages"
 const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
 const npmInventoryFormat = "npm"
+const salesforceDXInventoryFormat = "salesforce-dx"
 const listCoverage command = "coverage"
 const showBuildVersion command = "version"
 const gateReview command = "review-gate"
@@ -69,7 +70,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory npm < package.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx) < MANIFEST.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -110,10 +111,17 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		}
 		err = usecase.CaseEvidence(ctx, args[1], in, out)
 	case projectInventory:
-		if len(args) != commandAndValueArity || args[1] != npmInventoryFormat {
+		if len(args) != commandAndValueArity {
 			return showUsage(stderr)
 		}
-		err = projectmeta.WriteNPM(ctx, in, out)
+		switch args[1] {
+		case npmInventoryFormat:
+			err = projectmeta.WriteNPM(ctx, in, out)
+		case salesforceDXInventoryFormat:
+			err = projectmeta.WriteSalesforceDX(ctx, in, out)
+		default:
+			return showUsage(stderr)
+		}
 	case listCoverage:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)
