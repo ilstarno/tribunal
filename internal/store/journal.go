@@ -58,7 +58,10 @@ func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error
 }
 
 func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
-	previous, err := ReadCheckpoint(ctx, source)
+	return completedRecord(ReadCheckpoint(ctx, source))
+}
+
+func completedRecord(previous event.Checkpoint, err error) (event.Checkpoint, error) {
 	if err != nil {
 		return event.Checkpoint{}, err
 	}
@@ -69,7 +72,10 @@ func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
 }
 
 func ReadCheckpoint(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
-	reader := bufio.NewReaderSize(source, maxCheckpoint)
+	return readCheckpoint(ctx, bufio.NewReaderSize(source, maxCheckpoint), journalEOF)
+}
+
+func readCheckpoint(ctx context.Context, reader *bufio.Reader, end journalEnd) (event.Checkpoint, error) {
 	var previous event.Checkpoint
 	var chain replayChain
 	for {
@@ -78,6 +84,9 @@ func ReadCheckpoint(ctx context.Context, source io.Reader) (event.Checkpoint, er
 		}
 		line, err := reader.ReadSlice(newline)
 		if errors.Is(err, io.EOF) && len(line) == 0 {
+			if end != journalEOF {
+				return event.Checkpoint{}, ErrJournal
+			}
 			break
 		}
 		if err != nil {
@@ -85,6 +94,9 @@ func ReadCheckpoint(ctx context.Context, source io.Reader) (event.Checkpoint, er
 				return event.Checkpoint{}, ErrJournal
 			}
 			return event.Checkpoint{}, fmt.Errorf("read journal: %w", err)
+		}
+		if end == journalPairSeparator && len(line) == separatorLineBytes && line[0] == newline {
+			break
 		}
 		if len(bytes.TrimSpace(line)) == 0 {
 			return event.Checkpoint{}, ErrJournal

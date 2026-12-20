@@ -55,6 +55,8 @@
 
 - The GitLab Code Quality export at `0a57679` passed all six native jobs and promotion ([Verify run 50663720221](https://github.com/ilstarno/tribunal/actions/runs/50663720221)). This checked the local export, not import into a running GitLab instance.
 
+- [NGINX fragment inspection on `b4729bd`](https://github.com/ilstarno/tribunal/actions/runs/50666006293) passed all six native jobs and the branch check.
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
@@ -63,6 +65,7 @@
 - CycloneDX VEX inspection passed the Linux executable smoke on a [schema-validated 1.6 fixture](https://cyclonedx.org/schema/bom-1.6.schema.json). The compiled CLI accepted empty and 1,024-row arrays and exactly 2 MiB; 21 negative cases emitted no report. The full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check passed.
 - GitLab Code Quality export passed the local Linux workflow smoke, full shuffled suite, vet, and the compiled vulnerability check. Independent CLI fixtures verified four coordinates, stable case fingerprints across review IDs, an empty array for a completed empty review, and six invalid invocations with no report. No hosted GitLab import was performed.
 - The NGINX fragment inspector passed the Linux executable smoke, full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check. Independent compiled CLI tests passed seven positive inputs, including exact byte, directive and token limits, and 33 invalid invocations with no report.
+- The compiled `review-delta` accepted eight comparison cases across both journal versions, including equal candidate totals with changed coordinates and two empty reviews. Thirteen invalid invocations returned the expected code without a report. The Linux workflow smoke required byte-exact Unicode output and refused a partial journal. The full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check also passed.
 - The shared CLI contract is exercised directly through local command execution.
 
 ## Checkout scanning

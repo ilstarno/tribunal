@@ -67,3 +67,8 @@ const (
 	nginxLocationConf          stream = "nginx-location-conf"
 	nginxAutoindexSnapshotJSON stream = "tribunal-nginx-autoindex-snapshot-json"
 )
+
+const (
+	reviewJournalPairNDJSON stream = "tribunal-journal-pair-ndjson"
+	reviewDeltaJSON         stream = "tribunal-review-delta-json"
+)

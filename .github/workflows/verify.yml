@@ -112,6 +112,9 @@ jobs:
       - name: Fuzz the docket parser
         if: matrix.target == 'linux-amd64'
         run: go test ./tests -run '^$' -fuzz '^FuzzDocket$' -fuzztime 100x -parallel 2
+      - name: Fuzz paired journal framing
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/store -run '^$' -fuzz '^FuzzReplayPair$' -fuzztime 100x -parallel 2
       - name: Fuzz the dependency inventory parsers
         if: matrix.target == 'linux-amd64'
         run: |
@@ -265,6 +268,21 @@ jobs:
             fi
             test ! -s "$smoke/rejected.json"
           done
+      - name: Compare completed review journals
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          journal=tests/testdata/portable-replay.ndjson
+          { cat "$journal"; printf '\n'; cat "$journal"; } |
+            "$bin" review-delta > "$smoke/delta.json"
+          printf '%s' '{"version":1,"current_only":[],"baseline_only":[],"shared":[{"rule":"manual","path":"docs/café sample/資料.txt","line":13}]}' > "$smoke/expected.json"
+          cmp "$smoke/delta.json" "$smoke/expected.json"
+          if { cat "$journal"; printf '\n'; head -n 2 "$journal"; } |
+            "$bin" review-delta > "$smoke/incomplete.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/incomplete.json"
       - name: Verify native GitLab Code Quality export
         run: |
           smoke=$(mktemp -d)

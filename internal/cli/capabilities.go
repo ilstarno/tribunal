@@ -115,6 +115,7 @@ func capabilities(out io.Writer) error {
 		{Name: inspectCycloneDXVEX, Input: cycloneDXVEXDocumentJSON, Output: cycloneDXVEXSnapshotJSON},
 		{Name: exportGitLabCodeQuality, Input: journalNDJSON, Output: gitLabCodeQualityJSON},
 		{Name: inspectNginxAutoindex, Input: nginxLocationConf, Output: nginxAutoindexSnapshotJSON},
+		{Name: reviewDelta, Input: reviewJournalPairNDJSON, Output: reviewDeltaJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

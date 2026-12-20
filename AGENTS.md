@@ -72,3 +72,5 @@ Keep CSAF VEX inspection offline, bounded, and aggregate-only. Reject ambiguous 
 Keep CycloneDX VEX state inspection offline and aggregate-only. Do not reuse it as a component inventory, infer which products are affected, or suppress findings from unverified declarations.
 
 Keep NGINX fragment inspection local and limited to an explicit declaration. Reject includes and unsupported grammar. Never infer effective defaults, inheritance, or exposure from one fragment.
+
+Keep journal comparisons terminal-only. Compare exact rule, path, and line; never interpret coordinate differences as verified fixes, new vulnerabilities, or release decisions.

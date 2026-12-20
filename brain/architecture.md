@@ -52,6 +52,10 @@ The GitLab Code Quality adapter uses the same completed-journal boundary. It wri
 
 Markdown replay includes the same review ID as HTML, even for empty reviews. It renders case IDs, rule IDs and paths in [CommonMark code spans](https://spec.commonmark.org/0.31.2/#code-spans), not links, and keeps the recorded file-reference status separate from the unverified verdict. The same validated journal drives both human-readable formats; neither reopens the checkout. HTML, Markdown, and SARIF share a terminal-checkpoint requirement and reject missing or oversized finding lists before writing. An explicitly empty terminal list is valid. Report writers treat a short write as an error even if the destination does not return one. A failed write may already have left a partial output file.
 
+## Review comparison
+
+`review-delta` consumes a baseline and current journal on standard input, separated by exactly one empty LF line. Both inputs use normal terminal replay validation before any report is written. It compares exact rule, path, and line coordinates, without using review IDs or file-reference states to determine identity. Each result group follows journal coordinate order. This comparison opens no checkout, establishes no equivalence of scope, policy, or coverage, and does not evaluate release eligibility.
+
 ## Dependency advisories
 
 Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles, and Maven versions recorded in a supplied resolved tree. They feed the same offline OSV listed-version matcher.

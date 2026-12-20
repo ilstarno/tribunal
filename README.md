@@ -63,6 +63,17 @@ Use `tribunal replay-ci junit 0 < review.ndjson > tribunal-tests.xml` for a JUni
 
 After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail a job when the journal records any candidates. Substitute the maximum count your project accepts. Exit 0 means the completed journal is within budget, 4 means over budget, 1 means the journal could not be read or validated, and 2 means invalid arguments. The gate is silent on success and never reads project files. It counts all recorded candidates, including unverified or unresolved entries. Passing is not evidence that the code is secure. To enable it in the copyable GitHub workflow, set the Actions variable **TRIBUNAL_MAX_CANDIDATES** to a nonnegative integer, such as 0. An unset or empty value keeps the workflow advisory; an invalid value fails the step. The candidate count still appears in the job summary.
 
+### Compare two completed reviews
+
+Use two closed journals to see what changed, even if both recorded the same number of candidates. In a POSIX shell:
+
+~~~sh
+{ cat baseline.ndjson && printf '\n' && cat current.ndjson; } |
+  ./tribunal review-delta > delta.json
+~~~
+
+Pass the baseline first, then one empty LF line, then the current journal. Preserve the journal bytes. The JSON report groups exact rule, path, and line coordinates in `current_only`, `baseline_only`, and `shared`. A moved line can appear in both of the first two groups. Tribunal does not reopen the checkout or establish that the reviews had equivalent scope or coverage. A new coordinate is not a verified vulnerability, and a missing one is not a verified fix. Review the paths before sharing the report.
+
 ## Bring your own tools
 
 The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Checkout review stays offline; forwarding its results is a separate decision by the caller.
@@ -79,6 +90,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
+| `review-delta` | Compares exact candidate coordinates from two completed journals on standard input. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |

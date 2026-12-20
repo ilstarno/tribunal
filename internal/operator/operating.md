@@ -23,6 +23,8 @@ scanner, its rules, or its build to make a scan succeed.
    Export does not submit anything. These files contain project paths; review
    them before sharing or importing them into another tool.
 
+For two completed reviews, [compare the journals](../../README.md#compare-two-completed-reviews) with `tribunal review-delta`. Pass the baseline first and preserve the bytes. Review path changes and scope differences before interpreting changed coordinates.
+
 ## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when

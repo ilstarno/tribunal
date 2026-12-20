@@ -25,7 +25,7 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | SLSA Build Provenance v1 | `lint-slsa-provenance` checks selected [predicate fields](https://slsa.dev/spec/v1.2/build-provenance) within the bounded in-toto SHA-256 statement profile. | No artifact matching, builder trust, level assignment, or release approval. |
 | CycloneDX SBOM inventory | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
 | SPDX | Import versioned npm and PyPI Package URLs from SPDX 2.3 JSON. | Keep package identity separate from graph, signature, and deployment assertions. |
-| Chained NDJSON | Write review checkpoints. `review-status` can inspect a valid incomplete prefix; replay and report exports require a terminal checkpoint. | Checkpoint digests detect corruption; an unsigned journal does not authenticate its writer. |
+| Chained NDJSON | Write review checkpoints. `review-status` can inspect a valid incomplete prefix; replay, report exports, and both sides of a comparison require a terminal checkpoint. | Checkpoint digests detect corruption; an unsigned journal does not authenticate its writer. |
 
 The JUnit and TAP assertion exports accept only a terminal journal. They include no source paths, IDs, or finding details. An exceeded budget is an assertion failure in the file; it is not an export failure or a release decision.
 
