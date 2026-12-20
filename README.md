@@ -222,3 +222,5 @@ See the [usage guide](web/guide.html), [verification notes](TESTS.md), and [Apac
 
 For the code map, design decisions, and test coverage, see the
 [engineering handbook](brain/README.md).
+
+For the mixed-stack review benchmark and what it measures, see [verification](brain/verification.md#performance-baselines).

@@ -98,7 +98,7 @@ func TestCheckoutSkipsExternalSymlinks(t *testing.T) {
 	}
 }
 
-func writeFixture(t *testing.T, root, name, contents string) {
+func writeFixture(t testing.TB, root, name, contents string) {
 	t.Helper()
 	filename := filepath.Join(root, filepath.FromSlash(name))
 	if err := os.MkdirAll(filepath.Dir(filename), directoryPermissions); err != nil {

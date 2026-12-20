@@ -53,3 +53,7 @@ The Windows x64 job exercises the exact PowerShell step in the [Windows example]
 ## Performance baselines
 
 The Linux amd64 job records wall time, allocation counts, and input throughput for scanning 128 generated Go files and matching one npm dependency against 256 synthetic advisory records. The fixtures check expected coverage and result counts before the timed loop. This is a warm-workflow baseline, not a cold-start benchmark or a release speed claim. Compare changes on the same runner and toolchain before setting a wall-time budget.
+
+The mixed-stack review benchmark reuses the 28 seeded and control files from the offline corpus. Before timing it checks the exact candidate set and the review's ordered coordinates and reference states. It measures the in-process `review` command including creation, synchronization and removal of each fresh journal; fixture setup and preflight are outside timing, and replay is not run by this benchmark. It reports input bytes and files per operation, not scan-only throughput. Allocated bytes per operation do not measure peak resident memory.
+
+A local baseline on Linux amd64 (AMD EPYC 7763, Go 1.27.5, GOMAXPROCS=2) measured a median of 2.29 ms and 299,310 allocated bytes per review over three 20-operation runs on the 5,099-byte corpus. This is a synthetic baseline, not a production budget.

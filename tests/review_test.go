@@ -115,7 +115,7 @@ func FuzzDocket(f *testing.F) {
 	})
 }
 
-func runOK(t *testing.T, args []string, in string) string {
+func runOK(t testing.TB, args []string, in string) string {
 	t.Helper()
 	var out, stderr bytes.Buffer
 	if code := cli.Run(t.Context(), args, strings.NewReader(in), &out, &stderr); code != 0 {
