@@ -7,11 +7,17 @@ import (
 	"context"
 	"encoding/json/v2"
 	"io"
+
+	"github.com/ilstarno/tribunal/internal/publicaccess"
 )
 
 const (
-	bucketBlockType = "aws_s3_bucket_public_access_block"
-	controlID       = "aws-s3-bucket-public-access-block"
+	bucketBlockType      = "aws_s3_bucket_public_access_block"
+	controlID            = "aws-s3-bucket-public-access-block"
+	blockACLsField       = "block_public_acls"
+	ignoreACLsField      = "ignore_public_acls"
+	blockPolicyField     = "block_public_policy"
+	restrictBucketsField = "restrict_public_buckets"
 )
 
 func WriteS3(ctx context.Context, address string, in io.Reader, out io.Writer) error {
@@ -38,24 +44,18 @@ func evaluateFlags(c change) status {
 	if !ok {
 		return indeterminate
 	}
-	fields := [...]string{"block_public_acls", "block_public_policy", "ignore_public_acls", "restrict_public_buckets"}
-	verdict := satisfied
-	for _, field := range fields {
+	flag := func(field string) publicaccess.Flag {
 		if _, unknown := unknowns[field]; unknown {
-			if verdict != violation {
-				verdict = indeterminate
-			}
-			continue
+			return publicaccess.Unknown
 		}
 		switch values[field].Kind() {
 		case trueKind:
+			return publicaccess.Enabled
 		case falseKind:
-			verdict = violation
+			return publicaccess.Disabled
 		default:
-			if verdict != violation {
-				verdict = indeterminate
-			}
+			return publicaccess.Unknown
 		}
 	}
-	return verdict
+	return status(publicaccess.Evaluate(flag(blockACLsField), flag(ignoreACLsField), flag(blockPolicyField), flag(restrictBucketsField)))
 }

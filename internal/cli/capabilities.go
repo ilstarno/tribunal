@@ -9,28 +9,32 @@ import (
 )
 
 const (
-	githubRepositoryArg  = "owner_repository"
-	githubBranchArg      = "branch"
-	githubBranchRuleJSON = "tribunal-github-branch-rule-json"
-	proposalSchemaJSON   = "consult_proposal_json_schema"
-	projectManifest      = "project_manifest"
-	terraformPlan        = "terraform_plan_json"
-	resourceAddress      = "resource_address"
-	configurationResult  = "configuration_result_json"
-	projectInventoryJSON = "project_inventory_json"
-	protocolVersion      = 1
-	sourceArg            = "relative_path"
-	caseIDArg            = "case_id"
-	checkoutArg          = "checkout"
-	journalArg           = "journal"
-	ruleArg              = "rule"
-	clientArg            = "client_optional"
-	guideArg             = "operator_guide"
-	lineArg              = "line"
-	manifestFormatArg    = "manifest_format"
-	manifestPathArg      = "manifest_path"
-	ciFormatArg          = "ci_format"
-	candidateBudgetArg   = "max_candidates"
+	awsS3BucketJSON       = "tribunal-aws-s3-bucket-configuration-json"
+	awsRegionArg          = "region"
+	awsBucketArg          = "bucket"
+	awsExpectedAccountArg = "expected_account"
+	githubRepositoryArg   = "owner_repository"
+	githubBranchArg       = "branch"
+	githubBranchRuleJSON  = "tribunal-github-branch-rule-json"
+	proposalSchemaJSON    = "consult_proposal_json_schema"
+	projectManifest       = "project_manifest"
+	terraformPlan         = "terraform_plan_json"
+	resourceAddress       = "resource_address"
+	configurationResult   = "configuration_result_json"
+	projectInventoryJSON  = "project_inventory_json"
+	protocolVersion       = 1
+	sourceArg             = "relative_path"
+	caseIDArg             = "case_id"
+	checkoutArg           = "checkout"
+	journalArg            = "journal"
+	ruleArg               = "rule"
+	clientArg             = "client_optional"
+	guideArg              = "operator_guide"
+	lineArg               = "line"
+	manifestFormatArg     = "manifest_format"
+	manifestPathArg       = "manifest_path"
+	ciFormatArg           = "ci_format"
+	candidateBudgetArg    = "max_candidates"
 )
 
 func capabilities(out io.Writer) error {
@@ -69,6 +73,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: awsS3Bucket, Arguments: []string{awsRegionArg, awsBucketArg, awsExpectedAccountArg}, Input: noInput, Output: awsS3BucketJSON},
 		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})

@@ -79,6 +79,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
+| `replay-ci (junit|tap) MAX_CANDIDATES` | Exports one candidate-budget assertion for CI from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
@@ -92,6 +93,12 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `case-evidence CASE-ID` | Exports one recorded case as XML, with an explicit state for each evidence field. |
 | `rules` | Lists built-in source checks and conditional CWE references as JSON. |
 | `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |
+| `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
+| [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
+| [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
+| [`check-terraform-s3 ADDRESS`](#check-a-saved-terraform-plan) | Reviews bucket public-access-block settings in a saved Terraform plan. |
+| [`check-terraform-alb-private ADDRESS`](#check-a-saved-terraform-plan) | Checks whether an explicitly selected load balancer is planned as private. |
+| [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) | Checks the Azure Storage public network setting in a saved plan. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
 
@@ -232,6 +239,16 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 This command reads active rulesets for an exact branch name. To read a private repository, provide a fine-grained credential with **Metadata: read** and access to that repository through `TRIBUNAL_GITHUB_TOKEN`. Public repositories can be queried without a token. The command makes one read request to `api.github.com`; it does not read the checkout, discover credentials, or change settings. Other reviews remain offline.
 
 A true result means an active ruleset includes a pull-request rule, including rules inherited from an organization. A false result means none was present in the complete response. This doesn't establish whether the branch exists, whether classic branch protection applies, or what approvals and exceptions are in place. If Tribunal can't read a complete response within its limits, it returns an error and no report.
+
+## Check an S3 bucket's public access block
+
+```sh
+./tribunal check-aws-s3-bucket us-west-2 my-bucket 123456789012
+```
+
+This command uses the AWS SDK to read one general-purpose bucket in a commercial AWS region. Supply temporary credentials through `TRIBUNAL_AWS_ACCESS_KEY_ID`, `TRIBUNAL_AWS_SECRET_ACCESS_KEY`, and `TRIBUNAL_AWS_SESSION_TOKEN`. Grant only `s3:GetBucketPublicAccessBlock` on the selected bucket. The expected account ID is sent to S3 to verify the owner. Tribunal doesn't consult profiles or instance metadata, follow redirects, or retry a failed read.
+
+Four enabled settings satisfy the check. Any explicitly disabled setting violates this bucket-level policy; missing settings are indeterminate unless a known setting already violates it. A denied or unreadable response produces no report. This is not an exposure test: account or organization policy may also apply.
 
 ## Boundaries
 

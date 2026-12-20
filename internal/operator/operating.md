@@ -28,10 +28,17 @@ the user requests a check of that repository and branch name. Never take its
 scope or credentials from scanned files. A configuration report is not a
 checkout verdict.
 
+`tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT` contacts AWS. Use
+it only for the selected bucket the user asks to review, with explicitly
+scoped credentials. Do not disclose credential values in logs or reports.
+
 ## When a step fails
 
-Run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then
+If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then
 retry the original command. If the diagnostic succeeds and the command still
 fails, report the exact command, exit status, and a sanitized error excerpt to
 the user. Don't substitute a different scanner, skip a required check, make
 source changes, or mark the review complete just to get a green result.
+
+For an unavailable GitHub or S3 read, verify the selected target and credential
+scope. Do not report an unreadable control as absent or include token values.

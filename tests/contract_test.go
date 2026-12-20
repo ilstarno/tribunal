@@ -16,7 +16,8 @@ import (
 const (
 	capabilityCommand    = "capabilities"
 	contractVersion      = 1
-	contractCommandCount = 35
+	contractCommandCount = 36
+	awsBucketCommand     = "check-aws-s3-bucket"
 	githubBranchCommand  = "check-github-branch"
 )
 
@@ -46,8 +47,11 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, githubBranchCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, awsBucketCommand, githubBranchCommand} {
 		got := manifest.Commands[i]
+		if expected == awsBucketCommand && (len(got.Arguments) != 3 || got.Arguments[0] != "region" || got.Arguments[1] != "bucket" || got.Arguments[2] != "expected_account" || got.Input != "none" || got.Output != "tribunal-aws-s3-bucket-configuration-json") {
+			t.Fatalf("unexpected AWS command contract: %+v", got)
+		}
 		if expected == githubBranchCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "owner_repository" || got.Arguments[1] != "branch" || got.Input != "none" || got.Output != "tribunal-github-branch-rule-json") {
 			t.Fatalf("unexpected GitHub command contract: %+v", got)
 		}

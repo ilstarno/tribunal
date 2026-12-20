@@ -8,12 +8,12 @@
 - Built a CGO-disabled, statically linked Linux executable. Its verify and replay reports compared byte for byte.
 - These checks do not establish cross-platform behavior, crash consistency under power loss, vulnerability detection accuracy, or the product performance targets.
 
-## Go source check
+## Initial Linux source check
 
 - The CLI flagged one literal that disables TLS certificate verification. Passing its docket through review resolved the file reference without calling it a confirmed vulnerability.
 - Removing the setting cleared the finding. Tests cover renamed imports, local shadowing, unrelated types, and physical line numbers despite a Go line directive.
 - Invalid syntax, a traversal path, and oversized input failed without producing a docket.
-- Cross-compiled static executables for Linux, macOS, and Windows on amd64 and arm64. Native execution verified on Linux amd64 only.
+- Cross-compiled static executables for Linux, macOS, and Windows on amd64 and arm64. This initial smoke ran on Linux amd64. The hosted matrix below covers six native targets.
 
 ## Website
 
@@ -31,7 +31,7 @@
 
 - CI defines six native lanes: Linux, macOS and Windows on x64 and ARM64. Each lane tests, builds without CGO, and runs the executable through scan, verify and byte-identical replay.
 - Executed the Linux workflow shell commands locally, including packaging. Seven promotion fixtures passed, including rejection of direct dev-to-main and fork promotions.
-- This is offline workflow validation. Hosted checks and repository rulesets are not verified until the workflow runs on the target repository.
+- The local workflow check is separate from the hosted result. All six native jobs passed on the [GitHub collector baseline](https://github.com/ilstarno/tribunal/actions/runs/50629799516). These checkout smoke tests do not validate live configuration.
 
 ## CLI integration
 

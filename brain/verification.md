@@ -18,7 +18,7 @@ The offline review corpus puts seeded examples and their corresponding controls 
 
 Dependency advisory tests cover the supported manifest formats, exact matches and advisory aliases, withdrawn and duplicate records, range-only uncertainty, and rejection without partial output. The pnpm v9 fixtures distinguish a locked package version from the importer’s request and check that unsupported source layouts do not produce partial results. Modern Yarn v8 fixtures check grouped descriptors, resolved versions, workspace exclusion, and rejection of explicit archive overrides; Yarn Classic remains a separate parser. The Maven tree fixtures exercise root exclusion, transitive dependencies, repeated coordinates, and rejection before output, without running Maven.
 
-CycloneDX fixtures match scoped npm and normalized PyPI components, omit BOM subject details, and reject unsupported identities without emitting a partial report.
+CycloneDX fixtures match scoped npm and normalized PyPI components, omit BOM subject details, and reject unsupported identities without emitting a partial report. `TestSPDXAdvisories` and `TestSPDXRejectsAmbiguityBeforeOutput` cover versioned npm/PyPI matches, skipped identities, and rejection without partial output.
 
 The pip inspect fixtures exercise PEP 440 matching, distinct local builds, observed (not declared) evidence, and rejection of direct URLs without output. The report does not disclose the metadata paths or environment values from the fixture.
 
@@ -32,9 +32,13 @@ The strict Linux walker fixtures exercise equivalent walk/list policy, root igno
 
 Native CLI verification checks scoped walk and list on Linux and Windows. The Windows fixture requires one expected source finding set and equivalent walk/list output; it also checks that a junction and a hard link to sources outside the checkout are skipped. macOS refuses scoped scans without output and does not consume a supplied selection. The ordinary checkout scan remains covered on all six targets. The strict review check verifies a finding is recorded and replayed and that a failed scan leaves no journal.
 
-CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. The shipped executable remains offline.
+CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. Checkout reviews and verification fixtures run offline. The opt-in configuration commands use controlled HTTP fixtures in tests.
 
 The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.
+
+## Live configuration checks
+
+`TestBranchRuleThroughSDK`, `TestBranchRuleIncompleteEvidence`, `TestOutboundTransportRejectsOtherRequests` and the GitHub page fuzz target exercise the exact scoped request and uncertain evidence handling. `TestS3BucketThroughSDK` and its negative fixtures exercise the signed bucket-scoped call, owner header, missing flags, XML ambiguity, denied reads, and credential isolation. Both SDKs run against fake transports. These tests do not call a live account, establish runtime exposure, or certify a release.
 
 ## Candidate budget
 

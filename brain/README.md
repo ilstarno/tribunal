@@ -14,9 +14,9 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Rules](rules.md) | Adding a check or interpreting a finding. |
 | [Authorization proof](policy-proof.md) | Checking finite policy rules and interpreting a counterexample. |
 | [Release decisions](release-decisions.md) | Evaluating revision-bound evidence separately from candidate counts. |
-| [Terraform plan checks](terraform-plans.md) | Interpreting offline S3 configuration checks. |
+| [Terraform plan checks](terraform-plans.md) | Interpreting offline S3, private ALB, and Azure Storage plan checks. |
+| [Live configuration checks](architecture.md#github-configuration-collection) | Reviewing the exact read boundaries for GitHub and S3. |
+| [Interchange formats](interchange.md) | Checking format support by direction and scope. |
 | [Verification](verification.md) | Assessing coverage or preparing a promotion. |
 
 The [README](../README.md) is the user guide. [AGENTS.md](../AGENTS.md) gives contributors the rules. The handbook explains design decisions and links to evidence rather than repeating either document.
-
-- [Interchange formats and evidence boundaries](interchange.md)
