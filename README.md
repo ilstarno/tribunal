@@ -98,6 +98,8 @@ Get a case ID from `tribunal cases < review.ndjson`, then run `tribunal case-evi
 
 Consumers can validate both exports offline with the [version 1 XML schemas](schemas/review/v1/). Keep the three schema files together. Schema validation checks document structure, not the accuracy of a finding or its provenance.
 
+The [offline test corpus](brain/verification.md) exercises a mixed checkout and a corrected-only checkout through review, replay, and SARIF export and reimport. That verifies the shipped checks on known fixtures, not the security of an arbitrary checkout.
+
 ## Limit a checkout scan
 
 On amd64 and arm64, the strict walker supports Linux with procfs and Windows on local NTFS. `scan-scope` reports scanned files, exclusions, unsupported entries, symlinks, and oversized files. `scan-files` reads an array of checkout-relative slash paths and applies the same rules. An empty array scans nothing. Use `review-scope CHECKOUT JOURNAL` to review the whole checkout under this policy and write a replayable journal outside it. On Windows the walker skips junctions and other reparse points, and skips multiply linked files rather than reading them.

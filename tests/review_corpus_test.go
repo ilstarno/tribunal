@@ -5,25 +5,35 @@ package tests
 
 import (
 	"encoding/json/v2"
+	"os"
 	"path"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ilstarno/tribunal/internal/event"
+	"github.com/ilstarno/tribunal/internal/pipeline"
 )
 
 const (
+	corpusScanCommand    = "scan"
 	corpusSeeded         = "seeded"
 	corpusControl        = "controls"
+	corpusVerdict        = "unverified"
+	corpusReplayCommand  = "replay"
 	corpusJavaScriptRule = "javascript.security.https-certificate-verification-disabled"
 )
 
 func TestOfflineReviewCorpus(t *testing.T) {
-	root := t.TempDir()
-	args := []string{"scan", root}
+	root, controlsRoot := t.TempDir(), t.TempDir()
+	args := []string{corpusScanCommand, root}
 	want := make(map[[2]string]int)
 	for _, f := range reviewCorpus() {
 		seededPath := path.Join(corpusSeeded, f.path)
 		writeFixture(t, root, seededPath, f.seeded)
 		writeFixture(t, root, path.Join(corpusControl, f.path), f.control)
+		writeFixture(t, controlsRoot, f.path, f.control)
 		for rule, count := range f.rules {
 			want[[2]string{seededPath, rule}] = count
 		}
@@ -31,6 +41,10 @@ func TestOfflineReviewCorpus(t *testing.T) {
 	docket := runOK(t, args, "")
 	if again := runOK(t, args, ""); again != docket {
 		t.Fatal("repeated scans produced different dockets")
+	}
+	controls := runOK(t, []string{corpusScanCommand, controlsRoot}, "")
+	if strings.TrimSpace(controls) != empty {
+		t.Fatalf("corrected-only checkout produced candidates: %s", controls)
 	}
 	var result struct {
 		Findings []struct {
@@ -61,8 +75,44 @@ func TestOfflineReviewCorpus(t *testing.T) {
 		}
 	}
 	checkCorpusCatalog(t, seen)
+	checkCorpusReview(t, root, docket)
+	checkCorpusReview(t, controlsRoot, controls)
 	t.Logf("fixtures: %d; rules exercised: %d; expected hits: %d; missed: %d; unexpected: %d",
 		len(reviewCorpus())*2, len(seen), len(result.Findings)-unexpected, missed, unexpected)
+}
+
+func checkCorpusReview(t *testing.T, root string, docket string) {
+	t.Helper()
+	want, err := pipeline.Docket(strings.NewReader(docket))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range want {
+		want[i].Reference = event.Present
+	}
+	journal := filepath.Join(t.TempDir(), exampleName)
+	body := runOK(t, []string{reviewCommand, root, journal}, "")
+	var got struct {
+		Verdict  string          `json:"verdict"`
+		Findings []event.Finding `json:"findings"`
+	}
+	if err := json.Unmarshal([]byte(body), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Verdict != corpusVerdict || !slices.Equal(got.Findings, want) {
+		t.Fatalf("review changed candidate coordinates or reference status: %s", body)
+	}
+	log := read(t, journal)
+	if err := os.RemoveAll(root); err != nil {
+		t.Fatal(err)
+	}
+	if replay := runOK(t, []string{corpusReplayCommand}, log); replay != body {
+		t.Fatal("review replay after removing the checkout changed the report")
+	}
+	sarif := runOK(t, []string{replaySARIFCommand}, log)
+	if imported := runOK(t, []string{sarifExportIntake}, sarif); imported != docket {
+		t.Fatal("SARIF round trip changed the mixed-stack docket")
+	}
 }
 
 func checkCorpusCatalog(t *testing.T, seen map[string]bool) {
