@@ -55,3 +55,8 @@ const (
 )
 
 const slsaProvenanceLintJSON stream = "tribunal-slsa-provenance-lint-json"
+
+const (
+	cycloneDXVEXDocumentJSON stream = "cyclonedx-1.6-json"
+	cycloneDXVEXSnapshotJSON stream = "tribunal-cyclonedx-vex-status-snapshot-json"
+)

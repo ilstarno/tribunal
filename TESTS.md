@@ -49,11 +49,14 @@
 - The SSVC lookup at `b07ce5f` passed all six native jobs and promotion ([Verify run 50655443794](https://github.com/ilstarno/tribunal/actions/runs/50655443794)).
 - The CSAF VEX inspection at `a0412dc` passed all six native jobs and promotion ([Verify run 50657259141](https://github.com/ilstarno/tribunal/actions/runs/50657259141)).
 
+- The SLSA Build Provenance structure lint at `9cb7bea` passed all six native jobs and promotion ([Verify run 50659578986](https://github.com/ilstarno/tribunal/actions/runs/50659578986)).
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
 - Contract tests check command names, exit codes, file-write declarations, and extra-argument rejection.
 - CVE inspection fixtures exercise both declared states and require zero report bytes for malformed or mismatched records. The native smoke uses a checked-in synthetic record validated separately against the pinned upstream schema.
+- CycloneDX VEX inspection passed the Linux executable smoke on a [schema-validated 1.6 fixture](https://cyclonedx.org/schema/bom-1.6.schema.json). The compiled CLI accepted empty and 1,024-row arrays and exactly 2 MiB; 21 negative cases emitted no report. The full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check passed.
 - The shared CLI contract is exercised directly through local command execution.
 
 ## Checkout scanning

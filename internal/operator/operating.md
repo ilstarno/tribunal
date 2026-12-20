@@ -57,6 +57,8 @@ Use `tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json` to inspect one l
 
 Use `tribunal inspect-openvex < DOCUMENT.json` to summarize declared OpenVEX statuses. Counts are per statement, not per product. Do not treat the report as verified or use it to suppress a finding.
 
+Use `tribunal inspect-csaf-vex < ADVISORY.json` for declared CSAF 2.0 product status entries, or `tribunal inspect-cyclonedx-vex < BOM.json` for declared CycloneDX 1.6 analysis states. The latter counts vulnerability rows and separates omitted states from declarations. Both read local input without matching products or changing findings.
+
 Use `tribunal inspect-csaf-vex < ADVISORY.json` to count declared product-status entries in a saved advisory. These are author declarations, not product matches or instructions to suppress a finding.
 
 Use `tribunal lint-in-toto-statement < STATEMENT.json` to check the shape of a raw in-toto Statement v1. A successful result does not verify a signature or artifact, authenticate provenance, or authorize release.

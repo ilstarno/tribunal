@@ -109,3 +109,7 @@ The native smoke checks the counts from a synthetic saved advisory and verifies 
 ## Local SLSA Build Provenance lint
 
 The native smoke runs the packaged CLI on a synthetic raw statement and checks that only the selected profile, subject count, and structural assessment are returned. Malformed input emits no report. The tests do not open an artifact or evaluate builder trust, signatures, or SLSA levels.
+
+## Saved CycloneDX VEX state summary
+
+A synthetic fixture validated against the official CycloneDX 1.6 JSON schema exercises six declared states and both ways a row can omit its state. The native executable smoke checks every counter, the unverified assessment, and omission of fixture identifiers and text; malformed input produces no report. This does not verify the declarations or use them to change a review.

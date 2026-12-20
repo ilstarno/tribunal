@@ -112,6 +112,7 @@ func capabilities(out io.Writer) error {
 		{Name: ssvcCISACoordinator, Input: ssvcCISACoordinatorInputJSON, Output: ssvcCISACoordinatorDecisionJSON},
 		{Name: inspectCSAFVEX, Input: csafVEXDocumentJSON, Output: csafVEXSnapshotJSON},
 		{Name: lintSLSAProvenance, Input: inTotoStatementJSON, Output: slsaProvenanceLintJSON},
+		{Name: inspectCycloneDXVEX, Input: cycloneDXVEXDocumentJSON, Output: cycloneDXVEXSnapshotJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

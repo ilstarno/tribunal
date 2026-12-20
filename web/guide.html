@@ -65,6 +65,9 @@ cmp report.json replayed.json</code></pre>
       <p>Count declared product statuses in a local CSAF 2.0 VEX advisory without matching products or changing a finding.</p>
       <pre><code>./tribunal inspect-csaf-vex &lt; advisory.json</code></pre>
       <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#inspect-a-saved-csaf-vex-document">supported input and limits</a>.</p>
+      <p>For a CycloneDX 1.6 BOM, count the analysis states as recorded. This does not check whether a product is affected.</p>
+      <pre><code>./tribunal inspect-cyclonedx-vex &lt; bom.json</code></pre>
+      <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#inspect-a-saved-cyclonedx-vex-document">CycloneDX input and limits</a>.</p>
     </section>
     <section class="chapter" id="provenance">
       <h2>Check a build statement’s format</h2>

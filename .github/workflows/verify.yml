@@ -161,6 +161,9 @@ jobs:
       - name: Fuzz CSAF VEX snapshot parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/csafvex -run '^$' -fuzz '^FuzzCSAFVEXSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz CycloneDX VEX state summary parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/cyclonedxvex -run '^$' -fuzz '^FuzzInspectCycloneDXVEX$' -fuzztime 100x -parallel 2
       - name: Fuzz SLSA provenance lint parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/slsaprovenance -run '^$' -fuzz '^FuzzLintSLSAProvenance$' -fuzztime 100x -parallel 2
@@ -317,6 +320,18 @@ jobs:
             exit 1
           fi
           if printf '%s' '{}' | "$bin" inspect-csaf-vex > "$smoke/invalid.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/invalid.json"
+      - name: Verify native CycloneDX VEX state summary
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" inspect-cyclonedx-vex < tests/testdata/cyclonedx-vex.json > "$smoke/report.json"
+          printf '%s' '{"version":1,"profile":"cyclonedx-vex-1.6","vulnerability_count":8,"declared_state_counts":{"resolved":1,"resolved_with_pedigree":1,"exploitable":1,"in_triage":1,"false_positive":1,"not_affected":1,"not_stated":2},"assessment":"unverified"}' > "$smoke/expected.json"
+          cmp "$smoke/expected.json" "$smoke/report.json"
+          if printf '%s' '{"bomFormat":"CycloneDX","specVersion":"1.6","vulnerabilities":[{"analysis":null}]}' | "$bin" inspect-cyclonedx-vex > "$smoke/invalid.json"; then
             exit 1
           fi
           test ! -s "$smoke/invalid.json"

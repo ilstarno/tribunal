@@ -1,0 +1,65 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2099-1001",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "resolved",
+        "detail": "PRIVATE-REVIEW"
+      }
+    },
+    {
+      "id": "CVE-2099-1002",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "resolved_with_pedigree",
+        "detail": "PRIVATE-REVIEW"
+      }
+    },
+    {
+      "id": "CVE-2099-1003",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "exploitable",
+        "detail": "PRIVATE-REVIEW"
+      }
+    },
+    {
+      "id": "CVE-2099-1004",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "PRIVATE-REVIEW"
+      }
+    },
+    {
+      "id": "CVE-2099-1005",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "false_positive",
+        "detail": "PRIVATE-REVIEW"
+      }
+    },
+    {
+      "id": "CVE-2099-1006",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {
+        "state": "not_affected",
+        "detail": "PRIVATE-REVIEW",
+        "justification": "code_not_present"
+      }
+    },
+    {
+      "id": "CVE-2099-1007",
+      "description": "PRIVATE-SYNTHETIC"
+    },
+    {
+      "id": "CVE-2099-1008",
+      "description": "PRIVATE-SYNTHETIC",
+      "analysis": {}
+    }
+  ]
+}

@@ -18,11 +18,11 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | General CSAF 2.0 advisories | None. | Validate product identity and status references before mapping advisories. |
 | OpenVEX 0.2.0 | `inspect-openvex` counts declared statement statuses from one local document. | No trust, product applicability, suppression, or OpenVEX output. |
 | CSAF 2.0 VEX | `inspect-csaf-vex` counts four declared product statuses across local CVE rows. | No product matching, issuer trust, finding suppression, or full profile validation. |
-| CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
+| CycloneDX 1.6 VEX | `inspect-cyclonedx-vex` counts one declared analysis state per local row; omitted states stay distinct. | No product matching, remediation verification, finding suppression, or full schema validation. |
 | SSVC | `ssvc-cisa-coordinator` maps four explicit choices using the pinned [CISA Coordinator 2.0.3 table](https://github.com/CERTCC/SSVC/blob/d65fa668eb51c63a090b2b2c4dfa975338b2475a/data/csv/cisa/cisa_coordinator_2_0_3.csv). | No inferred choices, dispatch, release decision, or verification of the input claims. |
 | in-toto Statement v1 | `lint-in-toto-statement` checks a bounded local SHA-256 profile and reports the subject count. | No signed-envelope handling, artifact matching, issuance, signature verification, or trust assertion. |
 | SLSA Build Provenance v1 | `lint-slsa-provenance` checks selected [predicate fields](https://slsa.dev/spec/v1.2/build-provenance) within the bounded in-toto SHA-256 statement profile. | No artifact matching, builder trust, level assignment, or release approval. |
-| CycloneDX | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
+| CycloneDX SBOM inventory | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
 | SPDX | Import versioned npm and PyPI Package URLs from SPDX 2.3 JSON. | Keep package identity separate from graph, signature, and deployment assertions. |
 | Chained NDJSON | Write review checkpoints. `review-status` can inspect a valid incomplete prefix; replay and report exports require a terminal checkpoint. | Checkpoint digests detect corruption; an unsigned journal does not authenticate its writer. |
 

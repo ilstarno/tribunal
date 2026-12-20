@@ -68,3 +68,5 @@ Keep in-toto and SLSA statement lint offline and structural. Never use output to
 Keep SSVC decision lookup offline and version-pinned. Require explicit caller choices; never infer them from findings, advisory scores, or unverified records.
 
 Keep CSAF VEX inspection offline, bounded, and aggregate-only. Reject ambiguous per-CVE product statuses. Do not resolve product references or apply these declarations to findings.
+
+Keep CycloneDX VEX state inspection offline and aggregate-only. Do not reuse it as a component inventory, infer which products are affected, or suppress findings from unverified declarations.
