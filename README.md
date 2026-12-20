@@ -224,3 +224,7 @@ For the code map, design decisions, and test coverage, see the
 [engineering handbook](brain/README.md).
 
 For the mixed-stack review benchmark and what it measures, see [verification](brain/verification.md#performance-baselines).
+
+### Release eligibility
+
+The internal release evaluator distinguishes a confirmed blocker from missing evidence. It is not a CLI command and does not change the candidate-budget gate or approve publication. See [release decisions](brain/release-decisions.md).
