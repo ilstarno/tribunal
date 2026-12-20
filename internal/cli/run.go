@@ -45,6 +45,7 @@ const listReviewPackages command = "review-packages"
 const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
 const npmInventoryFormat = "npm"
+const angularInventoryFormat = "angular"
 const apackInventoryFormat = "apack"
 const salesforceDXInventoryFormat = "salesforce-dx"
 const listCoverage command = "coverage"
@@ -71,7 +72,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack) < MANIFEST | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular) < MANIFEST | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -118,6 +119,8 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		switch args[1] {
 		case npmInventoryFormat:
 			err = projectmeta.WriteNPM(ctx, in, out)
+		case angularInventoryFormat:
+			err = projectmeta.WriteAngular(ctx, in, out)
 		case salesforceDXInventoryFormat:
 			err = projectmeta.WriteSalesforceDX(ctx, in, out)
 		case apackInventoryFormat:

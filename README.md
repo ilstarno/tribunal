@@ -125,6 +125,8 @@ The draft includes the selected case coordinates and recorded file-reference sta
 
 `tribunal project-inventory npm < package.json` reports direct React and Angular declarations by dependency section, plus an explicit JavaScript module-format hint. It does not execute scripts, resolve dependencies, or claim that a framework or Node.js runs in the application. This is separate from `tribunal coverage`, which describes shipped checks.
 
+`tribunal project-inventory angular < angular.json` reports the applications and libraries declared in a version 1 workspace, with their roots and explicit source roots. It never runs builders or opens those paths.
+
 `tribunal project-inventory salesforce-dx < sfdx-project.json` reports declared package directories, explicit defaults, source API version, and basic named-package versions. It does not inspect those directories, connect to an org, or establish what is deployed. The [supported manifest subset](brain/languages.md#salesforce-dx-project-declarations) excludes dependency declarations and deployment hooks.
 
 ## Read SAP ABAP package declarations
