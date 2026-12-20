@@ -57,6 +57,8 @@ A successful job means the review completed. It reports a candidate count in the
 
 ### Set a candidate budget
 
+Use `tribunal replay-ci junit 0 < review.ndjson > tribunal-tests.xml` for a JUnit XML summary, or replace `junit` with `tap` for TAP 14. The report contains one candidate-budget assertion, not one failed test per finding. Export exits successfully when the report was written, even if the assertion failed. Use `review-gate` to enforce the budget in CI. Both commands require a completed journal. See [format coverage](brain/interchange.md).
+
 After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail a job when the journal records any candidates. Substitute the maximum count your project accepts. Exit 0 means the completed journal is within budget, 4 means over budget, 1 means the journal could not be read or validated, and 2 means invalid arguments. The gate is silent on success and never reads project files. It counts all recorded candidates, including unverified or unresolved entries. Passing is not evidence that the code is secure. To enable it in the copyable GitHub workflow, set the Actions variable **TRIBUNAL_MAX_CANDIDATES** to a nonnegative integer, such as 0. An unset or empty value keeps the workflow advisory; an invalid value fails the step. The candidate count still appears in the job summary.
 
 ## Bring your own tools

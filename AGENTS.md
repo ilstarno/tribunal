@@ -34,3 +34,5 @@ Check explicitly designated private origins against their planned scheme. Keep s
 Project readers report typed declarations, not effective runtime or tooling state. Omit private commands, package selectors, and SDK search paths from inventory output.
 
 Keep review progress separate from release eligibility. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.
+
+Keep CI test outputs about actual assertions. An unverified finding is not a failed test, and a candidate-budget pass is not a release verdict.

@@ -18,3 +18,5 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Verification](verification.md) | Assessing coverage or preparing a promotion. |
 
 The [README](../README.md) is the user guide. [AGENTS.md](../AGENTS.md) gives contributors the rules. The handbook explains design decisions and links to evidence rather than repeating either document.
+
+- [Interchange formats and evidence boundaries](interchange.md)

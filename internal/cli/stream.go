@@ -16,6 +16,7 @@ const (
 	advisoryJSON          stream = "tribunal-dependency-advisory-json"
 	goSource              stream = "go-source"
 	docketJSON            stream = "tribunal-docket-json"
+	ciAssertionReport     stream = "junit-xml-or-tap-14"
 	reportJSON            stream = "tribunal-report-json"
 	reviewStatusJSON      stream = "tribunal-review-status-json"
 	caseJSON              stream = "tribunal-case-report-json"

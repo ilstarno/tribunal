@@ -26,6 +26,7 @@ const (
 	lineArg              = "line"
 	manifestFormatArg    = "manifest_format"
 	manifestPathArg      = "manifest_path"
+	ciFormatArg          = "ci_format"
 	candidateBudgetArg   = "max_candidates"
 )
 
@@ -63,6 +64,7 @@ func capabilities(out io.Writer) error {
 		{Name: listReviewPackages, Input: noInput, Output: reviewPackagesXML},
 		{Name: caseEvidence, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: caseEvidenceXML},
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
+		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }
