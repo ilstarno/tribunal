@@ -31,7 +31,7 @@
 
 - CI defines six native lanes: Linux, macOS and Windows on x64 and ARM64. Each lane tests, builds without CGO, and runs the executable through scan, verify and byte-identical replay.
 - Executed the Linux workflow shell commands locally, including packaging. Seven promotion fixtures passed, including rejection of direct dev-to-main and fork promotions.
-- The local workflow check is separate from the hosted result. All six native jobs passed on the [GitHub collector baseline](https://github.com/ilstarno/tribunal/actions/runs/50629799516). These checkout smoke tests do not validate live configuration.
+- The local workflow check is separate from the hosted result. All six native jobs passed on the [GitHub collector baseline](https://github.com/ilstarno/tribunal/actions/runs/50629799516). These checkout smoke tests do not validate live configuration. Linux x64 also scans the compiled executable with the pinned vulnerability checker; passing unit tests does not override that gate.
 
 ## CLI integration
 
