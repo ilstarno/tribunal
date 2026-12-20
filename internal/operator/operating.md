@@ -27,6 +27,8 @@ For two completed reviews, [compare the journals](../../README.md#compare-two-co
 
 Use [the comparison budget](../../README.md#set-a-budget-for-added-coordinates) only with the intended completed baseline. When the budget is exceeded, inspect `review-delta` locally rather than treating the result as a release decision.
 
+For a repository you maintain, the [manual Linux comparison workflow](../../examples/tribunal-review-delta.yml) checks the two explicitly requested revisions. Run it from trusted workflow configuration and supply a relevant baseline; it does not select one or upload its reports.
+
 ## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when

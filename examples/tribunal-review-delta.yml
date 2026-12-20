@@ -1,0 +1,120 @@
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
+name: Tribunal review delta
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_revision:
+        description: Baseline commit SHA (40 lowercase hex characters)
+        required: true
+        type: string
+      current_revision:
+        description: Current commit SHA (40 lowercase hex characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  review-delta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASELINE_REVISION: ${{ inputs.baseline_revision }}
+      CURRENT_REVISION: ${{ inputs.current_revision }}
+      TRIBUNAL_REVISION: 7571d9bb90c6b9defc5eba50816f3f2449a84955
+      CGO_ENABLED: '0'
+      GOENV: 'off'
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+    steps:
+      - name: Validate revision inputs
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          if [[ ! "$BASELINE_REVISION" =~ ^[0-9a-f]{40}$ || ! "$CURRENT_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Both revisions must be explicit 40-character lowercase commit SHAs.\n' >&2
+            exit 1
+          fi
+      - name: Check out baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.BASELINE_REVISION }}
+          path: baseline-project
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Check out current revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.CURRENT_REVISION }}
+          path: current-project
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Check out Tribunal
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ilstarno/tribunal
+          ref: ${{ env.TRIBUNAL_REVISION }}
+          path: tribunal-source
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Verify checked-out revisions
+        run: |
+          set -euo pipefail
+
+          verify_head() {
+            local checkout=$1 expected=$2 physical top actual
+            if [[ -L "$checkout" ]] ||
+              ! physical=$(cd -P -- "$checkout" && pwd -P) ||
+              ! top=$(git -C "$physical" rev-parse --show-toplevel) ||
+              [[ "$top" != "$physical" ]] ||
+              ! actual=$(git -C "$physical" rev-parse --verify HEAD) ||
+              [[ "$actual" != "$expected" ]]; then
+              printf 'A checkout does not match its requested commit.\n' >&2
+              return 1
+            fi
+          }
+
+          verify_head "$GITHUB_WORKSPACE/baseline-project" "$BASELINE_REVISION"
+          verify_head "$GITHUB_WORKSPACE/current-project" "$CURRENT_REVISION"
+          verify_head "$GITHUB_WORKSPACE/tribunal-source" "$TRIBUNAL_REVISION"
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Fetch pinned dependencies
+        working-directory: tribunal-source
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: go mod download
+      - name: Build and compare
+        working-directory: tribunal-source
+        run: |
+          set -euo pipefail
+          umask 077
+          output=$(mktemp -d "${RUNNER_TEMP}/tribunal-delta.XXXXXX")
+          trap 'rm -rf -- "$output"' EXIT
+
+          go mod verify
+          go build -trimpath -o "$output/tribunal" ./cmd/tribunal
+          "$output/tribunal" review-scope "$GITHUB_WORKSPACE/baseline-project" "$output/baseline.ndjson" > /dev/null
+          "$output/tribunal" review-scope "$GITHUB_WORKSPACE/current-project" "$output/current.ndjson" > /dev/null
+
+          {
+            cat "$output/baseline.ndjson" || exit
+            printf '\n' || exit
+            cat "$output/current.ndjson" || exit
+          } | "$output/tribunal" review-delta-gate 0

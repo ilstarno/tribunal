@@ -55,6 +55,7 @@
 cmp report.json replayed.json</code></pre>
       <p><a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#compare-two-completed-reviews">Compare two completed reviews</a> to see which candidate coordinates appeared, disappeared, or stayed the same. A missing coordinate does not verify a fix.</p>
       <p>For CI, <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#set-a-budget-for-added-coordinates">set a budget for added coordinates</a> against a saved baseline. This limit is separate from release approval.</p>
+      <p>The <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#run-it-in-github-actions">manual CI example</a> compares two selected commits without running project source or uploading reports.</p>
       <p>To compare recorded candidates in GitLab, export a local Code Quality report and review the paths before sharing it.</p>
       <pre><code>./tribunal replay-gitlab-codequality &lt; review.ndjson &gt; gl-code-quality-report.json</code></pre>
     </section>

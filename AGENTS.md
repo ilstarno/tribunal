@@ -78,3 +78,5 @@ Keep journal comparisons terminal-only. Compare exact rule, path, and line; neve
 Keep HAProxy stats socket reviews offline and limited to explicit declarations in one supplied fragment. Do not echo private socket operands or turn a declared level into a finding about effective permissions, exposure, or a deployed instance.
 
 Keep the comparison budget opt-in and reuse exact journal comparison identity. Never substitute a missing baseline, infer comparable coverage, or treat the budget as a release verdict.
+
+Keep the manual comparison example on read-only, exact revision inputs. Keep the trusted tool checkout separate from reviewed source; do not execute target code, publish reports, or silently choose a replacement baseline.

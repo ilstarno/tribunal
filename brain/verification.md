@@ -124,6 +124,8 @@ The native smoke compares two completed journals with identical coordinates, the
 
 The comparison budget tests hold when a candidate is replaced at the same total, pass at the exact limit, and refuse malformed journal pairs before evaluating the budget. The command does not print candidate coordinates. The native smoke also checks that comparing a saved journal with itself passes a zero budget.
 
+The [manual comparison workflow](../examples/tribunal-review-delta.yml) has a separate evidence boundary. Local workflow-shell tests use two exact commits without executing their source. Hosted native CLI checks do not mean the example has been installed or run in another repository.
+
 ## HAProxy stats socket declarations
 
 The native smoke compares aggregate counts for all four declared or omitted levels. The fixture uses synthetic Unix paths. Parser tests verify bounds and ensure unsupported or duplicate options produce no report, rather than a misleading partial count.

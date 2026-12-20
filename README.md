@@ -57,6 +57,10 @@ To inspect a saved journal after an interruption, run `tribunal review-status < 
 
 A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates by default, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 
+For an explicit two-revision comparison, copy the [manual Linux comparison workflow](examples/tribunal-review-delta.yml) into `.github/workflows/` of a repository you maintain. Put the workflow on its trusted default branch, then [run it from Actions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) with the full baseline and current commit IDs from that repository. It verifies both checkouts and uses one pinned Tribunal build to review them. The job fails if the current review records any coordinate missing from the baseline, even when the totals are equal.
+
+The workflow does not build or run either reviewed revision, upload journals or reports, or configure branch protection. A missing or mismatched revision stops the job. Choose a relevant baseline with comparable review scope: a passing budget check is not release approval.
+
 ### Set a candidate budget
 
 Use `tribunal replay-ci junit 0 < review.ndjson > tribunal-tests.xml` for a JUnit XML summary, or replace `junit` with `tap` for TAP 14. The report contains one candidate-budget assertion, not one failed test per finding. Export exits successfully when the report was written, even if the assertion failed. Use `review-gate` to enforce the budget in CI. Both commands require a completed journal. See [format coverage](brain/interchange.md).

@@ -58,6 +58,8 @@ Markdown replay includes the same review ID as HTML, even for empty reviews. It 
 
 `review-delta-gate` uses the same terminal validation and coordinate identity, counting only coordinates absent from the supplied baseline. It does not write a report, choose a baseline, or change either journal. Its exit code expresses a budget check, not a vulnerability or release judgment. A baseline must come from a known review of the intended revision; the pair format itself does not identify or attest a revision.
 
+The manual CI example binds its two local checkouts to the full commit IDs supplied to the workflow and builds Tribunal from a separately pinned revision. It writes both journals outside the reviewed worktrees on an ephemeral Linux runner and gives the pair to the existing zero-budget gate. It cannot establish whether the selected baseline is the right policy baseline or whether the workflow definition is trusted. The operator picks both; no branch tip or empty journal is used as a fallback.
+
 ## Dependency advisories
 
 Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles, and Maven versions recorded in a supplied resolved tree. They feed the same offline OSV listed-version matcher.
