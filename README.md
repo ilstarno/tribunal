@@ -79,7 +79,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
-| `replay-ci (junit|tap) MAX_CANDIDATES` | Exports one candidate-budget assertion for CI from a completed journal. |
+| `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
