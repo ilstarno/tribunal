@@ -55,6 +55,8 @@ Use `check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID` wit
 
 Use `tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json` to inspect one local CVE JSON 5.2 snapshot. Treat the returned state as a declaration, not proof of publication or impact. Tribunal neither fetches records nor assigns CVE IDs.
 
+Use `tribunal inspect-openvex < DOCUMENT.json` to summarize declared OpenVEX statuses. Counts are per statement, not per product. Do not treat the report as verified or use it to suppress a finding.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then

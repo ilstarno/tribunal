@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-const aliasSeparators = "-_"
+var aliasSeparators = strings.NewReplacer("-", "", "_", "")
 
 func Read(in io.Reader, maxBytes int64, maxDepth int) (jsontext.Value, bool) {
 	raw, err := io.ReadAll(io.LimitReader(in, maxBytes+1))
@@ -44,15 +44,14 @@ func Object(raw jsontext.Value, known ...string) (map[string]jsontext.Value, boo
 }
 
 func hasAlias(fields map[string]jsontext.Value, known []string) bool {
+	normalizedKnown := make([]string, len(known))
+	for i, name := range known {
+		normalizedKnown[i] = aliasSeparators.Replace(name)
+	}
 	for key := range fields {
-		normalized := strings.Map(func(r rune) rune {
-			if strings.ContainsRune(aliasSeparators, r) {
-				return -1
-			}
-			return r
-		}, key)
-		for _, field := range known {
-			if key != field && strings.EqualFold(normalized, field) {
+		normalized := aliasSeparators.Replace(key)
+		for i, name := range known {
+			if key != name && strings.EqualFold(normalized, normalizedKnown[i]) {
 				return true
 			}
 		}

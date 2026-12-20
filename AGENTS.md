@@ -60,3 +60,5 @@ Check SAP BTP subaccount snapshots against both explicit account UUIDs. Keep inp
 Keep SonarQube export terminal-only and preserve exact rule IDs, literal relative paths and recorded one-based lines. Treat required consumer labels as transport classifications, never as a vulnerability verdict or release decision.
 
 Keep CVE snapshot inspection offline and limited to the explicitly selected record’s declared identity and state. Never treat a supplied record as verified or infer product impact.
+
+Keep OpenVEX inspection offline, bounded, and aggregate-only. Never use an unverified snapshot to suppress a finding or approve a release.

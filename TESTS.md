@@ -42,6 +42,8 @@
 
 - The SonarQube export at `36d713b` passed all six native jobs ([Verify run 50646751219](https://github.com/ilstarno/tribunal/actions/runs/50646751219)). It was tested as a local export, not as a SonarQube Server import.
 
+- The CVE inspection at `b76eeb4` passed all six native jobs ([Verify run 50648721942](https://github.com/ilstarno/tribunal/actions/runs/50648721942)).
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.

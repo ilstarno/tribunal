@@ -1,0 +1,21 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://example.invalid/vex/fixture",
+  "author": "Synthetic publisher",
+  "timestamp": "2026-12-20T12:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {"name": "CVE-2099-0001", "@id": "https://example.invalid/advisory/one"},
+      "products": [{"@id": "pkg:npm/synthetic-a@1.0.0"}, {"@id": "pkg:npm/synthetic-b@1.0.0"}],
+      "status": "not_affected",
+      "justification": "component_not_present"
+    },
+    {
+      "vulnerability": {"name": "CVE-2099-0002", "@id": "https://example.invalid/advisory/two"},
+      "products": [{"@id": "pkg:npm/synthetic-a@1.0.0"}],
+      "status": "affected",
+      "action_statement": "Follow the synthetic fixture instructions."
+    }
+  ]
+}

@@ -16,7 +16,8 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | OSV | Import local advisory snapshots and match supported versions and ranges. | Preserve ecosystem, advisory identity and match basis. |
 | [CVE JSON 5.2](https://github.com/CVEProject/cve-schema/blob/v5.2.0/schema/CVE_Record_Format.json) | `inspect-cve-record` reports one local record’s identity and declared state. | No full-schema, authenticity, product-impact, or publication verification; keep CVE IDs separate from Tribunal case IDs. |
 | CSAF 2.0 | None. | Validate product identity and status references before mapping advisories. |
-| OpenVEX / CSAF VEX / CycloneDX VEX | None. | Accept or emit product-level status only with scoped evidence and attribution; no candidate-to-status conversion. |
+| OpenVEX 0.2.0 | `inspect-openvex` counts declared statement statuses from one local document. | No trust, product applicability, suppression, or OpenVEX output. |
+| CSAF VEX / CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
 | SSVC | None. | Pin a decision-tree version and require its inputs; no inferred action from CVSS. |
 | in-toto | No attestation verification or issuance. | Verify an authentic offline fixture against an independently provisioned trust policy. |
 | SLSA provenance | None. | Match exact artifacts and producer identity; provenance does not equal a review pass. |
@@ -33,3 +34,5 @@ The SPDX reader accepts a raw SPDX 2.3 JSON document with an explicit package li
 The SonarQube adapter targets the [Server 2025.1 format](https://docs.sonarsource.com/sonarqube-server/2025.1/analyzing-source-code/importing-external-issues/generic-issue-import-format). The [scanner’s wire type](https://github.com/SonarSource/sonarqube/blob/25.1.0.102122/sonar-scanner-engine/src/main/java/org/sonar/scanner/externalissue/ExternalIssueReport.java) uses `ruleId` and signed 32-bit line numbers. The adapter refuses a recorded line that cannot fit instead of clipping it. It emits no columns, source, imported finding text, or candidate verdict upgrades. Standard Experience receives `CODE_SMELL`/`INFO`; MQR receives `MAINTAINABILITY`/`INFO`. SonarQube controls the effect on its metrics and gates; this export itself is not a gate.
 
 The CVE reader requires the selected identifier, a syntactically valid assigner UUID, and a CNA object. It does not include the assigner or CNA contents in its output. A declared `REJECTED` state does not establish that a product is unaffected.
+
+The OpenVEX reader accepts a narrow subset of the [v0.2.0 specification](https://github.com/openvex/spec/blob/7667061835da09300f913e26be10ee03c05e784d/OPENVEX-SPEC.md): it requires a vulnerability name and an absolute identifier in each listed product. It does not resolve identifiers, merge statements, pick a latest statement, or relate statuses to a checkout. A count of declared `fixed` statements is not a count of verified fixes.

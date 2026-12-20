@@ -82,6 +82,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
+| [`inspect-openvex`](#inspect-a-saved-openvex-document) | Counts the declared statuses in one local OpenVEX document. |
 | [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
@@ -151,6 +152,16 @@ The draft includes the selected case coordinates and recorded file-reference sta
 Provide one [CVE JSON 5.2 record](https://github.com/CVEProject/cve-schema/releases/tag/v5.2.0). The record must declare version `5.2` or `5.2.0` and match the supplied CVE ID. The report includes its declared `PUBLISHED` or `REJECTED` state and a positive serial if present. Input is capped at 8 MiB and 64 nesting levels; output is marked `unverified`.
 
 This command stays offline. It does not validate the entire CVE schema, verify publication or the producer, match affected products, or attach a CVE to a Tribunal case.
+
+## Inspect a saved OpenVEX document
+
+```sh
+./tribunal inspect-openvex < vex.json
+```
+
+This command reads one [OpenVEX 0.2.0](https://github.com/openvex/spec/blob/7667061835da09300f913e26be10ee03c05e784d/OPENVEX-SPEC.md) JSON document. It counts each statement once as `not_affected`, `affected`, `fixed`, or `under_investigation`, regardless of how many products the statement names. Input is limited to 1 MiB, 48 nesting levels, 1,024 statements, and 256 products per statement.
+
+Tribunal checks selected required fields and marks the result `unverified`. It does not fetch the JSON-LD context, emit product identifiers or free text, verify the producer, or use the report to suppress findings or make release decisions.
 
 ## Read npm project declarations
 

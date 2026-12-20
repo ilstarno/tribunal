@@ -149,6 +149,9 @@ jobs:
       - name: Fuzz CVE record snapshot parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/cverecord -run '^$' -fuzz '^FuzzCVERecordSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz OpenVEX snapshot parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/openvex -run '^$' -fuzz '^FuzzOpenVEXSnapshot$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |
@@ -240,6 +243,23 @@ jobs:
             exit 1
           fi
           test ! -s "$smoke/mismatch.json"
+      - name: Verify native OpenVEX snapshot inspection
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" inspect-openvex < tests/testdata/openvex.json > "$smoke/report.json"
+          grep -Fq '"statement_count":2' "$smoke/report.json"
+          grep -Fq '"not_affected":1' "$smoke/report.json"
+          grep -Fq '"affected":1' "$smoke/report.json"
+          grep -Fq '"verification":"unverified"' "$smoke/report.json"
+          if grep -Eq 'synthetic|example[.]invalid|CVE-' "$smoke/report.json"; then
+            exit 1
+          fi
+          if printf '%s' '{}' | "$bin" inspect-openvex > "$smoke/invalid.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/invalid.json"
       - name: Verify Windows PowerShell report redirection
         if: matrix.goos == 'windows'
         shell: pwsh

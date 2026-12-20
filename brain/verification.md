@@ -89,3 +89,7 @@ Fixtures assert deterministic rules and issues, repeated-rule consolidation, lit
 ## Saved CVE record inspection
 
 The native CLI checks one pinned-format synthetic record and rejects an ID mismatch without output. Unit tests cover both declared states, serial parsing, and malformed input. A bounded fuzz test exercises the reader. These checks do not establish the source or currency of a supplied CVE record.
+
+## Saved OpenVEX status summaries
+
+The native smoke checks statement counts independently of product counts and rejects invalid input without a partial report. The output carries no product, vulnerability, or producer identifiers. Fixture tests exercise each declared status, not the reported product’s real-world state. The shared parser tests also reject differently cased or separated aliases of known fields.
