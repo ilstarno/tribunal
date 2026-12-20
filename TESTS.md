@@ -44,6 +44,8 @@
 
 - The CVE inspection at `b76eeb4` passed all six native jobs ([Verify run 50648721942](https://github.com/ilstarno/tribunal/actions/runs/50648721942)).
 
+- The OpenVEX inspection at `c499bd7` passed all six native jobs ([Verify run 50651107857](https://github.com/ilstarno/tribunal/actions/runs/50651107857)).
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.

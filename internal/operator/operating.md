@@ -57,6 +57,8 @@ Use `tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json` to inspect one l
 
 Use `tribunal inspect-openvex < DOCUMENT.json` to summarize declared OpenVEX statuses. Counts are per statement, not per product. Do not treat the report as verified or use it to suppress a finding.
 
+Use `tribunal lint-in-toto-statement < STATEMENT.json` to check the shape of a raw in-toto Statement v1. A successful result does not verify a signature or artifact, authenticate provenance, or authorize release.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then

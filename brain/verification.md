@@ -93,3 +93,7 @@ The native CLI checks one pinned-format synthetic record and rejects an ID misma
 ## Saved OpenVEX status summaries
 
 The native smoke checks statement counts independently of product counts and rejects invalid input without a partial report. The output carries no product, vulnerability, or producer identifiers. Fixture tests exercise each declared status, not the reported product’s real-world state. The shared parser tests also reject differently cased or separated aliases of known fields.
+
+## Local in-toto Statement v1 lint
+
+The native smoke exercises the packaged CLI with a synthetic raw statement and verifies that only the profile, subject count, and structure assessment are reported. Malformed input returns no report. The fixture digest is text; tests do not open an artifact, verify a signature, or attest to a release.

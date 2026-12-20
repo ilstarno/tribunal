@@ -82,6 +82,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
+| [`lint-in-toto-statement`](#lint-a-local-in-toto-statement) | Checks the shape of one raw in-toto Statement v1. |
 | [`inspect-openvex`](#inspect-a-saved-openvex-document) | Counts the declared statuses in one local OpenVEX document. |
 | [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
@@ -162,6 +163,16 @@ This command stays offline. It does not validate the entire CVE schema, verify p
 This command reads one [OpenVEX 0.2.0](https://github.com/openvex/spec/blob/7667061835da09300f913e26be10ee03c05e784d/OPENVEX-SPEC.md) JSON document. It counts each statement once as `not_affected`, `affected`, `fixed`, or `under_investigation`, regardless of how many products the statement names. Input is limited to 1 MiB, 48 nesting levels, 1,024 statements, and 256 products per statement.
 
 Tribunal checks selected required fields and marks the result `unverified`. It does not fetch the JSON-LD context, emit product identifiers or free text, verify the producer, or use the report to suppress findings or make release decisions.
+
+## Lint a local in-toto statement
+
+```sh
+./tribunal lint-in-toto-statement < statement.json
+```
+
+This local check accepts a raw [in-toto Statement v1](https://github.com/in-toto/attestation/blob/v1.1.1/spec/v1/statement.md) under Tribunal’s SHA-256 profile: 1–256 subjects, exactly one lowercase 64-character hexadecimal `sha256` digest per subject, an absolute `predicateType` URI with lowercase scheme and authority, and an optional object-valued `predicate`. Input is limited to 1 MiB and 48 nesting levels. The report gives the subject count and marks the assessment `structure-only`; it does not echo the statement.
+
+Tribunal does not accept a signed envelope, open artifacts, compare digests, resolve URIs, validate predicate semantics, authenticate provenance, or make a release decision.
 
 ## Read npm project declarations
 

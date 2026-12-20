@@ -19,7 +19,7 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | OpenVEX 0.2.0 | `inspect-openvex` counts declared statement statuses from one local document. | No trust, product applicability, suppression, or OpenVEX output. |
 | CSAF VEX / CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
 | SSVC | None. | Pin a decision-tree version and require its inputs; no inferred action from CVSS. |
-| in-toto | No attestation verification or issuance. | Verify an authentic offline fixture against an independently provisioned trust policy. |
+| in-toto Statement v1 | `lint-in-toto-statement` checks a bounded local SHA-256 profile and reports the subject count. | No signed-envelope handling, artifact matching, issuance, signature verification, or trust assertion. |
 | SLSA provenance | None. | Match exact artifacts and producer identity; provenance does not equal a review pass. |
 | CycloneDX | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
 | SPDX | Import versioned npm and PyPI Package URLs from SPDX 2.3 JSON. | Keep package identity separate from graph, signature, and deployment assertions. |
@@ -36,3 +36,5 @@ The SonarQube adapter targets the [Server 2025.1 format](https://docs.sonarsourc
 The CVE reader requires the selected identifier, a syntactically valid assigner UUID, and a CNA object. It does not include the assigner or CNA contents in its output. A declared `REJECTED` state does not establish that a product is unaffected.
 
 The OpenVEX reader accepts a narrow subset of the [v0.2.0 specification](https://github.com/openvex/spec/blob/7667061835da09300f913e26be10ee03c05e784d/OPENVEX-SPEC.md): it requires a vulnerability name and an absolute identifier in each listed product. It does not resolve identifiers, merge statements, pick a latest statement, or relate statuses to a checkout. A count of declared `fixed` statements is not a count of verified fixes.
+
+The in-toto reader checks a subset of the [Statement v1](https://github.com/in-toto/attestation/blob/v1.1.1/spec/v1/statement.md) and [DigestSet](https://github.com/in-toto/attestation/blob/v1.1.1/spec/v1/digest_set.md) shapes. DigestSet permits other identifiers; this profile requires exactly one lowercase SHA-256 digest. Predicate contents are not interpreted.

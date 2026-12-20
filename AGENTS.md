@@ -62,3 +62,5 @@ Keep SonarQube export terminal-only and preserve exact rule IDs, literal relativ
 Keep CVE snapshot inspection offline and limited to the explicitly selected record’s declared identity and state. Never treat a supplied record as verified or infer product impact.
 
 Keep OpenVEX inspection offline, bounded, and aggregate-only. Never use an unverified snapshot to suppress a finding or approve a release.
+
+Keep in-toto statement lint offline and structural. Never use its output as provenance, a signature result, an artifact match, or a release receipt.

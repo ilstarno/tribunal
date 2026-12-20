@@ -1,0 +1,11 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "synthetic-artifact",
+      "digest": {"sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
+    }
+  ],
+  "predicateType": "https://example.invalid/synthetic-predicate",
+  "predicate": {"description": "Data for structural testing only."}
+}

@@ -23,6 +23,8 @@ const (
 	disclosureJSON        stream = "tribunal-disclosure-draft-json"
 	cveRecordJSON         stream = "cve-record-format-5.2-json"
 	cveSnapshotJSON       stream = "tribunal-cve-record-snapshot-json"
+	inTotoStatementJSON   stream = "in-toto-statement-v1-json"
+	inTotoLintJSON        stream = "tribunal-in-toto-statement-lint-json"
 	openVEXDocumentJSON   stream = "openvex-0.2.0-json"
 	openVEXSnapshotJSON   stream = "tribunal-openvex-status-snapshot-json"
 	staticHTML            stream = "static-html"

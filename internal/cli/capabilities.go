@@ -108,6 +108,7 @@ func capabilities(out io.Writer) error {
 		{Name: exportSonar, Input: journalNDJSON, Output: sonarIssueJSON},
 		{Name: inspectCVERecord, Arguments: []string{cveIDArg}, Input: cveRecordJSON, Output: cveSnapshotJSON},
 		{Name: inspectOpenVEX, Input: openVEXDocumentJSON, Output: openVEXSnapshotJSON},
+		{Name: lintInTotoStatement, Input: inTotoStatementJSON, Output: inTotoLintJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

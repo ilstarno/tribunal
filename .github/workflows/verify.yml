@@ -152,6 +152,9 @@ jobs:
       - name: Fuzz OpenVEX snapshot parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/openvex -run '^$' -fuzz '^FuzzOpenVEXSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz in-toto statement parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/intotostatement -run '^$' -fuzz '^FuzzLintStatement$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |
@@ -257,6 +260,21 @@ jobs:
             exit 1
           fi
           if printf '%s' '{}' | "$bin" inspect-openvex > "$smoke/invalid.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/invalid.json"
+      - name: Verify native in-toto statement lint
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" lint-in-toto-statement < tests/testdata/in-toto-statement.json > "$smoke/report.json"
+          grep -Fq '"subject_count":1' "$smoke/report.json"
+          grep -Fq '"assessment":"structure-only"' "$smoke/report.json"
+          if grep -Eq 'synthetic|example[.]invalid|0123456789abcdef' "$smoke/report.json"; then
+            exit 1
+          fi
+          if printf '%s' '{}' | "$bin" lint-in-toto-statement > "$smoke/invalid.json"; then
             exit 1
           fi
           test ! -s "$smoke/invalid.json"
