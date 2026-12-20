@@ -77,7 +77,7 @@ set -o pipefail
   ./tribunal review-delta > delta.json
 ~~~
 
-Pass the baseline first, then one empty LF line, then the current journal. Preserve the journal bytes. The JSON report groups exact rule, path, and line coordinates in `current_only`, `baseline_only`, and `shared`. A moved line can appear in both of the first two groups. Tribunal does not reopen the checkout or establish that the reviews had equivalent scope or coverage. A new coordinate is not a verified vulnerability, and a missing one is not a verified fix. Review the paths before sharing the report.
+Pass the baseline first, then one empty LF line, then the current journal. Preserve the journal bytes. The JSON report groups exact rule, path, and line coordinates in `current_only`, `baseline_only`, and `shared`. A moved line can appear in both of the first two groups. Tribunal does not reopen the checkout or establish that the reviews had equivalent scope or coverage. A new coordinate is not a verified vulnerability, and a missing one is not a verified fix. Review the paths before sharing the report. On Windows, use the [PowerShell example](internal/operator/operating.md#compare-journals-with-powershell) to pass both files without text conversion.
 
 ### Set a budget for added coordinates
 
@@ -89,7 +89,7 @@ set -euo pipefail
   ./tribunal review-delta-gate 0
 ~~~
 
-Keep a completed baseline from the intended revision and keep the scope and rule selection consistent across runs. If that baseline is missing, stop rather than substituting an empty review. Exit 0 means within budget, 4 means over budget, 1 means unreadable or invalid input, and 2 means invalid arguments. The gate prints no report; use `review-delta` to inspect the coordinates. Passing this budget does not approve a release. The example workflows do not enable it automatically.
+Keep a completed baseline from the intended revision and keep the scope and rule selection consistent across runs. If that baseline is missing, stop rather than substituting an empty review. Exit 0 means within budget, 4 means over budget, 1 means unreadable or invalid input, and 2 means invalid arguments. The gate prints no report; use `review-delta` to inspect the coordinates. Passing this budget does not approve a release. For PowerShell, add `-MaxCurrentOnly 0` to the local helper invocation and omit report redirection. The single-review workflows do not enable the added-coordinate gate; the separate manual Linux comparison workflow runs it with a zero budget.
 
 ## Bring your own tools
 

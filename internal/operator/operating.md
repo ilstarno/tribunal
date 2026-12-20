@@ -29,6 +29,19 @@ Use [the comparison budget](../../README.md#set-a-budget-for-added-coordinates) 
 
 For a repository you maintain, the [manual Linux comparison workflow](../../examples/tribunal-review-delta.yml) checks the two explicitly requested revisions. Run it from trusted workflow configuration and supply a relevant baseline; it does not select one or upload its reports.
 
+### Compare journals with PowerShell
+
+On Windows with PowerShell 7.4 or newer, use the [local comparison helper](../../examples/tribunal-review-delta.ps1). Invoke it through `pwsh -File` so file redirection captures the report bytes.
+
+~~~powershell
+pwsh -NoProfile -File ./examples/tribunal-review-delta.ps1 `
+  -TribunalPath (Join-Path $PWD 'tribunal.exe') `
+  -BaselineJournal (Join-Path $PWD 'baseline.ndjson') `
+  -CurrentJournal (Join-Path $PWD 'current.ndjson') > delta.json
+~~~
+
+Use absolute paths to a trusted Tribunal executable and two completed journals in directories you control. The helper does not open the reviewed checkout, upload anything, or edit the journal files. For a silent budget check, add `-MaxCurrentOnly 0` and omit report redirection.
+
 ## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when

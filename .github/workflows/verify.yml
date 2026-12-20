@@ -294,6 +294,9 @@ jobs:
             exit 1
           fi
           test ! -s "$smoke/incomplete.json"
+          if [[ "$EXPECTED_GOOS" == windows ]]; then
+            bash .github/scripts/verify-review-comparison.sh "$bin"
+          fi
       - name: Verify native GitLab Code Quality export
         run: |
           smoke=$(mktemp -d)

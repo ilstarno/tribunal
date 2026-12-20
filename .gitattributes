@@ -2,3 +2,4 @@
 # Author: Indrit Zeqiri
 
 tests/testdata/portable-replay.* text eol=lf
+.github/scripts/verify-review-comparison.sh text eol=lf
