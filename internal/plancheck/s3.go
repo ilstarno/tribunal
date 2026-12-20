@@ -31,7 +31,7 @@ const (
 var errAddress = errors.New("invalid Terraform resource address")
 
 func WriteS3(ctx context.Context, address string, in io.Reader, out io.Writer) error {
-	if len(address) == 0 || len(address) > addressLimit || !printableAddress(address) {
+	if !validAddress(address) {
 		return errAddress
 	}
 	p, err := readPlan(ctx, in)
@@ -41,7 +41,10 @@ func WriteS3(ctx context.Context, address string, in io.Reader, out io.Writer) e
 	return json.MarshalWrite(out, result{Version: reportVersion, Control: controlID, Status: evaluateS3(p, address)})
 }
 
-func printableAddress(address string) bool {
+func validAddress(address string) bool {
+	if len(address) == 0 || len(address) > addressLimit {
+		return false
+	}
 	for _, r := range address {
 		if unicode.IsControl(r) || !unicode.IsPrint(r) || unicode.Is(unicode.Cf, r) {
 			return false

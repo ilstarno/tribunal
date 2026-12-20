@@ -21,18 +21,30 @@ const (
 var errInvalidPlan = errors.New("invalid or oversized Terraform plan JSON")
 
 func readPlan(ctx context.Context, in io.Reader) (plan, error) {
-	var p plan
+	body, err := readPlanBytes(ctx, in)
+	if err != nil {
+		return plan{}, err
+	}
+	return decodePlan(body)
+}
+
+func readPlanBytes(ctx context.Context, in io.Reader) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
-		return p, err
+		return nil, err
 	}
 	body, err := io.ReadAll(io.LimitReader(in, planLimit+1))
-	if err != nil || len(body) > planLimit || !validPlanJSON(body) {
-		return p, errInvalidPlan
+	if err != nil || len(body) > planLimit {
+		return nil, errInvalidPlan
 	}
 	if err := ctx.Err(); err != nil {
-		return p, err
+		return nil, err
 	}
-	if err := json.Unmarshal(body, &p); err != nil {
+	return body, nil
+}
+
+func decodePlan(body []byte) (plan, error) {
+	var p plan
+	if !validPlanJSON(body) || json.Unmarshal(body, &p) != nil {
 		return p, errInvalidPlan
 	}
 	return p, nil

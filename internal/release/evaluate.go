@@ -6,6 +6,7 @@ package release
 import (
 	"cmp"
 	"slices"
+	"time"
 )
 
 const (
@@ -75,8 +76,7 @@ func assess(in Input, check Check, receipt Receipt) ReasonCode {
 		receipt.Check != check {
 		return MisboundReceipt
 	}
-	age := in.At.Sub(receipt.ObservedAt)
-	if receipt.ObservedAt.IsZero() || age < 0 || age >= in.Policy.MaxAge {
+	if !fresh(in.At, receipt.ObservedAt, in.Policy.MaxAge) {
 		return UnfreshReceipt
 	}
 	switch receipt.State {
@@ -96,4 +96,9 @@ func (d *Decision) record(reason Reason) {
 	} else if d.Outcome == Pass {
 		d.Outcome = HoldForEvidence
 	}
+}
+
+func fresh(at, observedAt time.Time, maxAge time.Duration) bool {
+	age := at.Sub(observedAt)
+	return !observedAt.IsZero() && age >= 0 && age < maxAge
 }
