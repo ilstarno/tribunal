@@ -21,7 +21,7 @@ head -n 2 "$fixture" > "$incomplete"
 
 as_native_path() {
   if [[ "${EXPECTED_GOOS:-}" == windows ]]; then
-    cygpath -m "$1"
+    cygpath -am "$1"
   else
     realpath -m "$1"
   fi
