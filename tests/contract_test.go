@@ -17,7 +17,7 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 54
+	contractCommandCount           = 55
 	inspectNginxAutoindexCommand   = "inspect-nginx-autoindex"
 	replayGitLabCodeQualityCommand = "replay-gitlab-codequality"
 	k8sDeploymentCommand           = "check-k8s-deployment-host-network"
@@ -55,7 +55,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand} {
 		got := manifest.Commands[i]
 		if expected == azureAccountCommand && (len(got.Arguments) != 3 || got.Arguments[0] != "subscription" || got.Arguments[1] != "resource_group" || got.Arguments[2] != "account" || got.Input != "none" || got.Output != "tribunal-azure-storage-account-configuration-json") {
 			t.Fatalf("unexpected Azure command contract: %+v", got)
@@ -83,6 +83,9 @@ func TestCapabilitiesContract(t *testing.T) {
 		}
 		if expected == reviewDeltaCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-journal-pair-ndjson" || got.Output != "tribunal-review-delta-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected review-delta command contract: %+v", got)
+		}
+		if expected == reviewDeltaGateCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "max_current_only" || got.Input != "tribunal-journal-pair-ndjson" || got.Output != "none" || len(got.Writes) != 0) {
+			t.Fatalf("unexpected review-delta-gate command contract: %+v", got)
 		}
 		if expected == inspectHAProxyStatsSocketsCommand && (len(got.Arguments) != 0 || got.Input != "haproxy-global-cfg" || got.Output != "tribunal-haproxy-stats-sockets-snapshot-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected HAProxy command contract: %+v", got)

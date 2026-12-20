@@ -50,25 +50,15 @@ func compareCoordinates(baseline, current []event.Finding) reviewDelta {
 		BaselineOnly: []reviewCoordinate{},
 		Shared:       []reviewCoordinate{},
 	}
-	for len(baseline) > 0 && len(current) > 0 {
-		order := event.CompareFindings(baseline[0], current[0])
-		switch {
-		case order < 0:
-			result.BaselineOnly = append(result.BaselineOnly, coordinate(baseline[0]))
-			baseline = baseline[1:]
-		case order > 0:
-			result.CurrentOnly = append(result.CurrentOnly, coordinate(current[0]))
-			current = current[1:]
-		default:
-			result.Shared = append(result.Shared, coordinate(current[0]))
-			baseline, current = baseline[1:], current[1:]
+	for kind, item := range coordinateChanges(baseline, current) {
+		switch kind {
+		case baselineOnly:
+			result.BaselineOnly = append(result.BaselineOnly, coordinate(item))
+		case currentOnly:
+			result.CurrentOnly = append(result.CurrentOnly, coordinate(item))
+		case shared:
+			result.Shared = append(result.Shared, coordinate(item))
 		}
-	}
-	for _, item := range baseline {
-		result.BaselineOnly = append(result.BaselineOnly, coordinate(item))
-	}
-	for _, item := range current {
-		result.CurrentOnly = append(result.CurrentOnly, coordinate(item))
 	}
 	return result
 }

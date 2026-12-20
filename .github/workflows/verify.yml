@@ -286,6 +286,9 @@ jobs:
             "$bin" review-delta > "$smoke/delta.json"
           printf '%s' '{"version":1,"current_only":[],"baseline_only":[],"shared":[{"rule":"manual","path":"docs/café sample/資料.txt","line":13}]}' > "$smoke/expected.json"
           cmp "$smoke/delta.json" "$smoke/expected.json"
+          { cat "$journal"; printf '\n'; cat "$journal"; } |
+            "$bin" review-delta-gate 0 > "$smoke/gate.stdout"
+          test ! -s "$smoke/gate.stdout"
           if { cat "$journal"; printf '\n'; head -n 2 "$journal"; } |
             "$bin" review-delta > "$smoke/incomplete.json"; then
             exit 1

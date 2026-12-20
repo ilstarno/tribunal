@@ -56,6 +56,8 @@ Markdown replay includes the same review ID as HTML, even for empty reviews. It 
 
 `review-delta` consumes a baseline and current journal on standard input, separated by exactly one empty LF line. Both inputs use normal terminal replay validation before any report is written. It compares exact rule, path, and line coordinates, without using review IDs or file-reference states to determine identity. Each result group follows journal coordinate order. This comparison opens no checkout, establishes no equivalence of scope, policy, or coverage, and does not evaluate release eligibility.
 
+`review-delta-gate` uses the same terminal validation and coordinate identity, counting only coordinates absent from the supplied baseline. It does not write a report, choose a baseline, or change either journal. Its exit code expresses a budget check, not a vulnerability or release judgment. A baseline must come from a known review of the intended revision; the pair format itself does not identify or attest a revision.
+
 ## Dependency advisories
 
 Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles, and Maven versions recorded in a supplied resolved tree. They feed the same offline OSV listed-version matcher.

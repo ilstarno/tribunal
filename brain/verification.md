@@ -122,6 +122,8 @@ The native executable smoke replays the same Unicode journal twice and compares 
 
 The native smoke compares two completed journals with identical coordinates, then checks that a pair with an incomplete second journal fails without writing a report. Unit tests exercise distinct coordinate groups and preserve a distinction between a change in recorded locations and a change in security posture.
 
+The comparison budget tests hold when a candidate is replaced at the same total, pass at the exact limit, and refuse malformed journal pairs before evaluating the budget. The command does not print candidate coordinates. The native smoke also checks that comparing a saved journal with itself passes a zero budget.
+
 ## HAProxy stats socket declarations
 
 The native smoke compares aggregate counts for all four declared or omitted levels. The fixture uses synthetic Unix paths. Parser tests verify bounds and ensure unsupported or duplicate options produce no report, rather than a misleading partial count.

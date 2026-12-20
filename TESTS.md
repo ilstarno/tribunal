@@ -59,6 +59,8 @@
 
 - [Review comparison on `b065914`](https://github.com/ilstarno/tribunal/actions/runs/50668083018) passed all six native jobs and the branch check.
 
+- [HAProxy stats socket inspection on `9621324`](https://github.com/ilstarno/tribunal/actions/runs/50670361271) passed all six native jobs and the branch check.
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
@@ -69,6 +71,7 @@
 - The NGINX fragment inspector passed the Linux executable smoke, full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check. Independent compiled CLI tests passed seven positive inputs, including exact byte, directive and token limits, and 33 invalid invocations with no report.
 - The compiled `review-delta` accepted eight comparison cases across both journal versions, including equal candidate totals with changed coordinates and two empty reviews. Thirteen invalid invocations returned the expected code without a report. The Linux workflow smoke required byte-exact Unicode output and refused a partial journal. The full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check also passed.
 - The compiled HAProxy fragment inspector passed five positive inputs, including LF/CRLF and the exact byte, declaration, and token bounds. Thirty-one invalid invocations returned the expected code with no report. The local Linux workflow smoke matched exact counts for four synthetic declarations. The full shuffled suite, vet, 100 bounded fuzz executions, and the pinned executable vulnerability check passed.
+- The compiled comparison budget passed 33 independent cases, including equal totals with a candidate replaced, an exact limit, malformed journals or arguments, and unchanged behavior for the total budget. All gate calls left stdout empty and did not emit recorded paths. The Linux workflow smoke accepted two identical journals at a zero budget. The full shuffled suite, vet, 100 pair-framing fuzz executions, and the pinned executable vulnerability check passed.
 - The shared CLI contract is exercised directly through local command execution.
 
 ## Checkout scanning

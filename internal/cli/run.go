@@ -86,7 +86,6 @@ const replayCI command = "replay-ci"
 const reviewStatus command = "review-status"
 const gateReview command = "review-gate"
 const candidateBudgetBits = 32
-const candidateBudgetDiagnostic = "tribunal: candidate budget exceeded: %d > %d\n"
 const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
 const inspectOpenVEX command = "inspect-openvex"
@@ -103,6 +102,7 @@ const exportGitLabCodeQuality command = "replay-gitlab-codequality"
 const inspectNginxAutoindex command = "inspect-nginx-autoindex"
 const inspectHAProxyStatsSockets command = "inspect-haproxy-stats-sockets"
 const reviewDelta command = "review-delta"
+const gateReviewDelta command = "review-delta-gate"
 const exportSARIF command = "replay-sarif"
 const exportMarkdown command = "replay-markdown"
 
@@ -120,7 +120,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-delta < JOURNAL_PAIR.ndjson | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal ssvc-cisa-coordinator < INPUT.json | tribunal lint-slsa-provenance < STATEMENT.json | tribunal lint-in-toto-statement < STATEMENT.json | tribunal inspect-haproxy-stats-sockets < GLOBAL.cfg | tribunal inspect-nginx-autoindex < LOCATION.conf | tribunal inspect-cyclonedx-vex < BOM.json | tribunal inspect-csaf-vex < DOCUMENT.json | tribunal inspect-openvex < DOCUMENT.json | tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-gitlab-codequality < JOURNAL | tribunal replay-sonar < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-delta-gate MAX_CURRENT_ONLY < JOURNAL_PAIR.ndjson | tribunal review-delta < JOURNAL_PAIR.ndjson | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal ssvc-cisa-coordinator < INPUT.json | tribunal lint-slsa-provenance < STATEMENT.json | tribunal lint-in-toto-statement < STATEMENT.json | tribunal inspect-haproxy-stats-sockets < GLOBAL.cfg | tribunal inspect-nginx-autoindex < LOCATION.conf | tribunal inspect-cyclonedx-vex < BOM.json | tribunal inspect-csaf-vex < DOCUMENT.json | tribunal inspect-openvex < DOCUMENT.json | tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-gitlab-codequality < JOURNAL | tribunal replay-sonar < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -335,19 +335,9 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		}
 		err = usecase.ReviewStatus(ctx, in, out)
 	case gateReview:
-		if len(args) != commandAndValueArity {
-			return showUsage(stderr)
-		}
-		budget, parseErr := strconv.ParseUint(args[1], decimalBase, candidateBudgetBits)
-		if parseErr != nil {
-			return showUsage(stderr)
-		}
-		count, countErr := usecase.ReviewCandidateCount(ctx, in)
-		err = countErr
-		if err == nil && uint64(count) > budget {
-			fmt.Fprintf(stderr, candidateBudgetDiagnostic, count, budget)
-			return candidateBudgetExit
-		}
+		return runCandidateGate(ctx, args, in, stderr, usecase.ReviewCandidateCount, candidateBudgetDiagnostic)
+	case gateReviewDelta:
+		return runCandidateGate(ctx, args, in, stderr, usecase.ReviewDeltaCurrentOnlyCount, deltaBudgetDiagnostic)
 	case replay:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

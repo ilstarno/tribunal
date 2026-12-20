@@ -65,14 +65,27 @@ After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail 
 
 ### Compare two completed reviews
 
-Use two closed journals to see what changed, even if both recorded the same number of candidates. In a POSIX shell:
+Use two closed journals to see what changed, even if both recorded the same number of candidates. In Bash:
 
-~~~sh
-{ cat baseline.ndjson && printf '\n' && cat current.ndjson; } |
+~~~bash
+set -o pipefail
+{ cat -- baseline.ndjson && printf '\n' && cat -- current.ndjson; } |
   ./tribunal review-delta > delta.json
 ~~~
 
 Pass the baseline first, then one empty LF line, then the current journal. Preserve the journal bytes. The JSON report groups exact rule, path, and line coordinates in `current_only`, `baseline_only`, and `shared`. A moved line can appear in both of the first two groups. Tribunal does not reopen the checkout or establish that the reviews had equivalent scope or coverage. A new coordinate is not a verified vulnerability, and a missing one is not a verified fix. Review the paths before sharing the report.
+
+### Set a budget for added coordinates
+
+A total budget can miss a replacement: one coordinate disappears while another appears. To fail a CI job when the current review records any coordinate absent from the baseline, use this opt-in step in Bash:
+
+~~~bash
+set -euo pipefail
+{ cat -- baseline.ndjson && printf '\n' && cat -- current.ndjson; } |
+  ./tribunal review-delta-gate 0
+~~~
+
+Keep a completed baseline from the intended revision and keep the scope and rule selection consistent across runs. If that baseline is missing, stop rather than substituting an empty review. Exit 0 means within budget, 4 means over budget, 1 means unreadable or invalid input, and 2 means invalid arguments. The gate prints no report; use `review-delta` to inspect the coordinates. Passing this budget does not approve a release. The example workflows do not enable it automatically.
 
 ## Bring your own tools
 
@@ -91,6 +104,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
 | `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
 | `review-delta` | Compares exact candidate coordinates from two completed journals on standard input. |
+| `review-delta-gate MAX_CURRENT_ONLY` | Enforces a budget on coordinates present only in the current completed review. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |

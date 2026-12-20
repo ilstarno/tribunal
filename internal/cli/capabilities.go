@@ -45,6 +45,7 @@ const (
 	manifestPathArg         = "manifest_path"
 	ciFormatArg             = "ci_format"
 	candidateBudgetArg      = "max_candidates"
+	deltaBudgetArg          = "max_current_only"
 )
 
 const (
@@ -117,6 +118,7 @@ func capabilities(out io.Writer) error {
 		{Name: inspectNginxAutoindex, Input: nginxLocationConf, Output: nginxAutoindexSnapshotJSON},
 		{Name: reviewDelta, Input: reviewJournalPairNDJSON, Output: reviewDeltaJSON},
 		{Name: inspectHAProxyStatsSockets, Input: haProxyGlobalCfg, Output: haProxyStatsSocketsSnapshotJSON},
+		{Name: gateReviewDelta, Arguments: []string{deltaBudgetArg}, Input: reviewJournalPairNDJSON, Output: noOutput},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

@@ -25,6 +25,8 @@ scanner, its rules, or its build to make a scan succeed.
 
 For two completed reviews, [compare the journals](../../README.md#compare-two-completed-reviews) with `tribunal review-delta`. Pass the baseline first and preserve the bytes. Review path changes and scope differences before interpreting changed coordinates.
 
+Use [the comparison budget](../../README.md#set-a-budget-for-added-coordinates) only with the intended completed baseline. When the budget is exceeded, inspect `review-delta` locally rather than treating the result as a release decision.
+
 ## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when

@@ -76,3 +76,5 @@ Keep NGINX fragment inspection local and limited to an explicit declaration. Rej
 Keep journal comparisons terminal-only. Compare exact rule, path, and line; never interpret coordinate differences as verified fixes, new vulnerabilities, or release decisions.
 
 Keep HAProxy stats socket reviews offline and limited to explicit declarations in one supplied fragment. Do not echo private socket operands or turn a declared level into a finding about effective permissions, exposure, or a deployed instance.
+
+Keep the comparison budget opt-in and reuse exact journal comparison identity. Never substitute a missing baseline, infer comparable coverage, or treat the budget as a release verdict.
