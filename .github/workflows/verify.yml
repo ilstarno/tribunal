@@ -134,6 +134,9 @@ jobs:
       - name: Fuzz the Cloud Storage configuration reader
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/gcsconfig -run '^$' -fuzz '^FuzzBucketIdentityResponse$' -fuzztime 100x -parallel 2
+      - name: Fuzz the Cloudflare configuration reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/cloudflareconfig -run '^$' -fuzz '^FuzzZoneSSLResponse$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |

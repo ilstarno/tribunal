@@ -50,5 +50,7 @@ selected bucket the operator is authorized to inspect. Supply a short-lived
 token in `TRIBUNAL_GCP_ACCESS_TOKEN`; the collector reads one metadata response
 and does not resolve inherited public access prevention.
 
-For an unavailable GitHub, S3, Azure, or Cloud Storage read, verify the selected target and credential
+Use `check-cloudflare-zone-ssl ZONE_ID` only for the selected zone the operator is authorized to inspect. Set a Zone Settings Read token in `TRIBUNAL_CLOUDFLARE_API_TOKEN`. The result describes the configured SSL mode, not a live connection test.
+
+For an unavailable GitHub, S3, Azure, Cloud Storage, or Cloudflare read, verify the selected target and credential
 scope. Do not report an unreadable control as absent or include token values.

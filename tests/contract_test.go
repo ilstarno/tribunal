@@ -14,13 +14,15 @@ import (
 )
 
 const (
-	capabilityCommand    = "capabilities"
-	contractVersion      = 1
-	contractCommandCount = 38
-	azureAccountCommand  = "check-azure-storage-account"
-	gcsBucketCommand     = "check-gcp-storage-bucket"
-	awsBucketCommand     = "check-aws-s3-bucket"
-	githubBranchCommand  = "check-github-branch"
+	capabilityCommand     = "capabilities"
+	contractVersion       = 1
+	contractCommandCount  = 39
+	cloudflareZoneCommand = "check-cloudflare-zone-ssl"
+	cloudflareZoneOutput  = "tribunal-cloudflare-zone-ssl-configuration-json"
+	azureAccountCommand   = "check-azure-storage-account"
+	gcsBucketCommand      = "check-gcp-storage-bucket"
+	awsBucketCommand      = "check-aws-s3-bucket"
+	githubBranchCommand   = "check-github-branch"
 )
 
 type blockedInput struct{}
@@ -49,10 +51,13 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand} {
 		got := manifest.Commands[i]
 		if expected == azureAccountCommand && (len(got.Arguments) != 3 || got.Arguments[0] != "subscription" || got.Arguments[1] != "resource_group" || got.Arguments[2] != "account" || got.Input != "none" || got.Output != "tribunal-azure-storage-account-configuration-json") {
 			t.Fatalf("unexpected Azure command contract: %+v", got)
+		}
+		if expected == cloudflareZoneCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "zone_id" || got.Input != "none" || got.Output != cloudflareZoneOutput) {
+			t.Fatalf("unexpected Cloudflare command contract: %+v", got)
 		}
 		if expected == gcsBucketCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "bucket" || got.Arguments[1] != "expected_project_number" || got.Input != "none" || got.Output != "tribunal-gcp-storage-bucket-configuration-json") {
 			t.Fatalf("unexpected Cloud Storage command contract: %+v", got)

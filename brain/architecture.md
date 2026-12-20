@@ -124,3 +124,9 @@ The SDK supplies the API request and typed rule decode; its transitive query enc
 The report concerns the account's public-network setting, not network paths, policy exceptions, perimeter rules, anonymous service access, or release eligibility. Keep this evidence separate from the offline Terraform reader, which evaluates a saved plan's legacy Boolean field.
 
 The Cloud Storage configuration adapter binds one bounded SDK metadata response to its requested bucket name and expected project number. It rejects duplicate JSON fields, does not discover credentials or follow redirects, and reports inherited or unavailable public access prevention without inferring exposure.
+
+### Cloudflare Zone Settings collection
+
+`check-cloudflare-zone-ssl` uses the official [Cloudflare Go SDK](https://github.com/cloudflare/cloudflare-go/tree/v7.14.0) to [read one zone setting](https://developers.cloudflare.com/api/zones/settings/methods/get/). Tribunal pins the request to the specified zone and the SSL setting, disables retries and redirects, and requires a well-formed successful response before classification. Only the dedicated Zone Settings token is used.
+
+The check evaluates configured certificate validation when HTTPS is used on the origin connection. The mode is not evidence of a successful TLS handshake, browser HTTPS enforcement, Authenticated Origin Pulls, host-specific rules, or live origin reachability.

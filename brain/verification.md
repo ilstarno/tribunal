@@ -65,3 +65,7 @@ A local baseline on Linux amd64 (AMD EPYC 7763, Go 1.27.5, GOMAXPROCS=2) measure
 ## Google Cloud Storage settings
 
 Offline fixtures exercise the generated SDK through a bounded test transport. They require exactly one request, pin its decoded response to the expected bucket and project number, and check that the output contains no credentials or resource identifiers. Redirects, malformed JSON, oversized bodies and mismatched identities return no report. These fixtures do not call a live bucket.
+
+## Cloudflare Zone Settings
+
+`TestCollectZoneSSL` exercises the official SDK through a fake transport and asserts one read, exact destination and settings path, credential isolation, and report classification. Negative fixtures reject incomplete, ambiguous, and oversized responses without retrying. Linux x64 runs the bounded response fuzzers for GitHub, S3, Azure, Google Cloud Storage (`FuzzBucketIdentityResponse`), and Cloudflare (`FuzzZoneSSLResponse`). None uses live provider accounts.
