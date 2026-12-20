@@ -127,6 +127,10 @@ The draft includes the selected case coordinates and recorded file-reference sta
 
 `tribunal project-inventory salesforce-dx < sfdx-project.json` reports declared package directories, explicit defaults, source API version, and basic named-package versions. It does not inspect those directories, connect to an org, or establish what is deployed. The [supported manifest subset](brain/languages.md#salesforce-dx-project-declarations) excludes dependency declarations and deployment hooks.
 
+## Read SAP ABAP package declarations
+
+`tribunal project-inventory apack < .apack-manifest.xml` reports the project and its direct APACK dependency declarations. It preserves an optional dependency version when specified and omits repository URLs and target packages. It does not fetch, resolve, install, or scan the declared packages.
+
 ## Check dependencies offline
 
 ~~~sh

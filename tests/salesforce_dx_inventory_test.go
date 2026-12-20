@@ -71,7 +71,7 @@ func TestSalesforceDXInventoryArgumentAndCapability(t *testing.T) {
 	if code := cli.Run(t.Context(), args, blockedInput{}, &out, &diagnostic); code != usageExit || out.Len() != 0 {
 		t.Fatalf("extra argument: exit %d, stdout %q", code, out.String())
 	}
-	const capability = `{"name":"project-inventory","arguments":["manifest_format"],"stdin":"project_manifest_json","stdout":"project_inventory_json","writes":[]}`
+	const capability = `{"name":"project-inventory","arguments":["manifest_format"],"stdin":"project_manifest","stdout":"project_inventory_json","writes":[]}`
 	if report := runOK(t, []string{"capabilities"}, ""); !strings.Contains(report, capability) {
 		t.Fatal("missing project manifest capability")
 	}
