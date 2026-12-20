@@ -84,7 +84,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
 | `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
-| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
+| `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx\|spdx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `--help` | Prints usage without running a review. |
 | `version` | Prints build metadata as JSON without opening a checkout. |
 | `capabilities` | Prints the versioned CLI contract. |
@@ -158,6 +158,7 @@ The draft includes the selected case coordinates and recorded file-reference sta
 ./tribunal advisories yarn-modern yarn.lock < local-osv.json
 ./tribunal advisories pnpm pnpm-lock.yaml < local-osv.json
 ./tribunal advisories cyclonedx bom.json < local-osv.json
+./tribunal advisories spdx sbom.spdx.json < local-osv.json
 ~~~
 
 Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/) from a source you trust. Tribunal reports exact versions explicitly listed in the snapshot. Results include advisory IDs and aliases when provided, dependency versions, and the snapshot SHA-256.
@@ -177,6 +178,7 @@ Supply a JSON array of [OSV advisory records](https://ossf.github.io/osv-schema/
 | Modern Yarn `yarn.lock` v8 | Exact npm package versions from supported `npm:` resolutions. Local workspaces do not count as released packages. Aliases and unsupported sources are rejected; checksums and locator labels do not establish registry origin. |
 | pnpm `pnpm-lock.yaml` v9 | Exact npm package coordinates from supported single-document locks with integrity-only resolution. Aliases, workspace links, patches, and explicit source overrides are outside this reader’s scope. Integrity text does not verify a registry or a downloaded package. |
 | [CycloneDX JSON](https://cyclonedx.org/docs/1.6/json/) v1.6 | Flat npm and PyPI library components with versioned Package URLs. Unsupported component identities, nested component lists, and services are rejected. A BOM is not proof of what is installed or running. |
+| [SPDX JSON](https://spdx.github.io/spdx-spec/v2.3/external-repository-identifiers/#f35-purl) v2.3 | Offline npm and PyPI matching from versioned Package URLs. Packages without supported identifiers are not counted; this is not a complete SBOM validation. |
 
 For Python, a requirements file checks what the project requests. A saved `pip inspect` report checks what that snapshot records as installed. It may describe only a filtered part of an environment. Neither input proves the source of the package or that the application uses it.
 

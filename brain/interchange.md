@@ -20,9 +20,11 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | in-toto | No attestation verification or issuance. | Verify an authentic offline fixture against an independently provisioned trust policy. |
 | SLSA provenance | None. | Match exact artifacts and producer identity; provenance does not equal a review pass. |
 | CycloneDX | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
-| SPDX | None. | Start with one version and a pinned package-identity fixture. |
+| SPDX | Import versioned npm and PyPI Package URLs from SPDX 2.3 JSON. | Keep package identity separate from graph, signature, and deployment assertions. |
 | Chained NDJSON | Write, inspect and replay review checkpoints. | Checksums detect corruption; do not treat an unsigned journal as authenticated evidence. |
 
 The test exports accept only a terminal journal. They include no source paths, IDs, or finding details. An exceeded budget is an assertion failure in the file; it is not an export failure or a release decision.
 
 References: [GitLab’s JUnit report contract](https://docs.gitlab.com/ci/testing/unit_test_reports/), [TAP 14](https://testanything.org/tap-version-14-specification.html), [SonarQube generic issue import](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/importing-external-issues/generic-issue-import-format), [Snyk Code CLI](https://docs.snyk.io/developer-tools/snyk-cli/commands/code-test).
+
+The SPDX reader accepts a raw SPDX 2.3 JSON document with an explicit package list. It takes identity from `PACKAGE-MANAGER`/`purl` references, not display names. A supplied `versionInfo` must agree with the Package URL. Conflicting or invalid supported identities reject the input; packages without a supported identity produce no row. Matching uses the separately supplied OSV snapshot, never a URL from the SBOM.

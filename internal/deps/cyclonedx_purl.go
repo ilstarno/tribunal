@@ -13,78 +13,78 @@ import (
 )
 
 const (
-	cyclonePURLMaxBytes = 1024
-	cyclonePURLPrefix   = "pkg:"
-	cycloneSlash        = "/"
-	cycloneAt           = "@"
-	cycloneAtEncoded    = "%40"
-	cycloneNPM          = "npm"
-	cyclonePyPI         = "pypi"
-	cycloneURLSuffixes  = "?#"
+	packageURLMaxBytes  = 1024
+	packageURLPrefix    = "pkg:"
+	packageURLSlash     = "/"
+	packageURLAt        = "@"
+	packageURLAtEncoded = "%40"
+	packageURLNPM       = "npm"
+	packageURLPyPI      = "pypi"
+	packageURLSuffixes  = "?#"
 )
 
 var (
-	cycloneVersionEncoding = strings.NewReplacer("+", "%2B", "!", "%21")
+	packageURLVersionEncoding = strings.NewReplacer("+", "%2B", "!", "%21")
 )
 
-type cyclonePURL struct {
+type packageURL struct {
 	ecosystem Ecosystem
 	group     string
 	name      string
 	version   string
 }
 
-func parseCyclonePURL(raw string) (cyclonePURL, bool) {
-	if len(raw) > cyclonePURLMaxBytes || !strings.HasPrefix(raw, cyclonePURLPrefix) || strings.ContainsAny(raw, cycloneURLSuffixes) {
-		return cyclonePURL{}, false
+func parsePackageURL(raw string) (packageURL, bool) {
+	if len(raw) > packageURLMaxBytes || !strings.HasPrefix(raw, packageURLPrefix) || strings.ContainsAny(raw, packageURLSuffixes) {
+		return packageURL{}, false
 	}
-	kind, target, ok := strings.Cut(strings.TrimPrefix(raw, cyclonePURLPrefix), cycloneSlash)
+	kind, target, ok := strings.Cut(strings.TrimPrefix(raw, packageURLPrefix), packageURLSlash)
 	if !ok {
-		return cyclonePURL{}, false
+		return packageURL{}, false
 	}
-	name, encoded, ok := strings.Cut(target, cycloneAt)
+	name, encoded, ok := strings.Cut(target, packageURLAt)
 	if !ok || encoded == "" {
-		return cyclonePURL{}, false
+		return packageURL{}, false
 	}
 	version, err := url.PathUnescape(encoded)
-	if err != nil || cycloneVersionEncoding.Replace(version) != encoded {
-		return cyclonePURL{}, false
+	if err != nil || packageURLVersionEncoding.Replace(version) != encoded {
+		return packageURL{}, false
 	}
 	switch kind {
-	case cycloneNPM:
-		group, leaf, scoped := strings.Cut(name, cycloneSlash)
+	case packageURLNPM:
+		group, leaf, scoped := strings.Cut(name, packageURLSlash)
 		full := leaf
 		if scoped {
-			if !strings.HasPrefix(group, cycloneAtEncoded) {
-				return cyclonePURL{}, false
+			if !strings.HasPrefix(group, packageURLAtEncoded) {
+				return packageURL{}, false
 			}
-			group = cycloneAt + strings.TrimPrefix(group, cycloneAtEncoded)
-			full = group + cycloneSlash + leaf
+			group = packageURLAt + strings.TrimPrefix(group, packageURLAtEncoded)
+			full = group + packageURLSlash + leaf
 		} else {
 			group, leaf, full = "", name, name
 		}
 		if !yarnPackageName(full) {
-			return cyclonePURL{}, false
+			return packageURL{}, false
 		}
 		if _, ok := semver.Parse(version); !ok {
-			return cyclonePURL{}, false
+			return packageURL{}, false
 		}
-		return cyclonePURL{ecosystem: NPM, group: group, name: leaf, version: version}, true
-	case cyclonePyPI:
+		return packageURL{ecosystem: NPM, group: group, name: leaf, version: version}, true
+	case packageURLPyPI:
 		normalized, ok := PyPIName(name)
 		if !ok || normalized != name {
-			return cyclonePURL{}, false
+			return packageURL{}, false
 		}
 		if _, ok := PyPIVersion(version); !ok || strings.TrimSpace(version) != version {
-			return cyclonePURL{}, false
+			return packageURL{}, false
 		}
-		return cyclonePURL{ecosystem: PyPI, name: name, version: version}, true
+		return packageURL{ecosystem: PyPI, name: name, version: version}, true
 	default:
-		return cyclonePURL{}, false
+		return packageURL{}, false
 	}
 }
 
-func (p cyclonePURL) match(group, name, version string) (string, string, bool) {
+func (p packageURL) match(group, name, version string) (string, string, bool) {
 	if p.group != group {
 		return "", "", false
 	}
@@ -94,7 +94,7 @@ func (p cyclonePURL) match(group, name, version string) (string, string, bool) {
 			return "", "", false
 		}
 		if group != "" {
-			name = group + cycloneSlash + name
+			name = group + packageURLSlash + name
 		}
 		return name, version, true
 	case PyPI:
@@ -110,7 +110,7 @@ func (p cyclonePURL) match(group, name, version string) (string, string, bool) {
 	}
 }
 
-func cycloneText(raw jsontext.Value) (string, bool) {
+func inventoryText(raw jsontext.Value) (string, bool) {
 	decoder := jsontext.NewDecoder(bytes.NewReader(raw))
 	token, err := decoder.ReadToken()
 	if err != nil || token.Kind() != jsontext.KindString {

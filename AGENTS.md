@@ -38,3 +38,5 @@ Keep review progress separate from release eligibility. Partial snapshots may re
 Keep CI test outputs about actual assertions. An unverified finding is not a failed test, and a candidate-budget pass is not a release verdict.
 
 Treat provider field migrations as separate input schemas. A legacy field must not override a newer or unresolved declaration.
+
+Keep SBOM package coordinates separate from assertions about dependency graphs, deployment, and provenance. Never resolve references or infer an ecosystem from a package display name.

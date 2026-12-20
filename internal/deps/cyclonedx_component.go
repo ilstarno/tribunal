@@ -40,7 +40,7 @@ func (c cycloneComponent) dependency() (Dependency, cycloneIdentity, error) {
 		return Dependency{}, cycloneIdentity{}, ErrCycloneDXUnsupported
 	}
 	if cyclonePresent(c.Scope) {
-		scope, ok := cycloneText(c.Scope)
+		scope, ok := inventoryText(c.Scope)
 		if !ok {
 			return Dependency{}, cycloneIdentity{}, ErrCycloneDXInvalid
 		}
@@ -51,7 +51,7 @@ func (c cycloneComponent) dependency() (Dependency, cycloneIdentity, error) {
 	group := ""
 	if cyclonePresent(c.Group) {
 		var ok bool
-		group, ok = cycloneText(c.Group)
+		group, ok = inventoryText(c.Group)
 		if !ok {
 			return Dependency{}, cycloneIdentity{}, ErrCycloneDXInvalid
 		}
@@ -59,7 +59,7 @@ func (c cycloneComponent) dependency() (Dependency, cycloneIdentity, error) {
 	if strings.TrimSpace(c.Version) != c.Version {
 		return Dependency{}, cycloneIdentity{}, ErrCycloneDXInvalid
 	}
-	purl, ok := parseCyclonePURL(c.PURL)
+	purl, ok := parsePackageURL(c.PURL)
 	if !ok {
 		return Dependency{}, cycloneIdentity{}, fmt.Errorf("%w: component package URL", ErrCycloneDXUnsupported)
 	}
@@ -69,6 +69,6 @@ func (c cycloneComponent) dependency() (Dependency, cycloneIdentity, error) {
 	}
 	return Dependency{
 		Ecosystem: purl.ecosystem, Name: name, Version: c.Version, Evidence: SBOM,
-		Locator: cycloneLocator + string(purl.ecosystem) + cycloneSlash + name + cycloneAt + c.Version,
+		Locator: cycloneLocator + string(purl.ecosystem) + packageURLSlash + name + packageURLAt + c.Version,
 	}, cycloneIdentity{ecosystem: purl.ecosystem, name: name, version: key}, nil
 }
