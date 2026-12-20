@@ -17,6 +17,8 @@ const (
 	packagesCommand = "review-packages"
 	evidenceCommand = "case-evidence"
 	evidenceCount   = 120
+	observedCount   = 12
+	observedState   = "observed"
 )
 
 func TestReviewPackagesCoverShippedRulesExactlyOnce(t *testing.T) {
@@ -68,6 +70,10 @@ type observedXMLField struct {
 }
 
 func TestCaseEvidenceExportsTypedSlotsFromRecordedCase(t *testing.T) {
+	catalog, err := reviewmeta.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
 	log := disclosureJournal(t)
 	item := disclosureCase(t, draftSourcePath, draftSourceLine)
 	args := []string{evidenceCommand, string(item.ID)}
@@ -79,26 +85,41 @@ func TestCaseEvidenceExportsTypedSlotsFromRecordedCase(t *testing.T) {
 		XMLName xml.Name `xml:"case-evidence"`
 		Version int      `xml:"version,attr"`
 		Groups  []struct {
+			ID     string             `xml:"id,attr"`
 			Fields []observedXMLField `xml:"field"`
 		} `xml:"group"`
 	}
 	if err := xml.Unmarshal([]byte(output), &got); err != nil {
 		t.Fatal(err)
 	}
+	if got.Version != catalog.Version || len(got.Groups) != len(catalog.Groups) {
+		t.Fatalf("unsupported version or incomplete evidence: %d, %d groups", got.Version, len(got.Groups))
+	}
 	fields := make(map[string]observedXMLField, evidenceCount)
-	for _, group := range got.Groups {
-		for _, f := range group.Fields {
-			if _, ok := fields[f.ID]; ok {
-				t.Fatalf("duplicate field %s", f.ID)
+	observations := 0
+	for i, group := range got.Groups {
+		definition := catalog.Groups[i]
+		if group.ID != definition.ID || len(group.Fields) != len(definition.Fields) {
+			t.Fatalf("group %q does not match catalog group %q", group.ID, definition.ID)
+		}
+		for j, field := range group.Fields {
+			expected := definition.Fields[j]
+			if field.ID != expected.ID || field.Kind != string(expected.Kind) {
+				t.Fatalf("field %q (%s) does not match %q (%s)", field.ID, field.Kind, expected.ID, expected.Kind)
 			}
-			if (f.State == "observed") != (f.Value != nil && f.Source != "") {
-				t.Fatalf("invalid state/value pairing for %s", f.ID)
+			if field.State == observedState {
+				if field.Value == nil || *field.Value == "" || field.Source == "" {
+					t.Fatalf("observed field %s needs value and source", field.ID)
+				}
+				observations++
+			} else if field.Value != nil || field.Source != "" {
+				t.Fatalf("unobserved field %s contains value or source", field.ID)
 			}
-			fields[f.ID] = f
+			fields[field.ID] = field
 		}
 	}
-	if got.Version != reviewmeta.Version || len(fields) != evidenceCount {
-		t.Fatalf("unsupported version or incomplete evidence: %d, %d", got.Version, len(fields))
+	if len(fields) != evidenceCount || observations != observedCount {
+		t.Fatalf("got %d fields and %d observations", len(fields), observations)
 	}
 	for id, want := range map[string]string{
 		"case_id": string(item.ID), "rule_id": draftRule, "relative_path": draftSourcePath,

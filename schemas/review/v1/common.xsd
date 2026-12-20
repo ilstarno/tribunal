@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="CatalogID">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_\-]{0,63}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="RuleID">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9_./:\-]{1,128}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="NonemptyText">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="FieldKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="identifier"/>
+      <xs:enumeration value="nonnegative-integer"/>
+      <xs:enumeration value="enum"/>
+      <xs:enumeration value="text"/>
+      <xs:enumeration value="boolean"/>
+      <xs:enumeration value="utc-timestamp"/>
+      <xs:enumeration value="digest"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

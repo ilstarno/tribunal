@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+
+  <xs:complexType name="FieldDefinition">
+    <xs:attribute name="id" type="CatalogID" use="required"/>
+    <xs:attribute name="kind" type="FieldKind" use="required"/>
+    <xs:attribute name="description" type="NonemptyText" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="FieldGroup">
+    <xs:sequence>
+      <xs:element name="field" type="FieldDefinition" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="CatalogID" use="required"/>
+    <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+  </xs:complexType>
+
+  <xs:complexType name="RuleReference">
+    <xs:attribute name="ref" type="RuleID" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ReviewPackage">
+    <xs:sequence>
+      <xs:element name="title" type="NonemptyText"/>
+      <xs:element name="scope" type="NonemptyText"/>
+      <xs:element name="rule" type="RuleReference" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="CatalogID" use="required"/>
+    <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+  </xs:complexType>
+
+  <xs:element name="review-catalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="field-groups">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="field-group" type="FieldGroup" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="packages">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="review-package" type="ReviewPackage" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+    </xs:complexType>
+    <xs:key name="uniqueFieldGroupID">
+      <xs:selector xpath="field-groups/field-group"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:key name="uniqueFieldDefinitionID">
+      <xs:selector xpath="field-groups/field-group/field"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:key name="uniqueReviewPackageID">
+      <xs:selector xpath="packages/review-package"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:key name="uniqueRuleReference">
+      <xs:selector xpath="packages/review-package/rule"/>
+      <xs:field xpath="@ref"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

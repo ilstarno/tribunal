@@ -6,6 +6,19 @@ The case exporter uses a validated, completed review journal and selects one exi
 
 The first export populates the case and review identifiers, rule, path and line, recorded reference status, checkpoint schema and terminal stage, and export metadata. It does not infer a parser version, advisory match, product status, exploitability, or a fix from an unverified finding.
 
+## Validate an export offline
+
+Version 1 uses [W3C XML Schema 1.0](https://www.w3.org/TR/xmlschema-1/). The [schema directory](../schemas/review/v1/) holds separate entry points for the catalog and case record. Both include `common.xsd` by relative path; validation needs no online schema lookup.
+
+```sh
+tribunal review-packages > review-catalog.xml
+tribunal case-evidence CASE-ID < review.ndjson > case-evidence.xml
+xmllint --nonet --noout --schema schemas/review/v1/review-catalog.xsd review-catalog.xml
+xmllint --nonet --noout --schema schemas/review/v1/case-evidence.xsd case-evidence.xml
+```
+
+The schemas reject unexpected elements or attributes, wrong version tags, unknown kinds and states, and duplicate IDs in a document. They do not enforce the exact catalog field list or bind a value to its kind, state, or source. The Go export constructs those relationships from the packaged catalog and the completed journal; integration tests compare each field to the catalog. For untrusted documents, use a parser with external entities and DTD loading disabled. A conforming document can still contain false claims.
+
 ## Design references
 
 - [OASIS SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os.html) separates source coordinates, invocation records, fingerprints, baseline state and suppressions. Case evidence keeps these distinct; it is not another SARIF format.
