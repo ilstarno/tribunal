@@ -13,6 +13,9 @@ const (
 	azureSubscriptionArg    = "subscription"
 	azureResourceGroupArg   = "resource_group"
 	azureStorageNameArg     = "account"
+	gcsBucketJSON           = "tribunal-gcp-storage-bucket-configuration-json"
+	gcsBucketArg            = "bucket"
+	gcsProjectArg           = "expected_project_number"
 	awsS3BucketJSON         = "tribunal-aws-s3-bucket-configuration-json"
 	awsRegionArg            = "region"
 	awsBucketArg            = "bucket"
@@ -77,6 +80,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: gcsBucket, Arguments: []string{gcsBucketArg, gcsProjectArg}, Input: noInput, Output: gcsBucketJSON},
 		{Name: awsS3Bucket, Arguments: []string{awsRegionArg, awsBucketArg, awsExpectedAccountArg}, Input: noInput, Output: awsS3BucketJSON},
 		{Name: azureStorageAccount, Arguments: []string{azureSubscriptionArg, azureResourceGroupArg, azureStorageNameArg}, Input: noInput, Output: azureStorageAccountJSON},
 		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},

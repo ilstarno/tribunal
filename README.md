@@ -95,6 +95,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
+| [`check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER`](#check-a-google-cloud-storage-bucket) | Reads public access prevention for one Cloud Storage bucket. |
 | [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
 | [`check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT`](#check-an-azure-storage-account) | Reads one Azure Storage account’s public network setting. |
 | [`check-terraform-s3 ADDRESS`](#check-a-saved-terraform-plan) | Reviews bucket public-access-block settings in a saved Terraform plan. |
@@ -293,3 +294,14 @@ The internal bridge can turn a saved plan into release evidence only with an ind
 Use an existing Azure Resource Manager bearer token with `Microsoft.Storage/storageAccounts/read` on the selected storage account. Pass it through `TRIBUNAL_AZURE_ARM_ACCESS_TOKEN` and pass its Unix expiry in seconds through `TRIBUNAL_AZURE_ARM_TOKEN_EXPIRES_ON`. This command doesn't sign in, call the Azure CLI, consult profiles, or discover credentials. It sends one read to public Azure Resource Manager. Resource-group names must be ASCII. The command refuses to run if Azure SDK debug logging is enabled.
 
 `Disabled` satisfies the public-network policy. `Enabled` violates this policy, but doesn't prove that the account is reachable or anonymous access is possible. `SecuredByPerimeter`, an absent property, and unrecognized values are indeterminate. Failed reads produce no report. No account names, credentials, or raw settings are written to the report.
+
+
+## Check a Google Cloud Storage bucket
+
+```sh
+./tribunal check-gcp-storage-bucket example-bucket 123456789
+```
+
+Supply a short-lived access token in `TRIBUNAL_GCP_ACCESS_TOKEN` with the `storage.buckets.get` permission. Provide the numerical Google Cloud project number, not the project ID. This opt-in command makes one read to the Google Cloud Storage API and accepts the response only when both the bucket name and project number match. It does not discover credentials, list buckets, read objects, or follow redirects. Neither credentials nor resource identifiers appear in the report.
+
+`enforced` satisfies this control. `inherited`, missing, and unrecognized settings are indeterminate: the command does not fetch organization policy or infer public exposure. Public access prevention does not disable signed URLs.

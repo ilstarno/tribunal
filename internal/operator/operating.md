@@ -45,5 +45,10 @@ fails, report the exact command, exit status, and a sanitized error excerpt to
 the user. Don't substitute a different scanner, skip a required check, make
 source changes, or mark the review complete just to get a green result.
 
-For an unavailable GitHub, S3, or Azure read, verify the selected target and credential
+Use `check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER` only for the
+selected bucket the operator is authorized to inspect. Supply a short-lived
+token in `TRIBUNAL_GCP_ACCESS_TOKEN`; the collector reads one metadata response
+and does not resolve inherited public access prevention.
+
+For an unavailable GitHub, S3, Azure, or Cloud Storage read, verify the selected target and credential
 scope. Do not report an unreadable control as absent or include token values.
