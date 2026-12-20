@@ -56,3 +56,38 @@ func manifestString(raw jsontext.Value) (string, bool) {
 	}
 	return value, true
 }
+
+func readObject(raw jsontext.Value) (map[string]jsontext.Value, bool) {
+	var items map[string]jsontext.Value
+	if raw.Kind() != objectKind || json.Unmarshal(raw, &items) != nil {
+		return nil, false
+	}
+	return items, true
+}
+
+func readStringObject(raw jsontext.Value) (map[string]jsontext.Value, bool) {
+	items, ok := readObject(raw)
+	if !ok {
+		return nil, false
+	}
+	for _, item := range items {
+		if _, ok := manifestString(item); !ok {
+			return nil, false
+		}
+	}
+	return items, true
+}
+
+func countStringArray(raw jsontext.Value) (int, bool) {
+	const arrayKind = '['
+	var items []jsontext.Value
+	if raw.Kind() != arrayKind || json.Unmarshal(raw, &items) != nil {
+		return 0, false
+	}
+	for _, item := range items {
+		if _, ok := manifestString(item); !ok {
+			return 0, false
+		}
+	}
+	return len(items), true
+}

@@ -131,6 +131,10 @@ The draft includes the selected case coordinates and recorded file-reference sta
 
 ## Read SAP ABAP package declarations
 
+`tribunal project-inventory composer < composer.json` reports PHP and extension declarations, runtime and development dependency counts, and the presence of autoload, script, and plugin configuration. It never runs Composer.
+
+`tribunal project-inventory dotnet-global < global.json` reports explicit SDK selection settings and counts custom search paths and MSBuild SDK declarations. It accepts strict JSON and does not resolve an installed SDK. Neither reader echoes private selectors, script contents, or filesystem paths. See [supported project metadata](brain/languages.md#php-and-net-project-declarations).
+
 `tribunal project-inventory apack < .apack-manifest.xml` reports the project and its direct APACK dependency declarations. It preserves an optional dependency version when specified and omits repository URLs and target packages. It does not fetch, resolve, install, or scan the declared packages.
 
 ## Check dependencies offline
