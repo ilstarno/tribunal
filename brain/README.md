@@ -16,6 +16,7 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Release decisions](release-decisions.md) | Evaluating revision-bound evidence separately from candidate counts. |
 | [Terraform plan checks](terraform-plans.md) | Interpreting offline S3, private ALB, and Azure Storage plan checks. |
 | [Kubernetes snapshots](architecture.md#kubernetes-deployment-snapshots) | Reading a named Deployment export without cluster access. |
+| [Salesforce snapshots](architecture.md#salesforce-permissionset-snapshots) | Checking a named PermissionSet export without org access. |
 | [Live configuration checks](architecture.md#github-configuration-collection) | Reviewing the exact read boundaries for GitHub, S3, Azure Storage, Cloud Storage, and Cloudflare Zone Settings. |
 | [Interchange formats](interchange.md) | Checking format support by direction and scope. |
 | [Verification](verification.md) | Assessing coverage or preparing a promotion. |

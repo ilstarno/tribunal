@@ -73,3 +73,7 @@ Offline fixtures exercise the generated SDK through a bounded test transport. Th
 ## Kubernetes Deployment snapshot
 
 `TestDeploymentHostNetworkEvidence`, `TestRejectDeploymentEvidenceAtomically`, and `FuzzDeploymentSnapshot` exercise explicit and defaulted values, selected identity, nonempty template structure, duplicate keys and names, byte and depth bounds, and data omitted from results. These tests use local JSON only and do not start kubectl or contact a cluster.
+
+## Salesforce PermissionSet snapshot
+
+The CLI integration fixtures exercise both Boolean decisions on an exact 18-character record ID, then reject invalid IDs, failed queries, incomplete results, unexpected continuation, aliases, duplicate keys, and values that are not Booleans. `FuzzPermissionSetSnapshot` exercises the bounded parser with local inputs. Tests assert no report on rejection and no identifiers, URLs, or warnings in emitted reports. They do not contact a Salesforce org.

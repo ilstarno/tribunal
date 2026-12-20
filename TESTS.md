@@ -34,6 +34,8 @@
 - The local workflow check is separate from the hosted result. All six native jobs passed on the [GitHub collector baseline](https://github.com/ilstarno/tribunal/actions/runs/50629799516). These checkout smoke tests do not validate live configuration. Linux x64 also scans the compiled executable with the pinned vulnerability checker; passing unit tests does not override that gate.
 - On `844a0e4`, all six hosted native jobs passed, including the executable smokes. Linux x64 also passed the executable vulnerability check ([Verify run 50636230269](https://github.com/ilstarno/tribunal/actions/runs/50636230269)). The provider tests used fixtures, not live accounts. The Cloudflare check also passed all six hosted native jobs on [run 50638137176](https://github.com/ilstarno/tribunal/actions/runs/50638137176).
 
+- The Kubernetes snapshot change passed all six hosted native jobs ([Verify run 50640351772](https://github.com/ilstarno/tribunal/actions/runs/50640351772)). The Salesforce snapshot fixtures verify both Boolean classifications and reject malformed, incomplete, and mismatched input without publishing a report. Neither check calls a live service.
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.

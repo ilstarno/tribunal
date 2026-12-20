@@ -37,7 +37,18 @@ public Azure Resource Manager. Use it only for the selected account the user
 asks to review. The command needs an existing scoped ARM token, not a storage
 key. It does not grant access or register providers.
 
+Use `check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER` only for the
+selected bucket the operator is authorized to inspect. Supply a short-lived
+token in `TRIBUNAL_GCP_ACCESS_TOKEN`; the collector reads one metadata response
+and does not resolve inherited public access prevention.
+
+Use `check-cloudflare-zone-ssl ZONE_ID` only for the selected zone the operator is authorized to inspect. Set a Zone Settings Read token in `TRIBUNAL_CLOUDFLARE_API_TOKEN`. The result describes the configured SSL mode, not a live connection test.
+
+## Review exported snapshots
+
 Use `check-k8s-deployment-host-network NAMESPACE NAME` with one private JSON snapshot from an explicitly authorized kubectl export. Tribunal reads it on standard input, does not invoke kubectl or inspect credentials, and makes no cluster calls. The report describes the supplied Pod template only.
+
+Use `check-sf-permission-set-modify-all-data EXPECTED_ID` with a private, complete single-record JSON result from an authorized Salesforce CLI query. Tribunal does not invoke Salesforce CLI or contact the org. The report describes the grant on the supplied record, not any user’s effective access.
 
 ## When a step fails
 
@@ -46,13 +57,6 @@ retry the original command. If the diagnostic succeeds and the command still
 fails, report the exact command, exit status, and a sanitized error excerpt to
 the user. Don't substitute a different scanner, skip a required check, make
 source changes, or mark the review complete just to get a green result.
-
-Use `check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER` only for the
-selected bucket the operator is authorized to inspect. Supply a short-lived
-token in `TRIBUNAL_GCP_ACCESS_TOKEN`; the collector reads one metadata response
-and does not resolve inherited public access prevention.
-
-Use `check-cloudflare-zone-ssl ZONE_ID` only for the selected zone the operator is authorized to inspect. Set a Zone Settings Read token in `TRIBUNAL_CLOUDFLARE_API_TOKEN`. The result describes the configured SSL mode, not a live connection test.
 
 For an unavailable GitHub, S3, Azure, Cloud Storage, or Cloudflare read, verify the selected target and credential
 scope. Do not report an unreadable control as absent or include token values.

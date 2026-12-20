@@ -13,7 +13,7 @@ SARIF 2.1.0 -> ingest-sarif -> findings docket
 selected rule + file + line -> consult <-> caller -> proposed change for human review
 ~~~
 
-The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md) for inclusion, coverage, and limits. The findings docket also accepts claims prepared by a separate reviewer. A file match is evidence that the reference resolved; it does not establish that a line exists, a configuration is active, or a vulnerability is exploitable. The report records an unverified verdict.
+The scanner checks supported syntax patterns across languages. See the [language coverage matrix](languages.md) and [rule catalog](rules.md) for inclusion and limits. The findings docket also accepts claims prepared by a separate reviewer. A file match is evidence that the reference resolved; it does not establish that a line exists, a configuration is active, or a vulnerability is exploitable. The report records an unverified verdict.
 
 ## Package boundaries
 
@@ -31,12 +31,12 @@ The scanner checks supported Go syntax patterns. See the [rule catalog](rules.md
 ## Boundaries that matter
 
 - Strict Windows scope uses single-component opens relative to a held NTFS directory handle. It does not apply Win32 path normalization to child lookups, follow reparse points, read multiply linked files, or reopen sources by path. Linux retains its procfs-backed regular-file read. Ordinary checkout commands keep their existing contract.
-- Source text and imported findings are data. The executable does not follow embedded instructions, start other processes, or dial a remote service.
+- Source text and imported findings are data. Checkout and snapshot review do not follow embedded instructions, start other processes, or contact remote services. Explicit provider-read commands make their separately scoped read requests.
 - Use checkout-relative paths; reject traversal. Resolve the selected output parent and compare its ancestors by filesystem identity against the checkout before creating a new journal.
 - A journal is an explicitly chosen local output. Keep it outside the checkout in a directory the operator controls. A successful command means it completed, not that the code passed a security assessment.
 - Tool integrations invoke the same executable. The CLI reports input, output, side effects, and exit codes; a caller is responsible for what it forwards.
 
-The top-level `--help` writes usage to stdout and succeeds without reading input. Invalid invocations keep the existing usage exit code and stderr output. The machine-readable capability contract is unchanged.
+The top-level `--help` writes usage to stdout and succeeds without reading input. Invalid invocations keep the existing usage exit code and stderr output. The versioned capability contract lists the supported commands and their input and output.
 
 Setup prints the installed filename only after the guide is written and closed. If that receipt fails, the completed guide stays in place and the error distinguishes installation from output failure.
 
@@ -136,3 +136,9 @@ The check evaluates configured certificate validation when HTTPS is used on the 
 `check-k8s-deployment-host-network` accepts one saved [apps/v1 Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) on standard input. Its namespace and name must match explicit arguments; only the bounded JSON object and the fields needed for a template check are inspected. A named Deployment can be exported with [kubectl get](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/); credential loading and any network access remain with the operator, not Tribunal.
 
 The report distinguishes an explicit Boolean from the Pod template’s [default false](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/). A misspelled, null, or malformed setting cannot be mistaken for omission. The parser is not a Kubernetes schema validator, does not assert admission success, and does not establish the state of Pods or the provenance of the export.
+
+### Salesforce PermissionSet snapshots
+
+`check-sf-permission-set-modify-all-data` reads one saved [Salesforce CLI query](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_data_query.html) on standard input. The CLI wraps the [query result](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-query.html) in a status/result envelope. The reader requires a successful complete result with exactly one PermissionSet row and the caller’s exact canonical 18-character ID, including its case suffix. It accepts only an explicit Boolean for `PermissionsModifyAllData`. A continuation marker, case aliases of critical fields, duplicate JSON members, and incomplete inputs all invalidate the evidence. Non-semantic fields are bounded and never echoed or followed.
+
+Only the grant on this record is evaluated. Group or user assignments, muting, other profiles and grants, and effective user permissions are outside this check. The snapshot does not authenticate its org or producer, and the result is not release evidence.

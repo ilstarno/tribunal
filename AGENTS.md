@@ -52,3 +52,5 @@ Keep the Google Cloud Storage collector limited to one named bucket and its expe
 Keep the Cloudflare check scoped to one zone setting. Require a successful response for the requested setting, and do not infer effective route policy, certificate validity, or origin isolation.
 
 Keep Kubernetes import offline. Bind one `apps/v1` Deployment snapshot to its explicit namespace and name. Do not spawn kubectl, read cluster credentials, apply resources, or treat a saved template as live cluster evidence.
+
+Treat Salesforce CLI query snapshots as bounded data. Require explicit record scope and a complete result; never run the CLI from the reader or equate a record grant with effective user access.

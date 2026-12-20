@@ -47,10 +47,13 @@ const (
 )
 
 const (
-	kubernetesDeploymentInput  = "kubernetes_deployment_json"
-	kubernetesDeploymentOutput = "tribunal-k8s-deployment-host-network-json"
-	kubernetesNamespaceArg     = "namespace"
-	kubernetesNameArg          = "name"
+	salesforcePermissionSetInput  = "salesforce_permission_set_query_json"
+	salesforcePermissionSetOutput = "tribunal-salesforce-permission-set-modify-all-data-json"
+	salesforcePermissionSetArg    = "expected_permission_set_id"
+	kubernetesDeploymentInput     = "kubernetes_deployment_json"
+	kubernetesDeploymentOutput    = "tribunal-k8s-deployment-host-network-json"
+	kubernetesNamespaceArg        = "namespace"
+	kubernetesNameArg             = "name"
 )
 
 func capabilities(out io.Writer) error {
@@ -95,6 +98,7 @@ func capabilities(out io.Writer) error {
 		{Name: awsS3Bucket, Arguments: []string{awsRegionArg, awsBucketArg, awsExpectedAccountArg}, Input: noInput, Output: awsS3BucketJSON},
 		{Name: azureStorageAccount, Arguments: []string{azureSubscriptionArg, azureResourceGroupArg, azureStorageNameArg}, Input: noInput, Output: azureStorageAccountJSON},
 		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},
+		{Name: salesforcePermissionSet, Arguments: []string{salesforcePermissionSetArg}, Input: salesforcePermissionSetInput, Output: salesforcePermissionSetOutput},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

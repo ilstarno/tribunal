@@ -16,7 +16,7 @@ import (
 const (
 	capabilityCommand     = "capabilities"
 	contractVersion       = 1
-	contractCommandCount  = 40
+	contractCommandCount  = 41
 	k8sDeploymentCommand  = "check-k8s-deployment-host-network"
 	cloudflareZoneCommand = "check-cloudflare-zone-ssl"
 	cloudflareZoneOutput  = "tribunal-cloudflare-zone-ssl-configuration-json"
@@ -52,10 +52,13 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand} {
 		got := manifest.Commands[i]
 		if expected == azureAccountCommand && (len(got.Arguments) != 3 || got.Arguments[0] != "subscription" || got.Arguments[1] != "resource_group" || got.Arguments[2] != "account" || got.Input != "none" || got.Output != "tribunal-azure-storage-account-configuration-json") {
 			t.Fatalf("unexpected Azure command contract: %+v", got)
+		}
+		if expected == sfPermissionSetCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "expected_permission_set_id" || got.Input != "salesforce_permission_set_query_json" || got.Output != "tribunal-salesforce-permission-set-modify-all-data-json") {
+			t.Fatalf("unexpected Salesforce snapshot command contract: %+v", got)
 		}
 		if expected == k8sDeploymentCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "namespace" || got.Arguments[1] != "name" || got.Input != "kubernetes_deployment_json" || got.Output != "tribunal-k8s-deployment-host-network-json") {
 			t.Fatalf("unexpected Kubernetes command contract: %+v", got)

@@ -96,6 +96,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
 | [`check-k8s-deployment-host-network NAMESPACE NAME`](#check-a-kubernetes-deployment-snapshot) | Checks host networking in one Deployment exported with kubectl. |
+| [`check-sf-permission-set-modify-all-data EXPECTED_ID`](#check-a-salesforce-permissionset-snapshot) | Checks the Modify All Data flag on one supplied PermissionSet record. |
 | [`check-cloudflare-zone-ssl ZONE_ID`](#check-a-cloudflare-zones-origin-ssl-mode) | Reads the origin SSL mode for one Cloudflare zone. |
 | [`check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER`](#check-a-google-cloud-storage-bucket) | Reads public access prevention for one Cloud Storage bucket. |
 | [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
@@ -331,3 +332,17 @@ kubectl --kubeconfig "$KUBECONFIG_PATH" --context "$CLUSTER_CONTEXT" \
 ```
 
 Tribunal uses only that JSON input. It does not run kubectl, read kubeconfig, or contact the cluster. The declared namespace and name must match. `hostNetwork: true` violates the disabled-host-network policy; `false` or the Kubernetes default when omitted satisfies it. The report distinguishes explicit values from the default. It checks the supplied template, not running Pods, admission decisions, or whether the snapshot came from the expected cluster.
+
+## Check a Salesforce PermissionSet snapshot
+
+Use the canonical 18-character PermissionSet ID and an explicitly selected, authorized Salesforce org. Run [Salesforce CLI](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_data_query.html) separately in a private directory where the snapshot file does not already exist. Set `PERMISSION_SET_ID` to the trusted record ID from the API, not a name or arbitrary query text.
+
+```sh
+umask 077
+sf data query --target-org "$SF_ORG" --json \
+  --query "SELECT Id, PermissionsModifyAllData FROM PermissionSet WHERE Id = '$PERMISSION_SET_ID'" \
+  > permission-set.json &&
+  ./tribunal check-sf-permission-set-modify-all-data "$PERMISSION_SET_ID" < permission-set.json
+```
+
+Tribunal does not sign in, run `sf`, or contact Salesforce. It requires a successful, complete single-record response with the exact ID and an explicit Boolean. A true value violates the disabled-grant policy; false satisfies it for that record only. An empty, incomplete, or mismatched response cannot produce a verdict. This does not establish who receives the permission, anyone’s effective access, or which org produced the export. The report does not include the record ID, snapshot URLs, or warnings.
