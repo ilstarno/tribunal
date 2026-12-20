@@ -121,6 +121,10 @@ Use `tribunal cases < review.ndjson` to select a case ID, then run:
 
 The draft includes the selected case coordinates and recorded file-reference status. A present file only means the review found the reference; it does not prove a vulnerability. Affected product and versions, impact, remediation, and disclosure status are marked `not-established`. The command does not reopen the checkout or send the draft. It does not assign a CVE ID. Keep it private: rule IDs and relative paths can themselves contain sensitive information.
 
+## Read npm project declarations
+
+`tribunal project-inventory npm < package.json` reports direct React and Angular declarations by dependency section, plus an explicit JavaScript module-format hint. It does not execute scripts, resolve dependencies, or claim that a framework or Node.js runs in the application. This is separate from `tribunal coverage`, which describes shipped checks.
+
 ## Check dependencies offline
 
 ~~~sh

@@ -35,3 +35,7 @@ Ruby is import-only.
 Any source language can enter the same review through a direct, checkout-relative SARIF finding. Native checks and imported findings are separate capabilities. A parser landing is not a claim that all weakness families are covered.
 
 The native coverage queue includes Ruby, PHP, Scala, Swift, Dart, and Solidity. Infrastructure and template coverage has its own track. For each entry, add positive, corrected, and unrelated syntax fixtures before listing a check as supported.
+
+## npm project declarations
+
+The offline `project-inventory npm` command takes one explicit package.json document from stdin (up to 512 KiB and 32 levels) and does not read checkouts, files, environment variables, or lockfiles. Exact `react` and `@angular/core` keys count only in dependencies, devDependencies, optionalDependencies, or peerDependencies. It omits empty selectors and apparent replacements (such as aliases, paths, workspace selectors and URLs) without trying to parse npm ranges, and never echoes selectors, which can contain private locations or credentials. An explicit top-level `type` of `module` or `commonjs` describes the package's declared JavaScript mode; all other values that are strings, or an absent field, yield `unspecified`. These are declarations, not proof of installation, execution, effective module resolution, or rules coverage.
