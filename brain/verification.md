@@ -77,3 +77,7 @@ Offline fixtures exercise the generated SDK through a bounded test transport. Th
 ## Salesforce PermissionSet snapshot
 
 The CLI integration fixtures exercise both Boolean decisions on an exact 18-character record ID, then reject invalid IDs, failed queries, incomplete results, unexpected continuation, aliases, duplicate keys, and values that are not Booleans. `FuzzPermissionSetSnapshot` exercises the bounded parser with local inputs. Tests assert no report on rejection and no identifiers, URLs, or warnings in emitted reports. They do not contact a Salesforce org.
+
+## SAP BTP subaccount snapshot
+
+The local CLI fixtures verify both beta-feature decisions for the selected row, without treating another row’s setting as evidence. They reject unknown envelope keys, duplicate IDs or members, scope mismatches, invalid row states, missing settings, and malformed values. `FuzzSubaccountSnapshot` exercises the bounded JSON input. The shared snapshot reader also runs through the existing Salesforce fixtures; neither command contacts a provider.

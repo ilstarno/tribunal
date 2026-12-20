@@ -50,6 +50,8 @@ Use `check-k8s-deployment-host-network NAMESPACE NAME` with one private JSON sna
 
 Use `check-sf-permission-set-modify-all-data EXPECTED_ID` with a private, complete single-record JSON result from an authorized Salesforce CLI query. Tribunal does not invoke Salesforce CLI or contact the org. The report describes the grant on the supplied record, not any user’s effective access.
 
+Use `check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID` with a private, complete JSON export from the authorized BTP CLI global account. Tribunal does not invoke the CLI or connect to SAP. The report describes the selected subaccount’s beta-features setting, not production status or user access.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then

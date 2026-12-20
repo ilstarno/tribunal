@@ -97,6 +97,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
 | [`check-k8s-deployment-host-network NAMESPACE NAME`](#check-a-kubernetes-deployment-snapshot) | Checks host networking in one Deployment exported with kubectl. |
 | [`check-sf-permission-set-modify-all-data EXPECTED_ID`](#check-a-salesforce-permissionset-snapshot) | Checks the Modify All Data flag on one supplied PermissionSet record. |
+| [`check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID`](#check-a-sap-btp-subaccount-snapshot) | Checks the beta-features setting on one supplied SAP BTP subaccount record. |
 | [`check-cloudflare-zone-ssl ZONE_ID`](#check-a-cloudflare-zones-origin-ssl-mode) | Reads the origin SSL mode for one Cloudflare zone. |
 | [`check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER`](#check-a-google-cloud-storage-bucket) | Reads public access prevention for one Cloud Storage bucket. |
 | [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
@@ -346,3 +347,15 @@ sf data query --target-org "$SF_ORG" --json \
 ```
 
 Tribunal does not sign in, run `sf`, or contact Salesforce. It requires a successful, complete single-record response with the exact ID and an explicit Boolean. A true value violates the disabled-grant policy; false satisfies it for that record only. An empty, incomplete, or mismatched response cannot produce a verdict. This does not establish who receives the permission, anyone’s effective access, or which org produced the export. The report does not include the record ID, snapshot URLs, or warnings.
+
+## Check a SAP BTP subaccount snapshot
+
+Use a reviewed SAP BTP CLI configuration whose signed-in global account you are authorized to inspect. Run this in a private directory where the snapshot file does not already exist:
+
+```sh
+umask 077
+btp --config "$BTP_CONFIG_PATH" --format json list accounts/subaccount > subaccounts.json &&
+  ./tribunal check-sap-btp-subaccount-beta-features "$GLOBAL_ACCOUNT_ID" "$SUBACCOUNT_ID" < subaccounts.json
+```
+
+The command accepts the [BTP CLI list JSON](https://help.sap.com/docs/btp/sap-business-technology-platform/change-output-format-to-json), not an individual get response. Both arguments must be distinct, canonical lower-case UUIDs. Tribunal reads no SAP credentials, starts no subprocess, and makes no network requests. The report requires exactly one matching subaccount within the supplied global account and a row in state `OK`. An explicit `betaEnabled: true` violates the disabled-beta policy; `false` satisfies it for that subaccount. An invalid snapshot or missing selected row produces no verdict. The check does not establish inventory completeness, production status, whether any beta service is in use, or who produced the export.

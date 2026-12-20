@@ -4,7 +4,7 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 
 ## Boundaries
 
-- No telemetry, network listeners, source execution, or writes to the checkout. Any future outbound integration needs a default-deny boundary and its own tests.
+- No telemetry, network listeners, or source execution. Reviews never write to the checkout. Explicit guide setup may create only `AGENTS.md` or `CLAUDE.md` and never overwrites an existing file. Any new outbound integration needs a default-deny boundary and its own tests.
 - Treat source, dockets, and reports as untrusted input. Validate paths and sizes before use. Keep raw data separate from conclusions. A resolved path never proves a vulnerability.
 - Keep the CLI thin, use cases explicit, and platform details in their own package. Use Go 1.27, standard-library JSON v2 and UUIDs, and no CGO. Justify any new dependency in the change review.
 - Keep one exported type per file. Put file-local constants first; share constants only when two packages need the same contract. Name protocol tokens, state sentinels, arities, and limits instead of comparing raw literals in control flow. Use typed errors and context for cancellable work.
@@ -54,3 +54,5 @@ Keep the Cloudflare check scoped to one zone setting. Require a successful respo
 Keep Kubernetes import offline. Bind one `apps/v1` Deployment snapshot to its explicit namespace and name. Do not spawn kubectl, read cluster credentials, apply resources, or treat a saved template as live cluster evidence.
 
 Treat Salesforce CLI query snapshots as bounded data. Require explicit record scope and a complete result; never run the CLI from the reader or equate a record grant with effective user access.
+
+Check SAP BTP subaccount snapshots against both explicit account UUIDs. Keep input bounded and offline; a beta feature flag does not establish production status or effective access.

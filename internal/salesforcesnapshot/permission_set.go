@@ -9,6 +9,8 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"io"
+
+	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
 const (
@@ -43,9 +45,9 @@ func WriteModifyAllData(ctx context.Context, expectedID string, in io.Reader, ou
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	raw, err := readSnapshot(in)
-	if err != nil {
-		return err
+	raw, ok := snapshotjson.Read(in, maxSnapshotBytes, maxSnapshotDepth)
+	if !ok {
+		return errSnapshot
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -62,14 +64,14 @@ func WriteModifyAllData(ctx context.Context, expectedID string, in io.Reader, ou
 }
 
 func readRecord(raw jsontext.Value) (jsontext.Value, error) {
-	snapshot, ok := readObject(raw, statusKey, resultKey, warningsKey)
+	snapshot, ok := snapshotjson.Object(raw, statusKey, resultKey, warningsKey)
 	if !ok || !matchesInt(snapshot[statusKey], sfSuccess) {
 		return nil, errSnapshot
 	}
 	if warning := snapshot[warningsKey].Kind(); warning != jsontext.KindInvalid && warning != jsontext.KindBeginArray {
 		return nil, errSnapshot
 	}
-	result, ok := readObject(snapshot[resultKey], recordsKey, totalSizeKey, doneKey, continuationKey)
+	result, ok := snapshotjson.Object(snapshot[resultKey], recordsKey, totalSizeKey, doneKey, continuationKey)
 	if !ok || result[continuationKey].Kind() != jsontext.KindInvalid ||
 		result[doneKey].Kind() != jsontext.KindTrue || !matchesInt(result[totalSizeKey], expectedRows) {
 		return nil, errSnapshot
@@ -82,12 +84,14 @@ func readRecord(raw jsontext.Value) (jsontext.Value, error) {
 }
 
 func readModifyAllData(raw jsontext.Value, expectedID string) (bool, error) {
-	record, ok := readObject(raw, idKey, attributesKey, permissionKey)
-	if !ok || !matchesString(record[idKey], expectedID) {
+	record, ok := snapshotjson.Object(raw, idKey, attributesKey, permissionKey)
+	id, validID := snapshotjson.String(record[idKey])
+	if !ok || !validID || id != expectedID {
 		return false, errSnapshot
 	}
-	attributes, ok := readObject(record[attributesKey], typeKey)
-	if !ok || !matchesString(attributes[typeKey], permissionSetType) {
+	attributes, ok := snapshotjson.Object(record[attributesKey], typeKey)
+	objectType, validType := snapshotjson.String(attributes[typeKey])
+	if !ok || !validType || objectType != permissionSetType {
 		return false, errSnapshot
 	}
 	switch record[permissionKey].Kind() {

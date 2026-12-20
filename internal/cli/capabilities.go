@@ -47,6 +47,10 @@ const (
 )
 
 const (
+	sapSubaccountInput            = "sap_btp_subaccounts_json"
+	sapSubaccountOutput           = "tribunal-sap-btp-subaccount-beta-features-json"
+	sapGlobalAccountArg           = "global_account_id"
+	sapSubaccountArg              = "subaccount_id"
 	salesforcePermissionSetInput  = "salesforce_permission_set_query_json"
 	salesforcePermissionSetOutput = "tribunal-salesforce-permission-set-modify-all-data-json"
 	salesforcePermissionSetArg    = "expected_permission_set_id"
@@ -99,6 +103,7 @@ func capabilities(out io.Writer) error {
 		{Name: azureStorageAccount, Arguments: []string{azureSubscriptionArg, azureResourceGroupArg, azureStorageNameArg}, Input: noInput, Output: azureStorageAccountJSON},
 		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},
 		{Name: salesforcePermissionSet, Arguments: []string{salesforcePermissionSetArg}, Input: salesforcePermissionSetInput, Output: salesforcePermissionSetOutput},
+		{Name: sapSubaccountBeta, Arguments: []string{sapGlobalAccountArg, sapSubaccountArg}, Input: sapSubaccountInput, Output: sapSubaccountOutput},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

@@ -36,6 +36,8 @@
 
 - The Kubernetes snapshot change passed all six hosted native jobs ([Verify run 50640351772](https://github.com/ilstarno/tribunal/actions/runs/50640351772)). The Salesforce snapshot fixtures verify both Boolean classifications and reject malformed, incomplete, and mismatched input without publishing a report. Neither check calls a live service.
 
+- The Salesforce snapshot change at `560e308` passed all six native jobs ([Verify run 50642483877](https://github.com/ilstarno/tribunal/actions/runs/50642483877)).
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
