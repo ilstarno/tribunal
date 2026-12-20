@@ -228,3 +228,11 @@ For the mixed-stack review benchmark and what it measures, see [verification](br
 ### Release eligibility
 
 The internal release evaluator distinguishes a confirmed blocker from missing evidence. It is not a CLI command and does not change the candidate-budget gate or approve publication. See [release decisions](brain/release-decisions.md).
+
+### Check a saved Terraform plan
+
+```sh
+tribunal check-terraform-s3 aws_s3_bucket_public_access_block.example < plan.json
+```
+
+For one explicit AWS resource address in a complete Terraform JSON plan (format 1.2), Tribunal checks the four bucket-level public-access-block settings. Read the JSON status: `satisfied`, `violation`, or `indeterminate`. Exit 0 means the check returned a status, not that it passed. Terraform plan files can contain secrets; keep them local. Tribunal does not run Terraform, contact AWS, or confirm live bucket exposure.

@@ -11,6 +11,9 @@ import (
 const (
 	proposalSchemaJSON   = "consult_proposal_json_schema"
 	projectManifest      = "project_manifest"
+	terraformPlan        = "terraform_plan_json"
+	resourceAddress      = "resource_address"
+	configurationResult  = "configuration_result_json"
 	projectInventoryJSON = "project_inventory_json"
 	protocolVersion      = 1
 	sourceArg            = "relative_path"
@@ -52,6 +55,7 @@ func capabilities(out io.Writer) error {
 		{Name: exportMarkdown, Input: journalNDJSON, Output: markdown},
 		{Name: reviewScope, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: projectInventory, Arguments: []string{manifestFormatArg}, Input: projectManifest, Output: projectInventoryJSON},
+		{Name: planS3, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
 		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
 		{Name: gateReview, Arguments: []string{candidateBudgetArg}, Input: journalNDJSON, Output: noOutput},
