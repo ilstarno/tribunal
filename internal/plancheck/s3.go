@@ -26,7 +26,7 @@ func WriteS3(ctx context.Context, address string, in io.Reader, out io.Writer) e
 }
 
 func evaluateS3(p plan, address string) status {
-	selected := selectResource(p, address, bucketBlockType)
+	selected := selectResource(p, address, awsProvider, bucketBlockType)
 	if selected == nil {
 		return indeterminate
 	}

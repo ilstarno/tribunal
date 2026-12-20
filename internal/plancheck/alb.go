@@ -29,7 +29,7 @@ func WritePrivateALB(ctx context.Context, address string, in io.Reader, out io.W
 }
 
 func evaluatePrivateALB(p plan, address string) status {
-	selected := selectResource(p, address, albResourceType)
+	selected := selectResource(p, address, awsProvider, albResourceType)
 	if selected == nil {
 		return indeterminate
 	}

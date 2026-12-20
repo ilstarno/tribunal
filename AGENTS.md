@@ -36,3 +36,5 @@ Project readers report typed declarations, not effective runtime or tooling stat
 Keep review progress separate from release eligibility. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.
 
 Keep CI test outputs about actual assertions. An unverified finding is not a failed test, and a candidate-budget pass is not a release verdict.
+
+Treat provider field migrations as separate input schemas. A legacy field must not override a newer or unresolved declaration.

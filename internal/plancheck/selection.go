@@ -38,7 +38,7 @@ func validAddress(address string) bool {
 	return true
 }
 
-func selectResource(p plan, address, resourceType string) *resourceChange {
+func selectResource(p plan, address, provider, resourceType string) *resourceChange {
 	if p.Format != planFormat || p.Complete == nil || !*p.Complete ||
 		p.Errored == nil || *p.Errored || hasDeferred(p.Deferred) {
 		return nil
@@ -54,7 +54,7 @@ func selectResource(p plan, address, resourceType string) *resourceChange {
 		}
 		selected = candidate
 	}
-	if selected == nil || selected.Provider != awsProvider || selected.Type != resourceType ||
+	if selected == nil || selected.Provider != provider || selected.Type != resourceType ||
 		selected.Mode != managedMode || len(selected.Deposed) != 0 {
 		return nil
 	}

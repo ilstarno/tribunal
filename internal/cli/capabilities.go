@@ -65,6 +65,7 @@ func capabilities(out io.Writer) error {
 		{Name: caseEvidence, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: caseEvidenceXML},
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
+		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }
