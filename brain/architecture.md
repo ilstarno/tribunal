@@ -48,6 +48,8 @@ Journal replay also exports [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sari
 
 The [SonarQube generic issue adapter](interchange.md) keeps the same completed-journal boundary and renders only the recorded rule IDs and literal paths with a one-based start line. It emits deterministic, deduplicated rule and issue arrays, and requires each line to fit the consumer’s signed integer before writing any bytes. The report contains fixed candidate wording, not source, an inferred severity, or an authenticated verdict.
 
+The GitLab Code Quality adapter uses the same completed-journal boundary. It writes literal rule, path, and line coordinates and uses the existing case ID as a fingerprint. The fingerprint is independent of the review ID and cannot show that source contents match or that a candidate has been fixed.
+
 Markdown replay includes the same review ID as HTML, even for empty reviews. It renders case IDs, rule IDs and paths in [CommonMark code spans](https://spec.commonmark.org/0.31.2/#code-spans), not links, and keeps the recorded file-reference status separate from the unverified verdict. The same validated journal drives both human-readable formats; neither reopens the checkout. HTML, Markdown, and SARIF share a terminal-checkpoint requirement and reject missing or oversized finding lists before writing. An explicitly empty terminal list is valid. Report writers treat a short write as an error even if the destination does not return one. A failed write may already have left a partial output file.
 
 ## Dependency advisories

@@ -29,6 +29,7 @@ cmp report.json replayed.json
 ./tribunal replay-html < review.ndjson > report.html
 ./tribunal replay-sarif < review.ndjson > report.sarif
 ./tribunal replay-sonar < review.ndjson > sonar-issues.json
+./tribunal replay-gitlab-codequality < review.ndjson > gl-code-quality-report.json
 ./tribunal replay-markdown < review.ndjson > report.md
 ~~~
 
@@ -93,6 +94,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
 | `replay-sonar` | Exports unverified candidates from a completed journal as SonarQube generic issues. |
+| `replay-gitlab-codequality` | Exports unverified candidates from a completed journal as GitLab Code Quality JSON. |
 | `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx\|spdx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `--help` | Prints usage without running a review. |
@@ -301,6 +303,8 @@ The [operator guide](internal/operator/operating.md) explains what to do when a 
 `replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. `replay-markdown` is the human-readable alternative. It keeps the journal’s review ID, stable case IDs, and recorded file-reference status, without rereading source. A recorded path stays the same when you replay the journal on another operating system, even if that system cannot open the source path. Review the paths before sharing either report outside your project.
 
 `replay-sonar` produces a local [SonarQube Server generic issue report](https://docs.sonarsource.com/sonarqube-server/2025.1/analyzing-source-code/importing-external-issues/generic-issue-import-format) with literal checkout-relative paths and one-based start lines. It does not reopen the checkout, send the report, or assign a vulnerability verdict. The informational code-smell and maintainability labels are transport classifications, not Tribunal severity ratings. If you separately import the report through `sonar.externalIssuesReportPaths`, SonarQube may include the issues in its analysis metrics or gates. Review the paths before sharing it.
+
+`replay-gitlab-codequality` writes a local [GitLab Code Quality report](https://docs.gitlab.com/ci/testing/code_quality/#code-quality-report-format). It preserves literal checkout-relative paths and one-based lines, and uses `info` as a display label, not a severity judgment. Each fingerprint identifies the recorded rule, path, and line. GitLab uses fingerprints to compare against a baseline, so moving a finding to a different line can make it look new or resolved. The export does not verify fixes, reopen the checkout, include source or imported text, or upload anything. Review the paths before publishing it as an artifact.
 
 ## Bring findings from another language
 

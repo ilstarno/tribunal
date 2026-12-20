@@ -113,3 +113,7 @@ The native smoke runs the packaged CLI on a synthetic raw statement and checks t
 ## Saved CycloneDX VEX state summary
 
 A synthetic fixture validated against the official CycloneDX 1.6 JSON schema exercises six declared states and both ways a row can omit its state. The native executable smoke checks every counter, the unverified assessment, and omission of fixture identifiers and text; malformed input produces no report. This does not verify the declarations or use them to change a review.
+
+## GitLab Code Quality export
+
+The native executable smoke replays the same Unicode journal twice and compares the result bytes. It checks the candidate wording, rule, display label, and line, then checks that an incomplete journal produces no report. Local integration compares exported fingerprints with the existing case IDs across independently recorded journals and checks that moving a coordinate changes its fingerprint. These checks cover the local file format, not import or display on a running GitLab instance.

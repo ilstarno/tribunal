@@ -244,6 +244,23 @@ jobs:
           grep -Fq '"ruleId":"manual"' "$smoke/issues.json"
           grep -Fq '"startLine":13' "$smoke/issues.json"
           grep -Fq 'Unverified review candidate' "$smoke/issues.json"
+      - name: Verify native GitLab Code Quality export
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          journal=tests/testdata/portable-replay.ndjson
+          "$bin" replay-gitlab-codequality < "$journal" > "$smoke/report.json"
+          "$bin" replay-gitlab-codequality < "$journal" > "$smoke/repeated.json"
+          cmp "$smoke/report.json" "$smoke/repeated.json"
+          grep -Fq '"description":"Unverified Tribunal review candidate"' "$smoke/report.json"
+          grep -Fq '"check_name":"manual"' "$smoke/report.json"
+          grep -Fq '"severity":"info"' "$smoke/report.json"
+          grep -Fq '"lines":{"begin":13}' "$smoke/report.json"
+          if head -n 2 "$journal" | "$bin" replay-gitlab-codequality > "$smoke/incomplete.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/incomplete.json"
       - name: Verify native CVE snapshot inspection
         run: |
           smoke=$(mktemp -d)

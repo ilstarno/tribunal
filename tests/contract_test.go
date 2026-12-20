@@ -14,17 +14,18 @@ import (
 )
 
 const (
-	capabilityCommand          = "capabilities"
-	inspectCycloneDXVEXCommand = "inspect-cyclonedx-vex"
-	contractVersion            = 1
-	contractCommandCount       = 50
-	k8sDeploymentCommand       = "check-k8s-deployment-host-network"
-	cloudflareZoneCommand      = "check-cloudflare-zone-ssl"
-	cloudflareZoneOutput       = "tribunal-cloudflare-zone-ssl-configuration-json"
-	azureAccountCommand        = "check-azure-storage-account"
-	gcsBucketCommand           = "check-gcp-storage-bucket"
-	awsBucketCommand           = "check-aws-s3-bucket"
-	githubBranchCommand        = "check-github-branch"
+	capabilityCommand              = "capabilities"
+	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
+	contractVersion                = 1
+	contractCommandCount           = 51
+	replayGitLabCodeQualityCommand = "replay-gitlab-codequality"
+	k8sDeploymentCommand           = "check-k8s-deployment-host-network"
+	cloudflareZoneCommand          = "check-cloudflare-zone-ssl"
+	cloudflareZoneOutput           = "tribunal-cloudflare-zone-ssl-configuration-json"
+	azureAccountCommand            = "check-azure-storage-account"
+	gcsBucketCommand               = "check-gcp-storage-bucket"
+	awsBucketCommand               = "check-aws-s3-bucket"
+	githubBranchCommand            = "check-github-branch"
 )
 
 type blockedInput struct{}
@@ -53,7 +54,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand} {
 		got := manifest.Commands[i]
 		if expected == azureAccountCommand && (len(got.Arguments) != 3 || got.Arguments[0] != "subscription" || got.Arguments[1] != "resource_group" || got.Arguments[2] != "account" || got.Input != "none" || got.Output != "tribunal-azure-storage-account-configuration-json") {
 			t.Fatalf("unexpected Azure command contract: %+v", got)
@@ -78,6 +79,9 @@ func TestCapabilitiesContract(t *testing.T) {
 		}
 		if expected == inspectCVERecordCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "expected_cve_id" || got.Input != "cve-record-format-5.2-json" || got.Output != "tribunal-cve-record-snapshot-json") {
 			t.Fatalf("unexpected CVE Record snapshot command contract: %+v", got)
+		}
+		if expected == replayGitLabCodeQualityCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-journal-ndjson" || got.Output != "gitlab-code-quality-json" || len(got.Writes) != 0) {
+			t.Fatalf("unexpected GitLab Code Quality export contract: %+v", got)
 		}
 		if expected == replaySonarCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-journal-ndjson" || got.Output != "sonarqube-generic-issues-json") {
 			t.Fatalf("unexpected SonarQube replay command contract: %+v", got)

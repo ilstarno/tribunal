@@ -60,3 +60,5 @@ const (
 	cycloneDXVEXDocumentJSON stream = "cyclonedx-1.6-json"
 	cycloneDXVEXSnapshotJSON stream = "tribunal-cyclonedx-vex-status-snapshot-json"
 )
+
+const gitLabCodeQualityJSON stream = "gitlab-code-quality-json"

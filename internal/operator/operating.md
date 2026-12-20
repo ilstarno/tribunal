@@ -17,8 +17,9 @@ scanner, its rules, or its build to make a scan succeed.
    proposed change and a regression check. Keep source local unless the user has
    approved sharing it with the chosen provider. A proposal awaits review.
 5. Run `tribunal replay` with the completed journal on standard input to
-   reproduce its report. Use `tribunal replay-sarif` or `tribunal replay-sonar`
-   to export candidates, or `tribunal replay-markdown` for a readable report.
+   reproduce its report. Use `tribunal replay-sarif`, `tribunal replay-sonar`,
+   or `tribunal replay-gitlab-codequality` to export candidates. Use
+   `tribunal replay-markdown` for a readable report.
    Export does not submit anything. These files contain project paths; review
    them before sharing or importing them into another tool.
 
