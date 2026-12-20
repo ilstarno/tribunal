@@ -13,6 +13,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/azureconfig"
 	"github.com/ilstarno/tribunal/internal/cloudflareconfig"
 	"github.com/ilstarno/tribunal/internal/consult"
+	"github.com/ilstarno/tribunal/internal/cverecord"
 	"github.com/ilstarno/tribunal/internal/gcsconfig"
 	"github.com/ilstarno/tribunal/internal/githubconfig"
 	"github.com/ilstarno/tribunal/internal/ingest"
@@ -80,6 +81,7 @@ const candidateBudgetBits = 32
 const candidateBudgetDiagnostic = "tribunal: candidate budget exceeded: %d > %d\n"
 const dependencyAdvisories command = "advisories"
 const exportCases command = "cases"
+const inspectCVERecord command = "inspect-cve-record"
 const disclosureDraft command = "disclosure-draft"
 const exportHTML command = "replay-html"
 const exportSonar command = "replay-sonar"
@@ -100,7 +102,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sonar < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sonar < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -338,6 +340,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.Export(ctx, in, out, report.Cases)
+	case inspectCVERecord:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = cverecord.Inspect(ctx, args[1], in, out)
 	case disclosureDraft:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

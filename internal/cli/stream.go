@@ -21,6 +21,8 @@ const (
 	reviewStatusJSON      stream = "tribunal-review-status-json"
 	caseJSON              stream = "tribunal-case-report-json"
 	disclosureJSON        stream = "tribunal-disclosure-draft-json"
+	cveRecordJSON         stream = "cve-record-format-5.2-json"
+	cveSnapshotJSON       stream = "tribunal-cve-record-snapshot-json"
 	staticHTML            stream = "static-html"
 	journalNDJSON         stream = "tribunal-journal-ndjson"
 	contractJSON          stream = "tribunal-contract-json"

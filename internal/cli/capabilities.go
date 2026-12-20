@@ -34,6 +34,7 @@ const (
 	protocolVersion         = 1
 	sourceArg               = "relative_path"
 	caseIDArg               = "case_id"
+	cveIDArg                = "expected_cve_id"
 	checkoutArg             = "checkout"
 	journalArg              = "journal"
 	ruleArg                 = "rule"
@@ -105,6 +106,7 @@ func capabilities(out io.Writer) error {
 		{Name: salesforcePermissionSet, Arguments: []string{salesforcePermissionSetArg}, Input: salesforcePermissionSetInput, Output: salesforcePermissionSetOutput},
 		{Name: sapSubaccountBeta, Arguments: []string{sapGlobalAccountArg, sapSubaccountArg}, Input: sapSubaccountInput, Output: sapSubaccountOutput},
 		{Name: exportSonar, Input: journalNDJSON, Output: sonarIssueJSON},
+		{Name: inspectCVERecord, Arguments: []string{cveIDArg}, Input: cveRecordJSON, Output: cveSnapshotJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

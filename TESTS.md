@@ -40,10 +40,13 @@
 
 - The SAP BTP snapshot change at `efb713a` passed all six native jobs ([Verify run 50644483570](https://github.com/ilstarno/tribunal/actions/runs/50644483570)). The snapshot tests use local input rather than a live SAP account.
 
+- The SonarQube export at `36d713b` passed all six native jobs ([Verify run 50646751219](https://github.com/ilstarno/tribunal/actions/runs/50646751219)). It was tested as a local export, not as a SonarQube Server import.
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
 - Contract tests check command names, exit codes, file-write declarations, and extra-argument rejection.
+- CVE inspection fixtures exercise both declared states and require zero report bytes for malformed or mismatched records. The native smoke uses a checked-in synthetic record validated separately against the pinned upstream schema.
 - The shared CLI contract is exercised directly through local command execution.
 
 ## Checkout scanning

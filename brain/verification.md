@@ -85,3 +85,7 @@ The local CLI fixtures verify both beta-feature decisions for the selected row, 
 ## SonarQube generic issue export
 
 Fixtures assert deterministic rules and issues, repeated-rule consolidation, literal Unicode paths, exact line numbers, and empty arrays. The renderer refuses unsupported line numbers and incomplete or damaged journals before writing. The native executable replays a frozen journal twice and compares the reports. These tests validate the local output against the documented format, not a server-side import.
+
+## Saved CVE record inspection
+
+The native CLI checks one pinned-format synthetic record and rejects an ID mismatch without output. Unit tests cover both declared states, serial parsing, and malformed input. A bounded fuzz test exercises the reader. These checks do not establish the source or currency of a supplied CVE record.

@@ -146,6 +146,9 @@ jobs:
       - name: Fuzz the SAP BTP subaccount snapshot reader
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/sapsnapshot -run '^$' -fuzz '^FuzzSubaccountSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz CVE record snapshot parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/cverecord -run '^$' -fuzz '^FuzzCVERecordSnapshot$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |
@@ -223,6 +226,20 @@ jobs:
           grep -Fq '"ruleId":"manual"' "$smoke/issues.json"
           grep -Fq '"startLine":13' "$smoke/issues.json"
           grep -Fq 'Unverified review candidate' "$smoke/issues.json"
+      - name: Verify native CVE snapshot inspection
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          id=CVE-2026-900001
+          "$bin" inspect-cve-record "$id" < tests/testdata/cve-record.json > "$smoke/record.json"
+          grep -Fq '"cve_id":"CVE-2026-900001"' "$smoke/record.json"
+          grep -Fq '"declared_state":"PUBLISHED"' "$smoke/record.json"
+          grep -Fq '"verification":"unverified"' "$smoke/record.json"
+          if "$bin" inspect-cve-record CVE-2026-900002 < tests/testdata/cve-record.json > "$smoke/mismatch.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/mismatch.json"
       - name: Verify Windows PowerShell report redirection
         if: matrix.goos == 'windows'
         shell: pwsh

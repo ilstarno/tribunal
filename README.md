@@ -82,6 +82,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `review-gate MAX_CANDIDATES` | Checks an existing journal against an explicit candidate budget without reopening the checkout. |
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
+| [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
@@ -140,6 +141,16 @@ Use `tribunal cases < review.ndjson` to select a case ID, then run:
 ~~~
 
 The draft includes the selected case coordinates and recorded file-reference status. A present file only means the review found the reference; it does not prove a vulnerability. Affected product and versions, impact, remediation, and disclosure status are marked `not-established`. The command does not reopen the checkout or send the draft. It does not assign a CVE ID. Keep it private: rule IDs and relative paths can themselves contain sensitive information.
+
+## Inspect a saved CVE record
+
+```sh
+./tribunal inspect-cve-record CVE-2026-900001 < record.json
+```
+
+Provide one [CVE JSON 5.2 record](https://github.com/CVEProject/cve-schema/releases/tag/v5.2.0). The record must declare version `5.2` or `5.2.0` and match the supplied CVE ID. The report includes its declared `PUBLISHED` or `REJECTED` state and a positive serial if present. Input is capped at 8 MiB and 64 nesting levels; output is marked `unverified`.
+
+This command stays offline. It does not validate the entire CVE schema, verify publication or the producer, match affected products, or attach a CVE to a Tribunal case.
 
 ## Read npm project declarations
 

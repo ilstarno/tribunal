@@ -58,3 +58,5 @@ Treat Salesforce CLI query snapshots as bounded data. Require explicit record sc
 Check SAP BTP subaccount snapshots against both explicit account UUIDs. Keep input bounded and offline; a beta feature flag does not establish production status or effective access.
 
 Keep SonarQube export terminal-only and preserve exact rule IDs, literal relative paths and recorded one-based lines. Treat required consumer labels as transport classifications, never as a vulnerability verdict or release decision.
+
+Keep CVE snapshot inspection offline and limited to the explicitly selected record’s declared identity and state. Never treat a supplied record as verified or infer product impact.

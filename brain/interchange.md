@@ -14,7 +14,7 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | CAPEC | None. | Import opaque classification identifiers and provenance only; do not infer a classification or replay techniques. |
 | ODC | None. | Use a separately versioned, explicit defect-classification contract. |
 | OSV | Import local advisory snapshots and match supported versions and ranges. | Preserve ecosystem, advisory identity and match basis. |
-| CVE JSON 5 | No record reader or writer. | Validate pinned records and distinguish CVE identifiers from Tribunal case IDs. |
+| [CVE JSON 5.2](https://github.com/CVEProject/cve-schema/blob/v5.2.0/schema/CVE_Record_Format.json) | `inspect-cve-record` reports one local record’s identity and declared state. | No full-schema, authenticity, product-impact, or publication verification; keep CVE IDs separate from Tribunal case IDs. |
 | CSAF 2.0 | None. | Validate product identity and status references before mapping advisories. |
 | OpenVEX / CSAF VEX / CycloneDX VEX | None. | Accept or emit product-level status only with scoped evidence and attribution; no candidate-to-status conversion. |
 | SSVC | None. | Pin a decision-tree version and require its inputs; no inferred action from CVSS. |
@@ -31,3 +31,5 @@ References: [GitLab’s JUnit report contract](https://docs.gitlab.com/ci/testin
 The SPDX reader accepts a raw SPDX 2.3 JSON document with an explicit package list. It takes identity from `PACKAGE-MANAGER`/`purl` references, not display names. A supplied `versionInfo` must agree with the Package URL. Conflicting or invalid supported identities reject the input; packages without a supported identity produce no row. Matching uses the separately supplied OSV snapshot, never a URL from the SBOM.
 
 The SonarQube adapter targets the [Server 2025.1 format](https://docs.sonarsource.com/sonarqube-server/2025.1/analyzing-source-code/importing-external-issues/generic-issue-import-format). The [scanner’s wire type](https://github.com/SonarSource/sonarqube/blob/25.1.0.102122/sonar-scanner-engine/src/main/java/org/sonar/scanner/externalissue/ExternalIssueReport.java) uses `ruleId` and signed 32-bit line numbers. The adapter refuses a recorded line that cannot fit instead of clipping it. It emits no columns, source, imported finding text, or candidate verdict upgrades. Standard Experience receives `CODE_SMELL`/`INFO`; MQR receives `MAINTAINABILITY`/`INFO`. SonarQube controls the effect on its metrics and gates; this export itself is not a gate.
+
+The CVE reader requires the selected identifier, a syntactically valid assigner UUID, and a CNA object. It does not include the assigner or CNA contents in its output. A declared `REJECTED` state does not establish that a product is unaffected.

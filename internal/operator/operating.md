@@ -53,6 +53,8 @@ Use `check-sf-permission-set-modify-all-data EXPECTED_ID` with a private, comple
 
 Use `check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID` with a private, complete JSON export from the authorized BTP CLI global account. Tribunal does not invoke the CLI or connect to SAP. The report describes the selected subaccount’s beta-features setting, not production status or user access.
 
+Use `tribunal inspect-cve-record EXPECTED_CVE_ID < RECORD.json` to inspect one local CVE JSON 5.2 snapshot. Treat the returned state as a declaration, not proof of publication or impact. Tribunal neither fetches records nor assigns CVE IDs.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then
