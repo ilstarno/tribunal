@@ -50,3 +50,5 @@ Disable Azure ARM provider registration and token challenge follow-ups. Bind Azu
 Keep the Google Cloud Storage collector limited to one named bucket and its expected project number. Do not infer organization policy, reachability, or exposure from public access prevention.
 
 Keep the Cloudflare check scoped to one zone setting. Require a successful response for the requested setting, and do not infer effective route policy, certificate validity, or origin isolation.
+
+Keep Kubernetes import offline. Bind one `apps/v1` Deployment snapshot to its explicit namespace and name. Do not spawn kubectl, read cluster credentials, apply resources, or treat a saved template as live cluster evidence.

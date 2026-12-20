@@ -69,3 +69,7 @@ Offline fixtures exercise the generated SDK through a bounded test transport. Th
 ## Cloudflare Zone Settings
 
 `TestCollectZoneSSL` exercises the official SDK through a fake transport and asserts one read, exact destination and settings path, credential isolation, and report classification. Negative fixtures reject incomplete, ambiguous, and oversized responses without retrying. Linux x64 runs the bounded response fuzzers for GitHub, S3, Azure, Google Cloud Storage (`FuzzBucketIdentityResponse`), and Cloudflare (`FuzzZoneSSLResponse`). None uses live provider accounts.
+
+## Kubernetes Deployment snapshot
+
+`TestDeploymentHostNetworkEvidence`, `TestRejectDeploymentEvidenceAtomically`, and `FuzzDeploymentSnapshot` exercise explicit and defaulted values, selected identity, nonempty template structure, duplicate keys and names, byte and depth bounds, and data omitted from results. These tests use local JSON only and do not start kubectl or contact a cluster.

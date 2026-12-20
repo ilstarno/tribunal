@@ -37,6 +37,8 @@ public Azure Resource Manager. Use it only for the selected account the user
 asks to review. The command needs an existing scoped ARM token, not a storage
 key. It does not grant access or register providers.
 
+Use `check-k8s-deployment-host-network NAMESPACE NAME` with one private JSON snapshot from an explicitly authorized kubectl export. Tribunal reads it on standard input, does not invoke kubectl or inspect credentials, and makes no cluster calls. The report describes the supplied Pod template only.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then

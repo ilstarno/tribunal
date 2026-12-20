@@ -46,6 +46,13 @@ const (
 	candidateBudgetArg      = "max_candidates"
 )
 
+const (
+	kubernetesDeploymentInput  = "kubernetes_deployment_json"
+	kubernetesDeploymentOutput = "tribunal-k8s-deployment-host-network-json"
+	kubernetesNamespaceArg     = "namespace"
+	kubernetesNameArg          = "name"
+)
+
 func capabilities(out io.Writer) error {
 	actions := []operation{
 		{Name: discover, Input: noInput, Output: contractJSON},
@@ -82,6 +89,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: kubernetesDeploymentHostNetwork, Arguments: []string{kubernetesNamespaceArg, kubernetesNameArg}, Input: kubernetesDeploymentInput, Output: kubernetesDeploymentOutput},
 		{Name: cloudflareZoneSSL, Arguments: []string{cloudflareZoneArg}, Input: noInput, Output: cloudflareZoneSSLJSON},
 		{Name: gcsBucket, Arguments: []string{gcsBucketArg, gcsProjectArg}, Input: noInput, Output: gcsBucketJSON},
 		{Name: awsS3Bucket, Arguments: []string{awsRegionArg, awsBucketArg, awsExpectedAccountArg}, Input: noInput, Output: awsS3BucketJSON},

@@ -16,6 +16,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/gcsconfig"
 	"github.com/ilstarno/tribunal/internal/githubconfig"
 	"github.com/ilstarno/tribunal/internal/ingest"
+	"github.com/ilstarno/tribunal/internal/kubesnapshot"
 	"github.com/ilstarno/tribunal/internal/operator"
 	"github.com/ilstarno/tribunal/internal/plancheck"
 	"github.com/ilstarno/tribunal/internal/projectmeta"
@@ -54,6 +55,7 @@ const projectInventory command = "project-inventory"
 const planAzureStorage command = "check-terraform-azure-storage-network"
 const planPrivateALB command = "check-terraform-alb-private"
 const azureStorageAccount command = "check-azure-storage-account"
+const kubernetesDeploymentHostNetwork command = "check-k8s-deployment-host-network"
 const cloudflareZoneSSL command = "check-cloudflare-zone-ssl"
 const gcsBucket command = "check-gcp-storage-bucket"
 const awsS3Bucket command = "check-aws-s3-bucket"
@@ -93,7 +95,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json | tribunal check-cloudflare-zone-ssl ZONE_ID | tribunal check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -138,6 +140,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = azureconfig.WriteStorageAccount(ctx, args[1], args[2], args[3], out)
+	case kubernetesDeploymentHostNetwork:
+		if len(args) != commandAndTwoValuesArity {
+			return showUsage(stderr)
+		}
+		err = kubesnapshot.WriteDeploymentHostNetwork(ctx, args[1], args[2], in, out)
 	case cloudflareZoneSSL:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

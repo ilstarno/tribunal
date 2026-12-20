@@ -130,3 +130,9 @@ The Cloud Storage configuration adapter binds one bounded SDK metadata response 
 `check-cloudflare-zone-ssl` uses the official [Cloudflare Go SDK](https://github.com/cloudflare/cloudflare-go/tree/v7.14.0) to [read one zone setting](https://developers.cloudflare.com/api/zones/settings/methods/get/). Tribunal pins the request to the specified zone and the SSL setting, disables retries and redirects, and requires a well-formed successful response before classification. Only the dedicated Zone Settings token is used.
 
 The check evaluates configured certificate validation when HTTPS is used on the origin connection. The mode is not evidence of a successful TLS handshake, browser HTTPS enforcement, Authenticated Origin Pulls, host-specific rules, or live origin reachability.
+
+### Kubernetes Deployment snapshots
+
+`check-k8s-deployment-host-network` accepts one saved [apps/v1 Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) on standard input. Its namespace and name must match explicit arguments; only the bounded JSON object and the fields needed for a template check are inspected. A named Deployment can be exported with [kubectl get](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/); credential loading and any network access remain with the operator, not Tribunal.
+
+The report distinguishes an explicit Boolean from the Pod template’s [default false](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/). A misspelled, null, or malformed setting cannot be mistaken for omission. The parser is not a Kubernetes schema validator, does not assert admission success, and does not establish the state of Pods or the provenance of the export.

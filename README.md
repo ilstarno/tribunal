@@ -95,6 +95,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `coverage` | Lists language and framework coverage, distinguishing built-in source checks, shared checks, and imported findings. |
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
+| [`check-k8s-deployment-host-network NAMESPACE NAME`](#check-a-kubernetes-deployment-snapshot) | Checks host networking in one Deployment exported with kubectl. |
 | [`check-cloudflare-zone-ssl ZONE_ID`](#check-a-cloudflare-zones-origin-ssl-mode) | Reads the origin SSL mode for one Cloudflare zone. |
 | [`check-gcp-storage-bucket BUCKET EXPECTED_PROJECT_NUMBER`](#check-a-google-cloud-storage-bucket) | Reads public access prevention for one Cloud Storage bucket. |
 | [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
@@ -316,3 +317,17 @@ Supply a short-lived access token in `TRIBUNAL_GCP_ACCESS_TOKEN` with the `stora
 Supply a zone-scoped API token with **Zone Settings Read** in `TRIBUNAL_CLOUDFLARE_API_TOKEN`. Use the zone ID, not its domain name. The opt-in command reads only that zone’s SSL mode; it does not change settings or discover credentials.
 
 `strict` and `origin_pull` specify certificate validation on HTTPS connections to the origin. `full`, `flexible`, and `off` do not meet that policy; unknown modes are indeterminate. The result does not prove an installed certificate is valid, that every origin connection is HTTPS, or that the origin cannot be reached directly.
+
+## Check a Kubernetes Deployment snapshot
+
+Run `kubectl` separately, with a reviewed kubeconfig and an identity allowed to get the one named Deployment. Run this example in a private directory where the snapshot file does not already exist:
+
+```sh
+umask 077
+kubectl --kubeconfig "$KUBECONFIG_PATH" --context "$CLUSTER_CONTEXT" \
+  --namespace "$NAMESPACE" --request-timeout=10s \
+  get deployment.apps "$DEPLOYMENT_NAME" -o json > deployment.json &&
+  ./tribunal check-k8s-deployment-host-network "$NAMESPACE" "$DEPLOYMENT_NAME" < deployment.json
+```
+
+Tribunal uses only that JSON input. It does not run kubectl, read kubeconfig, or contact the cluster. The declared namespace and name must match. `hostNetwork: true` violates the disabled-host-network policy; `false` or the Kubernetes default when omitted satisfies it. The report distinguishes explicit values from the default. It checks the supplied template, not running Pods, admission decisions, or whether the snapshot came from the expected cluster.
