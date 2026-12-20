@@ -103,3 +103,10 @@ The chain detects corruption; it does not identify the writer or prevent someone
 Local runs and CI read the same journal with `review-status`. It validates the same ordered checkpoint sequence as replay but accepts a complete checkpoint prefix. An empty file or torn trailing checkpoint fails with no report. Progress does not reveal the review ID, sources, or findings. A recorded review can still contain unverified candidates. Replay, exports, and the candidate gate still require the terminal record.
 
 Continuing a run is a separate contract: bind work to the same input snapshot and policy revision, checkpoint at stage boundaries, and repeat only unfinished work. A deadline or exhausted budget must hold the release when required evidence is missing. A local runner, CI job, or optional service subscription must not change the verdict for identical evidence and policy.
+
+
+### GitHub configuration collection
+
+`check-github-branch` uses [go-github v87](https://github.com/google/go-github/tree/v87.0.0) for [one branch ruleset read](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch). Tribunal fixes the host, method, and escaped path independently of the SDK. It disables redirects, ignores proxy environment settings, and rejects incomplete pages, oversized responses, malformed JSON, and upstream errors before emitting a report. The only supported credential input is the explicit command's `TRIBUNAL_GITHUB_TOKEN`; analysis receives no token, response body, or ruleset identity.
+
+The SDK supplies the API request and typed rule decode; its transitive query encoder avoids maintaining a second request codec. The collector does not report approval counts, bypass status, classic protection, branch existence, or release readiness. Test transport fixtures cover the named branch and unknown-evidence cases without calling GitHub.

@@ -8,7 +8,7 @@ Tribunal is written in Go. In one checkout it can check Go, Python, Java, Kotlin
 
 ## Try it
 
-Build from the `dev` branch with Go 1.27. The build fetches the pinned syntax parser; the resulting executable runs offline.
+Build from the `dev` branch with Go 1.27. The build fetches pinned dependencies; the resulting executable runs checkout reviews offline.
 
 ~~~sh
 git clone --branch dev https://github.com/ilstarno/tribunal.git
@@ -41,7 +41,7 @@ Choose a successful push to `dev` in [Verify](https://github.com/ilstarno/tribun
 
 From the directory containing both files, verify the archive before extracting it. For `tribunal-linux-amd64.tar.gz`, run `sha256sum -c tribunal-linux-amd64.tar.gz.sha256`. On macOS use `shasum -a 256 -c tribunal-macos-arm64.tar.gz.sha256` (pick your matching file). On Windows, compare the output of `(Get-FileHash -Algorithm SHA256 .\tribunal-windows-amd64.tar.gz).Hash` in PowerShell with the first field in the matching `.sha256` file, ignoring letter case. A mismatch means you should not extract or run it. A checksum from the same download checks integrity, not independent authenticity; use a Verify run you trust.
 
-Extract the archive with `tar -xzf` into a fresh directory, then run `./tribunal --help` (or `.\tribunal.exe --help` on Windows). The binary runs offline and does not require Go on the target machine.
+Extract the archive with `tar -xzf` into a fresh directory, then run `./tribunal --help` (or `.\tribunal.exe --help` on Windows). Checkout reviews run offline and do not require Go on the target machine.
 
 Run `./tribunal version` (or `.\tribunal.exe version` on Windows) to see the target, Go toolchain, and embedded source revision. Compare the revision with the commit shown in Verify. Locally built binaries can omit revision and dirty status when those details were not embedded. Build metadata is not a signature.
 
@@ -63,7 +63,7 @@ After a successful review, run `tribunal review-gate 0 < review.ndjson` to fail 
 
 ## Bring your own tools
 
-The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Tribunal stays offline; forwarding its results is a separate decision by the caller.
+The first clients in the compatibility matrix are [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex/), [Google Antigravity](https://antigravity.google/press/), and [Grok Build](https://x.ai/build). Other tools, including Hermes and CI runners, can use the same command contract. No Tribunal skill, model endpoint, or local server is required. `tribunal capabilities` reports the command arguments, JSON formats, exit codes, and which command writes a journal. Checkout review stays offline; forwarding its results is a separate decision by the caller.
 
 | Command | What it does |
 | --- | --- |
@@ -222,6 +222,16 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 ## Check authorization logic
 
 `tribunal prove-policy < examples/authorization.json` compares the required and modeled permission rules for every role, action, and tenant relationship in the file. It produces a model-bound result or names a mismatching decision. See [what the proof covers](brain/policy-proof.md).
+
+## Check GitHub branch rules
+
+```sh
+./tribunal check-github-branch owner/repository release/v1
+```
+
+This command reads active rulesets for an exact branch name. To read a private repository, provide a fine-grained credential with **Metadata: read** and access to that repository through `TRIBUNAL_GITHUB_TOKEN`. Public repositories can be queried without a token. The command makes one read request to `api.github.com`; it does not read the checkout, discover credentials, or change settings. Other reviews remain offline.
+
+A true result means an active ruleset includes a pull-request rule, including rules inherited from an organization. A false result means none was present in the complete response. This doesn't establish whether the branch exists, whether classic branch protection applies, or what approvals and exceptions are in place. If Tribunal can't read a complete response within its limits, it returns an error and no report.
 
 ## Boundaries
 

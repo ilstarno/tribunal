@@ -121,6 +121,10 @@ jobs:
           go test ./internal/deps -run '^$' -fuzz '^FuzzReadMavenTree$' -fuzztime 100x -parallel 2
           go test ./internal/deps -run '^$' -fuzz '^FuzzReadPipInspect$' -fuzztime 100x -parallel 2
           go test ./internal/deps -run '^$' -fuzz '^FuzzReadCycloneDX$' -fuzztime 100x -parallel 2
+          go test ./internal/deps -run '^$' -fuzz '^FuzzReadSPDX$' -fuzztime 100x -parallel 2
+      - name: Fuzz the GitHub configuration reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/githubconfig -run '^$' -fuzz '^FuzzSingleBranchRulePage$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |

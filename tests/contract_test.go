@@ -16,7 +16,8 @@ import (
 const (
 	capabilityCommand    = "capabilities"
 	contractVersion      = 1
-	contractCommandCount = 34
+	contractCommandCount = 35
+	githubBranchCommand  = "check-github-branch"
 )
 
 type blockedInput struct{}
@@ -45,8 +46,11 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, githubBranchCommand} {
 		got := manifest.Commands[i]
+		if expected == githubBranchCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "owner_repository" || got.Arguments[1] != "branch" || got.Input != "none" || got.Output != "tribunal-github-branch-rule-json") {
+			t.Fatalf("unexpected GitHub command contract: %+v", got)
+		}
 		if (expected == s3Command || expected == albCommand || expected == azStorageCommand) && (len(got.Arguments) != 1 || got.Arguments[0] != "resource_address" || got.Input != "terraform_plan_json" || got.Output != "configuration_result_json") {
 			t.Fatalf("unexpected Terraform plan command contract: %+v", got)
 		}

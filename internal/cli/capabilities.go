@@ -9,6 +9,9 @@ import (
 )
 
 const (
+	githubRepositoryArg  = "owner_repository"
+	githubBranchArg      = "branch"
+	githubBranchRuleJSON = "tribunal-github-branch-rule-json"
 	proposalSchemaJSON   = "consult_proposal_json_schema"
 	projectManifest      = "project_manifest"
 	terraformPlan        = "terraform_plan_json"
@@ -66,6 +69,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

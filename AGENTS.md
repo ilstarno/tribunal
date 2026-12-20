@@ -13,7 +13,7 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 
 ## Dependencies and tests
 
-- Prefer the standard library. The reviewed runtime exception is the pinned syntax parser and its standalone grammar packages. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
+- Prefer the standard library. Reviewed runtime dependencies are the pinned syntax parser and its grammars, and the pinned Go GitHub client for the explicit GitHub configuration command. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
 - Exercise new concurrency with `testing/synctest` where possible. Keep the race suite and the goroutine-leak checks green. Add malformed cases and bounded fuzz tests for hostile input.
 - Measure performance on representative inputs before claiming a budget is met. Record the platform, fixture size, and measured outcome. Keep existing memory and input bounds unless a deliberately reviewed contract changes them.
 
@@ -40,3 +40,5 @@ Keep CI test outputs about actual assertions. An unverified finding is not a fai
 Treat provider field migrations as separate input schemas. A legacy field must not override a newer or unresolved declaration.
 
 Keep SBOM package coordinates separate from assertions about dependency graphs, deployment, and provenance. Never resolve references or infer an ecosystem from a package display name.
+
+Keep live collectors opt-in, read-only and scoped to an explicit target. Bound deadlines and responses before decoding. An unavailable or incomplete response is not evidence that a control is absent. Never include credentials in reports or logs.
