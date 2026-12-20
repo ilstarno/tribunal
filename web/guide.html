@@ -62,7 +62,8 @@ cmp report.json replayed.json</code></pre>
     </section>
     <section class="chapter" id="limits">
       <h2>Review boundaries</h2>
-      <p><code>verify</code> checks whether a reference points to a regular file. It does not read source contents, confirm the line, or prove the reported vulnerability. Keep the journal in a directory you control: it is neither signed nor tamper-evident.</p>
+      <p><code>verify</code> checks whether a reference points to a regular file. It does not read source contents, confirm the line, or prove the reported vulnerability. Keep the journal in a directory you control. The current format checks checkpoint digests for corruption, but it is unsigned and does not authenticate who wrote it.</p>
+      <p>Checkout reviews and replay run offline. Explicit <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#check-github-branch-rules">GitHub branch</a> and <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#check-an-s3-buckets-public-access-block">AWS S3 bucket</a> checks make read-only requests to the selected provider. They do not establish effective protection or public exposure.</p>
     </section>
   </main>
   <footer class="shell footer"><span>Tribunal</span><span>Go 1.27 / Apache-2.0</span></footer>

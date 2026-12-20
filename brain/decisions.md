@@ -24,4 +24,6 @@ Tribunal links standalone packages for structured source checks. The ABAP Native
 matcher. It builds without CGO and does not execute the inspected code.
 Tribunal applies per-file size, parsing time and memory budgets, and a tree
 walk depth limit. Dependency downloads happen during the build, with
-checksums verified; the executable stays offline.
+checksums verified. Checkout review, replay, and dependency matching run
+offline. Explicit provider configuration checks make read-only requests
+scoped to the selected target.
