@@ -206,6 +206,8 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 
 `tribunal consult RULE PATH LINE` writes a case request, reads one proposal, and returns a record marked `needs-human-review`. Your tool can send the request to a model it already uses and pass the reply back. Tribunal sends nothing itself and never applies the proposal. The [integration protocol](brain/consultation.md) defines the exact payload.
 
+`tribunal consult-schema` prints the offline JSON Schema for a consultation proposal. It does not read a checkout or submit a proposal. A person still reviews the result of `tribunal consult`.
+
 ## Check authorization logic
 
 `tribunal prove-policy < examples/authorization.json` compares the required and modeled permission rules for every role, action, and tenant relationship in the file. It produces a model-bound result or names a mismatching decision. See [what the proof covers](brain/policy-proof.md).

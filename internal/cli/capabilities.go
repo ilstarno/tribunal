@@ -9,6 +9,7 @@ import (
 )
 
 const (
+	proposalSchemaJSON   = "consult_proposal_json_schema"
 	projectManifest      = "project_manifest"
 	projectInventoryJSON = "project_inventory_json"
 	protocolVersion      = 1
@@ -28,6 +29,7 @@ const (
 func capabilities(out io.Writer) error {
 	actions := []operation{
 		{Name: discover, Input: noInput, Output: contractJSON},
+		{Name: consultSchema, Input: noInput, Output: proposalSchemaJSON},
 		{Name: consultFinding, Arguments: []string{ruleArg, sourceArg, lineArg}, Input: proposalLine, Output: consultLines},
 		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
 		{Name: provePolicy, Input: policyModelJSON, Output: policyCertificateJSON},
