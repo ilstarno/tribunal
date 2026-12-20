@@ -4,6 +4,14 @@
 
 set -euo pipefail
 
+as_native_path() {
+  if [[ "${EXPECTED_GOOS:-}" == windows ]]; then
+    cygpath -am "$1"
+  else
+    realpath -m "$1"
+  fi
+}
+
 binary="$1"
 fixture='tests/testdata/portable-replay.ndjson'
 smoke=$(mktemp -d)
@@ -15,17 +23,9 @@ missing="$smoke/missing.ndjson"
 directory="$smoke/checkout"
 mkdir "$directory"
 printf '%s\n' 'package fixture' > "$directory/plain.go"
-"$binary" review "$directory" "$baseline" > "$smoke/review.json"
+"$binary" review "$(as_native_path "$directory")" "$(as_native_path "$baseline")" > "$smoke/review.json"
 cp "$fixture" "$current"
 head -n 2 "$fixture" > "$incomplete"
-
-as_native_path() {
-  if [[ "${EXPECTED_GOOS:-}" == windows ]]; then
-    cygpath -am "$1"
-  else
-    realpath -m "$1"
-  fi
-}
 
 run_comparison() {
   local left right
