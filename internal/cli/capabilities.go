@@ -104,6 +104,7 @@ func capabilities(out io.Writer) error {
 		{Name: githubBranchRule, Arguments: []string{githubRepositoryArg, githubBranchArg}, Input: noInput, Output: githubBranchRuleJSON},
 		{Name: salesforcePermissionSet, Arguments: []string{salesforcePermissionSetArg}, Input: salesforcePermissionSetInput, Output: salesforcePermissionSetOutput},
 		{Name: sapSubaccountBeta, Arguments: []string{sapGlobalAccountArg, sapSubaccountArg}, Input: sapSubaccountInput, Output: sapSubaccountOutput},
+		{Name: exportSonar, Input: journalNDJSON, Output: sonarIssueJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

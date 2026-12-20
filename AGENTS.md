@@ -56,3 +56,5 @@ Keep Kubernetes import offline. Bind one `apps/v1` Deployment snapshot to its ex
 Treat Salesforce CLI query snapshots as bounded data. Require explicit record scope and a complete result; never run the CLI from the reader or equate a record grant with effective user access.
 
 Check SAP BTP subaccount snapshots against both explicit account UUIDs. Keep input bounded and offline; a beta feature flag does not establish production status or effective access.
+
+Keep SonarQube export terminal-only and preserve exact rule IDs, literal relative paths and recorded one-based lines. Treat required consumer labels as transport classifications, never as a vulnerability verdict or release decision.

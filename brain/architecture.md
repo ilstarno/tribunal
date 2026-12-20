@@ -46,6 +46,8 @@ The case JSON and static HTML views both read the existing completed journal. Ca
 
 Journal replay also exports [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) for tools that consume it. Results use `kind: review` and `level: none`. Each includes a recorded rule ID and a direct, encoded checkout-relative location with a line number. It does not consult the checkout, attach imported text, infer severity, or send the report.
 
+The [SonarQube generic issue adapter](interchange.md) keeps the same completed-journal boundary and renders only the recorded rule IDs and literal paths with a one-based start line. It emits deterministic, deduplicated rule and issue arrays, and requires each line to fit the consumer’s signed integer before writing any bytes. The report contains fixed candidate wording, not source, an inferred severity, or an authenticated verdict.
+
 Markdown replay includes the same review ID as HTML, even for empty reviews. It renders case IDs, rule IDs and paths in [CommonMark code spans](https://spec.commonmark.org/0.31.2/#code-spans), not links, and keeps the recorded file-reference status separate from the unverified verdict. The same validated journal drives both human-readable formats; neither reopens the checkout. HTML, Markdown, and SARIF share a terminal-checkpoint requirement and reject missing or oversized finding lists before writing. An explicitly empty terminal list is valid. Report writers treat a short write as an error even if the destination does not return one. A failed write may already have left a partial output file.
 
 ## Dependency advisories

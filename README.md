@@ -28,6 +28,7 @@ cmp report.json replayed.json
 ./tribunal cases < review.ndjson > cases.json
 ./tribunal replay-html < review.ndjson > report.html
 ./tribunal replay-sarif < review.ndjson > report.sarif
+./tribunal replay-sonar < review.ndjson > sonar-issues.json
 ./tribunal replay-markdown < review.ndjson > report.md
 ~~~
 
@@ -84,6 +85,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
+| `replay-sonar` | Exports unverified candidates from a completed journal as SonarQube generic issues. |
 | `replay-markdown` | Writes a readable report with case IDs and recorded file-reference status. |
 | `advisories [--semver] [--coverage] (go\|npm\|cargo\|nuget\|pypi\|pip-inspect\|gradle\|maven-tree\|composer\|yarn\|yarn-modern\|pnpm\|cyclonedx\|spdx) MANIFEST` | Matches listed versions and optionally supported ranges in a local OSV snapshot. |
 | `--help` | Prints usage without running a review. |
@@ -214,6 +216,8 @@ The [operator guide](internal/operator/operating.md) explains what to do when a 
 ## Export findings for review
 
 `replay-sarif` reads a completed journal without reopening the checkout. It exports the recorded rule IDs, relative file paths, and line numbers as review results without assigning a severity. It does not include file contents or any text from imported reports. `replay-markdown` is the human-readable alternative. It keeps the journal’s review ID, stable case IDs, and recorded file-reference status, without rereading source. A recorded path stays the same when you replay the journal on another operating system, even if that system cannot open the source path. Review the paths before sharing either report outside your project.
+
+`replay-sonar` produces a local [SonarQube Server generic issue report](https://docs.sonarsource.com/sonarqube-server/2025.1/analyzing-source-code/importing-external-issues/generic-issue-import-format) with literal checkout-relative paths and one-based start lines. It does not reopen the checkout, send the report, or assign a vulnerability verdict. The informational code-smell and maintainability labels are transport classifications, not Tribunal severity ratings. If you separately import the report through `sonar.externalIssuesReportPaths`, SonarQube may include the issues in its analysis metrics or gates. Review the paths before sharing it.
 
 ## Bring findings from another language
 

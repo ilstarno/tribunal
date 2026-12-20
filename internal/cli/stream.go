@@ -28,6 +28,7 @@ const (
 	coverageCatalogJSON   stream = "tribunal-coverage-catalog-json"
 	buildVersionJSON      stream = "tribunal-build-info-json"
 	sarifJSON             stream = "sarif-2.1.0-json"
+	sonarIssueJSON        stream = "sonarqube-generic-issues-json"
 	policyModelJSON       stream = "tribunal-authorization-model-json"
 	policyCertificateJSON stream = "tribunal-authorization-certificate-json"
 	diagnosticJSON        stream = "tribunal-diagnostic-json"

@@ -81,3 +81,7 @@ The CLI integration fixtures exercise both Boolean decisions on an exact 18-char
 ## SAP BTP subaccount snapshot
 
 The local CLI fixtures verify both beta-feature decisions for the selected row, without treating another row’s setting as evidence. They reject unknown envelope keys, duplicate IDs or members, scope mismatches, invalid row states, missing settings, and malformed values. `FuzzSubaccountSnapshot` exercises the bounded JSON input. The shared snapshot reader also runs through the existing Salesforce fixtures; neither command contacts a provider.
+
+## SonarQube generic issue export
+
+Fixtures assert deterministic rules and issues, repeated-rule consolidation, literal Unicode paths, exact line numbers, and empty arrays. The renderer refuses unsupported line numbers and incomplete or damaged journals before writing. The native executable replays a frozen journal twice and compares the reports. These tests validate the local output against the documented format, not a server-side import.

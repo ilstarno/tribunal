@@ -212,6 +212,17 @@ jobs:
           "$bin" replay-markdown < "$smoke/one-step.ndjson" > "$smoke/review.md"
           grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.md"
           grep -Fiq 'unverified' "$smoke/review.md"
+      - name: Verify native SonarQube export
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" replay-sonar < tests/testdata/portable-replay.ndjson > "$smoke/issues.json"
+          "$bin" replay-sonar < tests/testdata/portable-replay.ndjson > "$smoke/repeated.json"
+          cmp "$smoke/issues.json" "$smoke/repeated.json"
+          grep -Fq '"ruleId":"manual"' "$smoke/issues.json"
+          grep -Fq '"startLine":13' "$smoke/issues.json"
+          grep -Fq 'Unverified review candidate' "$smoke/issues.json"
       - name: Verify Windows PowerShell report redirection
         if: matrix.goos == 'windows'
         shell: pwsh

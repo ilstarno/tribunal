@@ -5,8 +5,9 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | Format | Supported now | Acceptance before expanding support |
 |---|---|---|
 | SARIF 2.1.0 | `ingest-sarif` imports checkout-relative rule, path, and start-line coordinates. `replay-sarif` exports candidates from a completed journal. | Preserve path encoding and coordinate identity; export an unverified review candidate, not the original severity or verification claim. |
-| SonarQube generic issue JSON | None. | Validate a pinned export against the versioned consumer contract without upgrading certainty. |
+| SonarQube generic issue JSON | `replay-sonar` exports unverified coordinates from a completed journal using the modern `rules` and `issues` arrays. | Test against a pinned running consumer before making a hosted-compatibility claim; preserve candidate certainty. |
 | Snyk | No dedicated adapter or validated interoperability claim. | Verify a pinned Snyk Code SARIF fixture on the importer; treat dependency JSON separately. |
+| Tribunal case-evidence XML v1 | `review-packages` exports the catalog; `case-evidence CASE-ID` exports one recorded case from a completed journal. | Preserve observed, not-collected, and not-applicable states without implying verification. |
 | JUnit XML | Export one candidate-budget assertion using a legacy test-suite shape. | Validate a real named consumer before advertising integration. |
 | TAP 14 | Export one planned assertion using the same candidate budget. | Preserve plan and assertion agreement; do not synthesize tests from findings. |
 | CWE | Selected conditional references in the built-in catalog. | Keep mappings explicit and source-backed. |
@@ -23,8 +24,10 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | SPDX | Import versioned npm and PyPI Package URLs from SPDX 2.3 JSON. | Keep package identity separate from graph, signature, and deployment assertions. |
 | Chained NDJSON | Write review checkpoints. `review-status` can inspect a valid incomplete prefix; replay and report exports require a terminal checkpoint. | Checkpoint digests detect corruption; an unsigned journal does not authenticate its writer. |
 
-The test exports accept only a terminal journal. They include no source paths, IDs, or finding details. An exceeded budget is an assertion failure in the file; it is not an export failure or a release decision.
+The JUnit and TAP assertion exports accept only a terminal journal. They include no source paths, IDs, or finding details. An exceeded budget is an assertion failure in the file; it is not an export failure or a release decision.
 
 References: [GitLab’s JUnit report contract](https://docs.gitlab.com/ci/testing/unit_test_reports/), [TAP 14](https://testanything.org/tap-version-14-specification.html), [SonarQube generic issue import](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/importing-external-issues/generic-issue-import-format), [Snyk Code CLI](https://docs.snyk.io/developer-tools/snyk-cli/commands/code-test).
 
 The SPDX reader accepts a raw SPDX 2.3 JSON document with an explicit package list. It takes identity from `PACKAGE-MANAGER`/`purl` references, not display names. A supplied `versionInfo` must agree with the Package URL. Conflicting or invalid supported identities reject the input; packages without a supported identity produce no row. Matching uses the separately supplied OSV snapshot, never a URL from the SBOM.
+
+The SonarQube adapter targets the [Server 2025.1 format](https://docs.sonarsource.com/sonarqube-server/2025.1/analyzing-source-code/importing-external-issues/generic-issue-import-format). The [scanner’s wire type](https://github.com/SonarSource/sonarqube/blob/25.1.0.102122/sonar-scanner-engine/src/main/java/org/sonar/scanner/externalissue/ExternalIssueReport.java) uses `ruleId` and signed 32-bit line numbers. The adapter refuses a recorded line that cannot fit instead of clipping it. It emits no columns, source, imported finding text, or candidate verdict upgrades. Standard Experience receives `CODE_SMELL`/`INFO`; MQR receives `MAINTAINABILITY`/`INFO`. SonarQube controls the effect on its metrics and gates; this export itself is not a gate.

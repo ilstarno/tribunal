@@ -38,6 +38,8 @@
 
 - The Salesforce snapshot change at `560e308` passed all six native jobs ([Verify run 50642483877](https://github.com/ilstarno/tribunal/actions/runs/50642483877)).
 
+- The SAP BTP snapshot change at `efb713a` passed all six native jobs ([Verify run 50644483570](https://github.com/ilstarno/tribunal/actions/runs/50644483570)). The snapshot tests use local input rather than a live SAP account.
+
 ## CLI integration
 
 - Ran the compiled binary's `capabilities` command with empty stdin and parsed its output as JSON.
