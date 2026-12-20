@@ -66,6 +66,12 @@ cmp report.json replayed.json</code></pre>
       <pre><code>./tribunal inspect-csaf-vex &lt; advisory.json</code></pre>
       <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#inspect-a-saved-csaf-vex-document">supported input and limits</a>.</p>
     </section>
+    <section class="chapter" id="provenance">
+      <h2>Check a build statement’s format</h2>
+      <p>Check a saved SLSA Build Provenance statement without fetching its references or treating it as proof of a release.</p>
+      <pre><code>./tribunal lint-slsa-provenance &lt; statement.json</code></pre>
+      <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#lint-a-local-slsa-build-provenance-statement">required fields and limits</a>.</p>
+    </section>
     <section class="chapter" id="triage">
       <h2>Look up a triage decision</h2>
       <p>Supply four explicit choices to look up their decision in the pinned CISA Coordinator 2.0.3 table. The result does not verify those choices or authorize a release.</p>

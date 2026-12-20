@@ -53,3 +53,5 @@ const (
 	csafVEXDocumentJSON stream = "csaf-vex-2.0-json"
 	csafVEXSnapshotJSON stream = "tribunal-csaf-vex-status-snapshot-json"
 )
+
+const slsaProvenanceLintJSON stream = "tribunal-slsa-provenance-lint-json"

@@ -28,32 +28,40 @@ const (
 var errStatement = errors.New("invalid or unsupported in-toto Statement v1")
 
 func Lint(ctx context.Context, in io.Reader, out io.Writer) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	raw, ok := snapshotjson.Read(in, maxInputBytes, maxInputDepth)
-	if !ok {
-		return errStatement
-	}
-	fields, ok := snapshotjson.Object(raw, typeKey, subjectKey, predicateTypeKey, predicateKey)
-	if !ok || !validStatement(fields) {
-		return errStatement
-	}
-	count, err := countSubjects(ctx, fields[subjectKey])
+	statement, err := Read(ctx, in)
 	if err != nil {
 		return err
 	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	return json.MarshalWrite(out, report{Version: reportVersion, Profile: reportProfile, SubjectCount: count, Assessment: structureOnly})
+	return json.MarshalWrite(out, report{Version: reportVersion, Profile: reportProfile, SubjectCount: statement.SubjectCount, Assessment: structureOnly})
 }
 
-func validStatement(fields map[string]jsontext.Value) bool {
+func Read(ctx context.Context, in io.Reader) (Statement, error) {
+	if err := ctx.Err(); err != nil {
+		return Statement{}, err
+	}
+	raw, ok := snapshotjson.Read(in, maxInputBytes, maxInputDepth)
+	if !ok {
+		return Statement{}, errStatement
+	}
+	fields, ok := snapshotjson.Object(raw, typeKey, subjectKey, predicateTypeKey, predicateKey)
+	if !ok {
+		return Statement{}, errStatement
+	}
 	kind, _ := snapshotjson.String(fields[typeKey])
-	predicateKind := fields[predicateKey].Kind()
-	return kind == documentType && validPredicateType(fields[predicateTypeKey]) &&
-		(predicateKind == jsontext.KindInvalid || predicateKind == jsontext.KindBeginObject)
+	predicateType, _ := snapshotjson.String(fields[predicateTypeKey])
+	predicate := fields[predicateKey]
+	if kind != documentType || !ValidTypeURI(predicateType) ||
+		(predicate.Kind() != jsontext.KindInvalid && predicate.Kind() != jsontext.KindBeginObject) {
+		return Statement{}, errStatement
+	}
+	count, err := countSubjects(ctx, fields[subjectKey])
+	if err != nil {
+		return Statement{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		return Statement{}, err
+	}
+	return Statement{SubjectCount: count, PredicateType: predicateType, Predicate: predicate}, nil
 }
 
 func countSubjects(ctx context.Context, raw jsontext.Value) (int, error) {

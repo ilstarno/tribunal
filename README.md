@@ -83,6 +83,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | [`lint-in-toto-statement`](#lint-a-local-in-toto-statement) | Checks the shape of one raw in-toto Statement v1. |
+| [`lint-slsa-provenance`](#lint-a-local-slsa-build-provenance-statement) | Checks selected fields in a raw SLSA Build Provenance statement. |
 | [`ssvc-cisa-coordinator`](#look-up-an-ssvc-triage-decision) | Looks up one decision for four operator-supplied options. |
 | [`inspect-openvex`](#inspect-a-saved-openvex-document) | Counts the declared statuses in one local OpenVEX document. |
 | [`inspect-csaf-vex`](#inspect-a-saved-csaf-vex-document) | Counts declared product statuses in one local CSAF 2.0 VEX advisory. |
@@ -185,6 +186,16 @@ The report is marked `unverified` and does not echo IDs or advisory text. Tribun
 This local check accepts a raw [in-toto Statement v1](https://github.com/in-toto/attestation/blob/v1.1.1/spec/v1/statement.md) under Tribunal’s SHA-256 profile: 1–256 subjects, exactly one lowercase 64-character hexadecimal `sha256` digest per subject, an absolute `predicateType` URI with lowercase scheme and authority, and an optional object-valued `predicate`. Input is limited to 1 MiB and 48 nesting levels. The report gives the subject count and marks the assessment `structure-only`; it does not echo the statement.
 
 Tribunal does not accept a signed envelope, open artifacts, compare digests, resolve URIs, validate predicate semantics, authenticate provenance, or make a release decision.
+
+## Lint a local SLSA Build Provenance statement
+
+```sh
+./tribunal lint-slsa-provenance < statement.json
+```
+
+This offline check uses the same bounded in-toto Statement v1 SHA-256 profile. It requires the [SLSA Build Provenance](https://slsa.dev/spec/v1.2/build-provenance) predicate URI `https://slsa.dev/provenance/v1`, an object-valued `buildDefinition` with a `buildType` URI and an `externalParameters` object, and a `runDetails.builder.id` URI. The URI identifies predicate major version 1; it does not declare a SLSA specification minor version. The build type and builder ID use the same absolute URI profile, including the 2,048-byte limit and lowercase scheme and authority. The required objects must be present and non-null in this profile.
+
+The report gives the subject count and labels the result `structure-only`. Tribunal does not fetch URIs, interpret parameter values or optional fields, open artifacts, compare digests, authenticate a builder or signer, assign a SLSA level, or make a release decision.
 
 ## Look up an SSVC triage decision
 

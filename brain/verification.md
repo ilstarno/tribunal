@@ -105,3 +105,7 @@ The native packaged executable is checked against a known `track*` row and refus
 ## Saved CSAF VEX status summary
 
 The native smoke checks the counts from a synthetic saved advisory and verifies that no CVE, product, or publisher text appears in the result. Parser tests reject repeated products within one CVE, duplicate CVE rows, unsupported status keys, and malformed JSON without a partial report. These checks do not establish the applicability or authenticity of any declaration.
+
+## Local SLSA Build Provenance lint
+
+The native smoke runs the packaged CLI on a synthetic raw statement and checks that only the selected profile, subject count, and structural assessment are returned. Malformed input emits no report. The tests do not open an artifact or evaluate builder trust, signatures, or SLSA levels.

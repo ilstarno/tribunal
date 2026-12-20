@@ -61,6 +61,8 @@ Use `tribunal inspect-csaf-vex < ADVISORY.json` to count declared product-status
 
 Use `tribunal lint-in-toto-statement < STATEMENT.json` to check the shape of a raw in-toto Statement v1. A successful result does not verify a signature or artifact, authenticate provenance, or authorize release.
 
+Use `tribunal lint-slsa-provenance < STATEMENT.json` for the SLSA Build Provenance v1 shape on the same local profile. A structural result does not authenticate the builder or assign a SLSA level.
+
 Use `tribunal ssvc-cisa-coordinator < OPTIONS.json` to map four explicit triage options to the pinned CISA Coordinator 2.0.3 decision. Keep the evidence supporting your choices with the case; Tribunal neither verifies those choices nor acts on the result.
 
 ## When a step fails

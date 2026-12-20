@@ -1,0 +1,27 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "PRIVATE-ARTIFACT",
+      "digest": {"sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://example.invalid/PRIVATE-BUILD-TYPE/v1",
+      "externalParameters": {"fixture": "PRIVATE-PARAMETER"},
+      "internalParameters": {"fixture": "PRIVATE-INTERNAL"},
+      "resolvedDependencies": []
+    },
+    "runDetails": {
+      "builder": {"id": "https://example.invalid/PRIVATE-BUILDER/v1"},
+      "metadata": {
+        "invocationId": "PRIVATE-INVOCATION",
+        "startedOn": "2026-12-20T12:00:00Z",
+        "finishedOn": "2026-12-20T12:01:00Z"
+      },
+      "byproducts": []
+    }
+  }
+}

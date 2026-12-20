@@ -111,6 +111,7 @@ func capabilities(out io.Writer) error {
 		{Name: lintInTotoStatement, Input: inTotoStatementJSON, Output: inTotoLintJSON},
 		{Name: ssvcCISACoordinator, Input: ssvcCISACoordinatorInputJSON, Output: ssvcCISACoordinatorDecisionJSON},
 		{Name: inspectCSAFVEX, Input: csafVEXDocumentJSON, Output: csafVEXSnapshotJSON},
+		{Name: lintSLSAProvenance, Input: inTotoStatementJSON, Output: slsaProvenanceLintJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

@@ -4,12 +4,9 @@
 package intotostatement
 
 import (
-	"encoding/json/jsontext"
 	"net/url"
 	"regexp"
 	"strings"
-
-	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
 const (
@@ -27,9 +24,8 @@ const (
 
 var uriPattern = regexp.MustCompile(predicateTypePattern)
 
-func validPredicateType(raw jsontext.Value) bool {
-	value, ok := snapshotjson.String(raw)
-	if !ok || len(value) > maxPredicateTypeBytes || !uriPattern.MatchString(value) {
+func ValidTypeURI(value string) bool {
+	if len(value) > maxPredicateTypeBytes || !uriPattern.MatchString(value) {
 		return false
 	}
 	uri, err := url.Parse(value)

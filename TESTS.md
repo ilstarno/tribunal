@@ -47,6 +47,7 @@
 - The OpenVEX inspection at `c499bd7` passed all six native jobs ([Verify run 50651107857](https://github.com/ilstarno/tribunal/actions/runs/50651107857)).
 - The in-toto lint change at `7bc0145` passed all six native jobs and promotion ([Verify run 50653110355](https://github.com/ilstarno/tribunal/actions/runs/50653110355)).
 - The SSVC lookup at `b07ce5f` passed all six native jobs and promotion ([Verify run 50655443794](https://github.com/ilstarno/tribunal/actions/runs/50655443794)).
+- The CSAF VEX inspection at `a0412dc` passed all six native jobs and promotion ([Verify run 50657259141](https://github.com/ilstarno/tribunal/actions/runs/50657259141)).
 
 ## CLI integration
 
