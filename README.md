@@ -107,6 +107,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
 | [`check-k8s-deployment-host-network NAMESPACE NAME`](#check-a-kubernetes-deployment-snapshot) | Checks host networking in one Deployment exported with kubectl. |
+| [`inspect-nginx-autoindex`](#inspect-an-nginx-location-fragment) | Reads the directory-listing setting in one saved NGINX location fragment. |
 | [`check-sf-permission-set-modify-all-data EXPECTED_ID`](#check-a-salesforce-permissionset-snapshot) | Checks the Modify All Data flag on one supplied PermissionSet record. |
 | [`check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID`](#check-a-sap-btp-subaccount-snapshot) | Checks the beta-features setting on one supplied SAP BTP subaccount record. |
 | [`check-cloudflare-zone-ssl ZONE_ID`](#check-a-cloudflare-zones-origin-ssl-mode) | Reads the origin SSL mode for one Cloudflare zone. |
@@ -424,6 +425,16 @@ kubectl --kubeconfig "$KUBECONFIG_PATH" --context "$CLUSTER_CONTEXT" \
 ```
 
 Tribunal uses only that JSON input. It does not run kubectl, read kubeconfig, or contact the cluster. The declared namespace and name must match. `hostNetwork: true` violates the disabled-host-network policy; `false` or the Kubernetes default when omitted satisfies it. The report distinguishes explicit values from the default. It checks the supplied template, not running Pods, admission decisions, or whether the snapshot came from the expected cluster.
+
+## Inspect an NGINX location fragment
+
+```sh
+./tribunal inspect-nginx-autoindex < location.conf
+```
+
+Supply one isolated, unmodified prefix block such as `location /downloads/ { autoindex off; }`. Tribunal reports whether the saved fragment sets [`autoindex`](https://nginx.org/en/docs/http/ngx_http_autoindex_module.html#autoindex) to `on` or `off`. If the directive is absent, the report says `not-stated`. This is a configuration observation, not a finding about what users can reach.
+
+The reader accepts simple bare directives and line comments. Includes, nested blocks, path modifiers, variables, quotes, and escapes are outside this profile. The input limit is 64 KiB, with at most 256 directives and 512 bytes per token. Other accepted directives are not interpreted. The command does not run NGINX, read referenced files, or infer settings inherited from the enclosing configuration.
 
 ## Check a Salesforce PermissionSet snapshot
 

@@ -161,6 +161,9 @@ jobs:
       - name: Fuzz CSAF VEX snapshot parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/csafvex -run '^$' -fuzz '^FuzzCSAFVEXSnapshot$' -fuzztime 100x -parallel 2
+      - name: Fuzz the NGINX location reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/nginxsnapshot -run '^$' -fuzz '^FuzzInspectNginxAutoindex$' -fuzztime 100x -parallel 2
       - name: Fuzz CycloneDX VEX state summary parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/cyclonedxvex -run '^$' -fuzz '^FuzzInspectCycloneDXVEX$' -fuzztime 100x -parallel 2
@@ -244,6 +247,24 @@ jobs:
           grep -Fq '"ruleId":"manual"' "$smoke/issues.json"
           grep -Fq '"startLine":13' "$smoke/issues.json"
           grep -Fq 'Unverified review candidate' "$smoke/issues.json"
+      - name: Verify native NGINX location inspection
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" inspect-nginx-autoindex < tests/testdata/nginx-autoindex.conf > "$smoke/on.json"
+          printf '%s' 'location /images/ { autoindex off; }' | "$bin" inspect-nginx-autoindex > "$smoke/off.json"
+          printf '%s' 'location /images/ { index index.html; }' | "$bin" inspect-nginx-autoindex > "$smoke/not-stated.json"
+          for state in on off not-stated; do
+            printf '{"version":1,"profile":"nginx-location-autoindex","declared_state":"%s","assessment":"configuration-only"}' "$state" > "$smoke/expected.json"
+            cmp "$smoke/expected.json" "$smoke/$state.json"
+          done
+          for invalid in 'include app.conf;' 'autoindex on; autoindex off;'; do
+            if printf 'location /images/ { %s }' "$invalid" | "$bin" inspect-nginx-autoindex > "$smoke/rejected.json"; then
+              exit 1
+            fi
+            test ! -s "$smoke/rejected.json"
+          done
       - name: Verify native GitLab Code Quality export
         run: |
           smoke=$(mktemp -d)

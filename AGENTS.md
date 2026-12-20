@@ -70,3 +70,5 @@ Keep SSVC decision lookup offline and version-pinned. Require explicit caller ch
 Keep CSAF VEX inspection offline, bounded, and aggregate-only. Reject ambiguous per-CVE product statuses. Do not resolve product references or apply these declarations to findings.
 
 Keep CycloneDX VEX state inspection offline and aggregate-only. Do not reuse it as a component inventory, infer which products are affected, or suppress findings from unverified declarations.
+
+Keep NGINX fragment inspection local and limited to an explicit declaration. Reject includes and unsupported grammar. Never infer effective defaults, inheritance, or exposure from one fragment.

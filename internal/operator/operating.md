@@ -48,6 +48,8 @@ Use `check-cloudflare-zone-ssl ZONE_ID` only for the selected zone the operator 
 
 ## Review exported snapshots
 
+Use `tribunal inspect-nginx-autoindex < LOCATION.conf` with one saved prefix location. It reads the local directory-listing declaration only; it does not expand includes or infer effective configuration.
+
 Use `check-k8s-deployment-host-network NAMESPACE NAME` with one private JSON snapshot from an explicitly authorized kubectl export. Tribunal reads it on standard input, does not invoke kubectl or inspect credentials, and makes no cluster calls. The report describes the supplied Pod template only.
 
 Use `check-sf-permission-set-modify-all-data EXPECTED_ID` with a private, complete single-record JSON result from an authorized Salesforce CLI query. Tribunal does not invoke Salesforce CLI or contact the org. The report describes the grant on the supplied record, not any user’s effective access.

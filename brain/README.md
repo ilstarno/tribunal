@@ -15,6 +15,7 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Authorization proof](policy-proof.md) | Checking finite policy rules and interpreting a counterexample. |
 | [Release decisions](release-decisions.md) | Evaluating revision-bound evidence separately from candidate counts. |
 | [Terraform plan checks](terraform-plans.md) | Interpreting offline S3, private ALB, and Azure Storage plan checks. |
+| [NGINX fragments](architecture.md#nginx-location-fragments) | Reading one explicit directory-listing declaration offline. |
 | [Kubernetes snapshots](architecture.md#kubernetes-deployment-snapshots) | Reading a named Deployment export without cluster access. |
 | [Salesforce snapshots](architecture.md#salesforce-permissionset-snapshots) | Checking a named PermissionSet export without org access. |
 | [SAP BTP snapshots](architecture.md#sap-btp-subaccount-snapshots) | Checking a named subaccount export without SAP access. |

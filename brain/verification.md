@@ -117,3 +117,7 @@ A synthetic fixture validated against the official CycloneDX 1.6 JSON schema exe
 ## GitLab Code Quality export
 
 The native executable smoke replays the same Unicode journal twice and compares the result bytes. It checks the candidate wording, rule, display label, and line, then checks that an incomplete journal produces no report. Local integration compares exported fingerprints with the existing case IDs across independently recorded journals and checks that moving a coordinate changes its fingerprint. These checks cover the local file format, not import or display on a running GitLab instance.
+
+## NGINX directory-listing declarations
+
+The native executable smoke reads the checked-in location fixture and two companion inputs to distinguish on, off, and not stated. It verifies the exact report, which contains no paths or directive operands. Inputs with includes or duplicate settings must fail without a report. This tests the local grammar and projection, not deployed NGINX behavior.

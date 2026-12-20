@@ -62,3 +62,8 @@ const (
 )
 
 const gitLabCodeQualityJSON stream = "gitlab-code-quality-json"
+
+const (
+	nginxLocationConf          stream = "nginx-location-conf"
+	nginxAutoindexSnapshotJSON stream = "tribunal-nginx-autoindex-snapshot-json"
+)

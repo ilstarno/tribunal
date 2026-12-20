@@ -135,6 +135,10 @@ The Cloud Storage configuration adapter binds one bounded SDK metadata response 
 
 The check evaluates configured certificate validation when HTTPS is used on the origin connection. The mode is not evidence of a successful TLS handshake, browser HTTPS enforcement, Authenticated Origin Pulls, host-specific rules, or live origin reachability.
 
+### NGINX location fragments
+
+`inspect-nginx-autoindex` reads one isolated, literal prefix location from standard input. It recognizes one explicit [directory-listing directive](https://nginx.org/en/docs/http/ngx_http_autoindex_module.html#autoindex), keeps absence distinct, and ignores accepted simple neighboring directives. The reader rejects ambiguous or unsupported syntax rather than scanning arbitrary text for a keyword. It emits no path or operand and neither expands includes nor evaluates routing or inheritance. The accepted route token contains only ASCII letters, digits, dots, underscores, hyphens, and slashes. Other statements accept up to 16 bare operands. The reader does not check whether an unrelated directive is known to NGINX or valid in this context.
+
 ### Kubernetes Deployment snapshots
 
 `check-k8s-deployment-host-network` accepts one saved [apps/v1 Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) on standard input. Its namespace and name must match explicit arguments; only the bounded JSON object and the fields needed for a template check are inspected. A named Deployment can be exported with [kubectl get](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/); credential loading and any network access remain with the operator, not Tribunal.
