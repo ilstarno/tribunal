@@ -21,7 +21,7 @@ scanner, its rules, or its build to make a scan succeed.
    export review candidates, or `tribunal replay-markdown` for a readable
    report. These exports can contain project paths; review them before sharing.
 
-## Check GitHub settings
+## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when
 the user requests a check of that repository and branch name. Never take its
@@ -32,6 +32,11 @@ checkout verdict.
 it only for the selected bucket the user asks to review, with explicitly
 scoped credentials. Do not disclose credential values in logs or reports.
 
+`tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT` contacts
+public Azure Resource Manager. Use it only for the selected account the user
+asks to review. The command needs an existing scoped ARM token, not a storage
+key. It does not grant access or register providers.
+
 ## When a step fails
 
 If a checkout review fails, run `tribunal doctor CHECKOUT`. Fix the reported path or access problem, then
@@ -40,5 +45,5 @@ fails, report the exact command, exit status, and a sanitized error excerpt to
 the user. Don't substitute a different scanner, skip a required check, make
 source changes, or mark the review complete just to get a green result.
 
-For an unavailable GitHub or S3 read, verify the selected target and credential
+For an unavailable GitHub, S3, or Azure read, verify the selected target and credential
 scope. Do not report an unreadable control as absent or include token values.

@@ -96,6 +96,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `project-inventory FORMAT` | Reads explicitly supplied project declarations from standard input. |
 | [`check-github-branch OWNER/REPO BRANCH`](#check-github-branch-rules) | Reads active GitHub rulesets for one branch name. |
 | [`check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT`](#check-an-s3-buckets-public-access-block) | Reads public-access-block settings for one AWS S3 bucket. |
+| [`check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT`](#check-an-azure-storage-account) | Reads one Azure Storage account’s public network setting. |
 | [`check-terraform-s3 ADDRESS`](#check-a-saved-terraform-plan) | Reviews bucket public-access-block settings in a saved Terraform plan. |
 | [`check-terraform-alb-private ADDRESS`](#check-a-saved-terraform-plan) | Checks whether an explicitly selected load balancer is planned as private. |
 | [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) | Checks the Azure Storage public network setting in a saved plan. |
@@ -282,3 +283,13 @@ Use the load balancer check only for an Application Load Balancer that is meant 
 The Azure check reports whether the plan disables public network access using the AzureRM boolean field. The newer enum is outside this check and yields `indeterminate`. The check does not establish private endpoints, network exceptions, or live reachability.
 
 The internal bridge can turn a saved plan into release evidence only with an independently trusted binding to its exact bytes and revision. The configuration command itself does not issue release receipts.
+
+## Check an Azure Storage account
+
+```sh
+./tribunal check-azure-storage-account 00000000-0000-4000-8000-000000000123 example-rg examplestorage
+```
+
+Use an existing Azure Resource Manager bearer token with `Microsoft.Storage/storageAccounts/read` on the selected storage account. Pass it through `TRIBUNAL_AZURE_ARM_ACCESS_TOKEN` and pass its Unix expiry in seconds through `TRIBUNAL_AZURE_ARM_TOKEN_EXPIRES_ON`. This command doesn't sign in, call the Azure CLI, consult profiles, or discover credentials. It sends one read to public Azure Resource Manager. Resource-group names must be ASCII. The command refuses to run if Azure SDK debug logging is enabled.
+
+`Disabled` satisfies the public-network policy. `Enabled` violates this policy, but doesn't prove that the account is reachable or anonymous access is possible. `SecuredByPerimeter`, an absent property, and unrecognized values are indeterminate. Failed reads produce no report. No account names, credentials, or raw settings are written to the report.

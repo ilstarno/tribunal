@@ -115,3 +115,10 @@ The SDK supplies the API request and typed rule decode; its transitive query enc
 ### S3 configuration collection
 
 `check-aws-s3-bucket` uses the [AWS SDK for Go v2](https://github.com/aws/aws-sdk-go-v2/tree/service/s3/v1.119.1) and the [bucket public-access-block read operation](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html). The SDK handles request serialization, AWS credential signing and response decoding. Tribunal constrains the signed GET to the selected regional S3 host, named bucket path, operation query and expected-owner header. It supplies credentials only from the three command-specific environment variables and rejects redirects, retries, oversized responses and ambiguous XML. The saved-plan and provider readers share the same tri-state decision for the four settings; neither emits a trusted release receipt. The SDK and Smithy modules are checksum-pinned, and their attribution is recorded in THIRD_PARTY_NOTICES.
+
+
+### Azure Storage configuration collection
+
+`check-azure-storage-account` uses [armstorage v4.1.0](https://github.com/Azure/azure-sdk-for-go/tree/sdk/resourcemanager/storage/armstorage/v4.1.0) to read [one public Azure Resource Manager storage account](https://learn.microsoft.com/en-us/rest/api/storagerp/storage-accounts/get-properties?view=rest-storagerp-2026-04-01). The client receives only a supplied, unexpired ARM token. No discovery, retry, redirection, claims exchange, or automatic provider registration is allowed. The transport independently binds the sole GET to the selected resource and the SDK's pinned API version. It bounds and validates returned JSON and requires the returned resource ID to agree with the requested account before SDK decoding.
+
+The report concerns the account's public-network setting, not network paths, policy exceptions, perimeter rules, anonymous service access, or release eligibility. Keep this evidence separate from the offline Terraform reader, which evaluates a saved plan's legacy Boolean field.

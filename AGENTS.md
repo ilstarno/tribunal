@@ -13,7 +13,7 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 
 ## Dependencies and tests
 
-- Prefer the standard library. Reviewed runtime dependencies are the pinned syntax parser and its grammars, the pinned Go GitHub client, and the pinned AWS SDK modules for explicit read-only configuration commands. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
+- Prefer the standard library. Reviewed runtime dependencies are the pinned syntax parser and its grammars, the pinned Go GitHub client, and the pinned AWS and Azure SDK modules for explicit read-only configuration commands. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
 - Exercise new concurrency with `testing/synctest` where possible. Keep the race suite and the goroutine-leak checks green. Add malformed cases and bounded fuzz tests for hostile input.
 - Measure performance on representative inputs before claiming a budget is met. Record the platform, fixture size, and measured outcome. Keep existing memory and input bounds unless a deliberately reviewed contract changes them.
 
@@ -44,3 +44,5 @@ Keep SBOM package coordinates separate from assertions about dependency graphs, 
 Keep live collectors opt-in, read-only and scoped to an explicit target. Bound deadlines and responses before decoding. An unavailable or incomplete response is not evidence that a control is absent. Never include credentials in reports or logs.
 
 Keep S3 plan and provider checks on the same four-flag decision rule. Distinguish unknown values from explicit false and never infer exposure or release eligibility from bucket settings.
+
+Disable Azure ARM provider registration and token challenge follow-ups. Bind Azure settings to the returned resource ID before classifying them. Do not equate an enabled public endpoint setting with reachable services.

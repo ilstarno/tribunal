@@ -38,7 +38,7 @@ The journal integrity fixtures replay both formats and reject changed checkpoint
 
 ## Live configuration checks
 
-`TestBranchRuleThroughSDK`, `TestBranchRuleIncompleteEvidence`, `TestOutboundTransportRejectsOtherRequests` and the GitHub page fuzz target exercise the exact scoped request and uncertain evidence handling. `TestS3BucketThroughSDK` and its negative fixtures exercise the signed bucket-scoped call, owner header, missing flags, XML ambiguity, denied reads, and credential isolation. Both SDKs run against fake transports. These tests do not call a live account, establish runtime exposure, or certify a release.
+`TestBranchRuleThroughSDK`, `TestBranchRuleIncompleteEvidence`, `TestOutboundTransportRejectsOtherRequests` and the GitHub page fuzz target exercise the exact scoped request and uncertain evidence handling. `TestS3BucketThroughSDK` and its negative fixtures exercise the signed bucket-scoped call, owner header, missing flags, XML ambiguity, denied reads, and credential isolation. `TestStorageAccountThroughSDK`, its negative fixtures, and the Azure response fuzz target exercise the exact ARM read, selected resource identity, settings classification, and failure without retries or registration. The SDK tests use fake transports. These tests do not call a live account, establish runtime exposure, or certify a release.
 
 ## Candidate budget
 

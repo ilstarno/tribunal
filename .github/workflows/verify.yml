@@ -128,6 +128,9 @@ jobs:
       - name: Fuzz the S3 configuration reader
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/awsconfig -run '^$' -fuzz '^FuzzAccessBlockDocument$' -fuzztime 100x -parallel 2
+      - name: Fuzz the Azure configuration reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/azureconfig -run '^$' -fuzz '^FuzzStorageIdentityResponse$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |

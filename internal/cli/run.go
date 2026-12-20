@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"github.com/ilstarno/tribunal/internal/awsconfig"
+	"github.com/ilstarno/tribunal/internal/azureconfig"
 	"github.com/ilstarno/tribunal/internal/consult"
 	"github.com/ilstarno/tribunal/internal/githubconfig"
 	"github.com/ilstarno/tribunal/internal/ingest"
@@ -50,6 +51,7 @@ const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
 const planAzureStorage command = "check-terraform-azure-storage-network"
 const planPrivateALB command = "check-terraform-alb-private"
+const azureStorageAccount command = "check-azure-storage-account"
 const awsS3Bucket command = "check-aws-s3-bucket"
 const githubBranchRule command = "check-github-branch"
 const planS3 command = "check-terraform-s3"
@@ -79,6 +81,7 @@ const (
 	commandAndTwoValuesArity = 3
 	consultArity             = 4
 	awsBucketArity           = 4
+	azureAccountArity        = 4
 	setupArity               = 3
 	setupClientArity         = 4
 )
@@ -86,7 +89,7 @@ const (
 const (
 	verify    command = "verify"
 	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
+	usageText         = "usage: tribunal scan-scope CHECKOUT | tribunal scan-files CHECKOUT < FILES.json | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json | tribunal review CHECKOUT JOURNAL | tribunal review-scope CHECKOUT JOURNAL | tribunal capabilities | tribunal rules | tribunal coverage | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST | tribunal check-aws-s3-bucket REGION BUCKET EXPECTED_ACCOUNT | tribunal check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT | tribunal check-github-branch OWNER/REPO BRANCH | tribunal check-terraform-s3 ADDRESS < PLAN.json | tribunal check-terraform-alb-private ADDRESS < PLAN.json | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json | tribunal review-packages | tribunal case-evidence CASE-ID < JOURNAL | tribunal version | tribunal doctor CHECKOUT | tribunal operator-guide | tribunal setup --install-agents CHECKOUT [claude] | tribunal prove-policy < MODEL | tribunal consult RULE PATH LINE | tribunal consult-schema | tribunal verify CHECKOUT JOURNAL < findings.json | tribunal replay < JOURNAL | tribunal replay-ci (junit|tap) MAX_CANDIDATES < JOURNAL | tribunal review-status < JOURNAL | tribunal review-gate MAX_CANDIDATES < JOURNAL | tribunal cases < JOURNAL | tribunal disclosure-draft CASE-ID < JOURNAL | tribunal replay-html < JOURNAL | tribunal replay-sarif < JOURNAL | tribunal replay-markdown < JOURNAL | tribunal ingest-sarif < SARIF | tribunal scan CHECKOUT | tribunal scan-go RELATIVE_PATH < SOURCE.go"
 )
 
 func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer) int {
@@ -126,6 +129,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.CaseEvidence(ctx, args[1], in, out)
+	case azureStorageAccount:
+		if len(args) != azureAccountArity {
+			return showUsage(stderr)
+		}
+		err = azureconfig.WriteStorageAccount(ctx, args[1], args[2], args[3], out)
 	case awsS3Bucket:
 		if len(args) != awsBucketArity {
 			return showUsage(stderr)
