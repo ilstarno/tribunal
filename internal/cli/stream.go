@@ -43,3 +43,8 @@ const (
 	proposalLine          stream = "tribunal-review-proposal-ndjson"
 	consultLines          stream = "tribunal-consultation-ndjson"
 )
+
+const (
+	ssvcCISACoordinatorInputJSON    stream = "tribunal-ssvc-cisa-coordinator-input-json"
+	ssvcCISACoordinatorDecisionJSON stream = "tribunal-ssvc-cisa-coordinator-decision-json"
+)

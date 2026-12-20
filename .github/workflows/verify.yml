@@ -155,6 +155,9 @@ jobs:
       - name: Fuzz in-toto statement parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/intotostatement -run '^$' -fuzz '^FuzzLintStatement$' -fuzztime 100x -parallel 2
+      - name: Fuzz SSVC input parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/ssvc -run '^$' -fuzz '^FuzzCISACoordinator$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |
@@ -275,6 +278,20 @@ jobs:
             exit 1
           fi
           if printf '%s' '{}' | "$bin" lint-in-toto-statement > "$smoke/invalid.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/invalid.json"
+      - name: Verify native SSVC decision lookup
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          printf '%s' '{"exploitation":"none","automatable":"no","technical_impact":"total","mission_and_well_being_impact":"high"}' |
+            "$bin" ssvc-cisa-coordinator > "$smoke/report.json"
+          grep -Fq '"profile":"cisa-coordinator-2.0.3"' "$smoke/report.json"
+          grep -Fq '"decision":"track*"' "$smoke/report.json"
+          grep -Fq '"basis":"caller-declared"' "$smoke/report.json"
+          if printf '%s' '{}' | "$bin" ssvc-cisa-coordinator > "$smoke/invalid.json"; then
             exit 1
           fi
           test ! -s "$smoke/invalid.json"

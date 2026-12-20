@@ -45,6 +45,7 @@
 - The CVE inspection at `b76eeb4` passed all six native jobs ([Verify run 50648721942](https://github.com/ilstarno/tribunal/actions/runs/50648721942)).
 
 - The OpenVEX inspection at `c499bd7` passed all six native jobs ([Verify run 50651107857](https://github.com/ilstarno/tribunal/actions/runs/50651107857)).
+- The in-toto lint change at `7bc0145` passed all six native jobs and promotion ([Verify run 50653110355](https://github.com/ilstarno/tribunal/actions/runs/50653110355)).
 
 ## CLI integration
 

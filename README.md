@@ -83,6 +83,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `replay-ci FORMAT MAX_CANDIDATES` | Exports one candidate-budget assertion as JUnit XML or TAP from a completed journal. |
 | `cases` | Exports stable finding coordinates and file-reference status as JSON. |
 | [`lint-in-toto-statement`](#lint-a-local-in-toto-statement) | Checks the shape of one raw in-toto Statement v1. |
+| [`ssvc-cisa-coordinator`](#look-up-an-ssvc-triage-decision) | Looks up one decision for four operator-supplied options. |
 | [`inspect-openvex`](#inspect-a-saved-openvex-document) | Counts the declared statuses in one local OpenVEX document. |
 | [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
@@ -173,6 +174,22 @@ Tribunal checks selected required fields and marks the result `unverified`. It d
 This local check accepts a raw [in-toto Statement v1](https://github.com/in-toto/attestation/blob/v1.1.1/spec/v1/statement.md) under Tribunal’s SHA-256 profile: 1–256 subjects, exactly one lowercase 64-character hexadecimal `sha256` digest per subject, an absolute `predicateType` URI with lowercase scheme and authority, and an optional object-valued `predicate`. Input is limited to 1 MiB and 48 nesting levels. The report gives the subject count and marks the assessment `structure-only`; it does not echo the statement.
 
 Tribunal does not accept a signed envelope, open artifacts, compare digests, resolve URIs, validate predicate semantics, authenticate provenance, or make a release decision.
+
+## Look up an SSVC triage decision
+
+```sh
+./tribunal ssvc-cisa-coordinator < options.json
+```
+
+Supply a JSON object with exactly four string fields:
+
+```json
+{"exploitation":"none","automatable":"no","technical_impact":"total","mission_and_well_being_impact":"high"}
+```
+
+The pinned [CISA Coordinator 2.0.3 table](https://github.com/CERTCC/SSVC/blob/d65fa668eb51c63a090b2b2c4dfa975338b2475a/data/csv/cisa/cisa_coordinator_2_0_3.csv) maps those choices to `track*`. Allowed values are `none`, `public poc`, or `active` for exploitation; `no` or `yes` for automatable; `partial` or `total` for technical impact; and `low`, `medium`, or `high` for mission and well-being impact. All four outcomes, `track`, `track*`, `attend`, and `act`, stay distinct.
+
+The offline lookup labels its basis `caller-declared`. It does not infer choices from a score, verify evidence, fetch advisories, take action, or make a release decision.
 
 ## Read npm project declarations
 

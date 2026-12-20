@@ -60,6 +60,12 @@ cmp report.json replayed.json</code></pre>
       <pre><code>tribunal capabilities</code></pre>
       <p>Use your tool's normal terminal permissions. Tribunal does not use its account credentials. The interactive review accepts one proposal on standard input and leaves the decision with you.</p>
     </section>
+    <section class="chapter" id="triage">
+      <h2>Look up a triage decision</h2>
+      <p>Supply four explicit choices to look up their decision in the pinned CISA Coordinator 2.0.3 table. The result does not verify those choices or authorize a release.</p>
+      <pre><code>./tribunal ssvc-cisa-coordinator &lt; options.json</code></pre>
+      <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#look-up-an-ssvc-triage-decision">input fields and example</a>.</p>
+    </section>
     <section class="chapter" id="limits">
       <h2>Review boundaries</h2>
       <p><code>verify</code> checks whether a reference points to a regular file. It does not read source contents, confirm the line, or prove the reported vulnerability. Keep the journal in a directory you control. The current format checks checkpoint digests for corruption, but it is unsigned and does not authenticate who wrote it.</p>

@@ -18,7 +18,7 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | CSAF 2.0 | None. | Validate product identity and status references before mapping advisories. |
 | OpenVEX 0.2.0 | `inspect-openvex` counts declared statement statuses from one local document. | No trust, product applicability, suppression, or OpenVEX output. |
 | CSAF VEX / CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
-| SSVC | None. | Pin a decision-tree version and require its inputs; no inferred action from CVSS. |
+| SSVC | `ssvc-cisa-coordinator` maps four explicit choices using the pinned [CISA Coordinator 2.0.3 table](https://github.com/CERTCC/SSVC/blob/d65fa668eb51c63a090b2b2c4dfa975338b2475a/data/csv/cisa/cisa_coordinator_2_0_3.csv). | No inferred choices, dispatch, release decision, or verification of the input claims. |
 | in-toto Statement v1 | `lint-in-toto-statement` checks a bounded local SHA-256 profile and reports the subject count. | No signed-envelope handling, artifact matching, issuance, signature verification, or trust assertion. |
 | SLSA provenance | None. | Match exact artifacts and producer identity; provenance does not equal a review pass. |
 | CycloneDX | Import a bounded npm/PyPI component subset from JSON 1.6. | Keep component inventory distinct from known affected status or deployed inventory. |
