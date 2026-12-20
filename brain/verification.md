@@ -101,3 +101,7 @@ The native smoke exercises the packaged CLI with a synthetic raw statement and v
 ## Offline SSVC decision lookup
 
 The native packaged executable is checked against a known `track*` row and refuses a missing-options request without producing a report. The decision test exercises all 36 combinations of the four input enums. These tests verify the versioned lookup, not the accuracy of anyone’s declared inputs.
+
+## Saved CSAF VEX status summary
+
+The native smoke checks the counts from a synthetic saved advisory and verifies that no CVE, product, or publisher text appears in the result. Parser tests reject repeated products within one CVE, duplicate CVE rows, unsupported status keys, and malformed JSON without a partial report. These checks do not establish the applicability or authenticity of any declaration.

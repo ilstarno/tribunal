@@ -66,3 +66,5 @@ Keep OpenVEX inspection offline, bounded, and aggregate-only. Never use an unver
 Keep in-toto statement lint offline and structural. Never use its output as provenance, a signature result, an artifact match, or a release receipt.
 
 Keep SSVC decision lookup offline and version-pinned. Require explicit caller choices; never infer them from findings, advisory scores, or unverified records.
+
+Keep CSAF VEX inspection offline, bounded, and aggregate-only. Reject ambiguous per-CVE product statuses. Do not resolve product references or apply these declarations to findings.

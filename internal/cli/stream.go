@@ -48,3 +48,8 @@ const (
 	ssvcCISACoordinatorInputJSON    stream = "tribunal-ssvc-cisa-coordinator-input-json"
 	ssvcCISACoordinatorDecisionJSON stream = "tribunal-ssvc-cisa-coordinator-decision-json"
 )
+
+const (
+	csafVEXDocumentJSON stream = "csaf-vex-2.0-json"
+	csafVEXSnapshotJSON stream = "tribunal-csaf-vex-status-snapshot-json"
+)

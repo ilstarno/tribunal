@@ -110,6 +110,7 @@ func capabilities(out io.Writer) error {
 		{Name: inspectOpenVEX, Input: openVEXDocumentJSON, Output: openVEXSnapshotJSON},
 		{Name: lintInTotoStatement, Input: inTotoStatementJSON, Output: inTotoLintJSON},
 		{Name: ssvcCISACoordinator, Input: ssvcCISACoordinatorInputJSON, Output: ssvcCISACoordinatorDecisionJSON},
+		{Name: inspectCSAFVEX, Input: csafVEXDocumentJSON, Output: csafVEXSnapshotJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

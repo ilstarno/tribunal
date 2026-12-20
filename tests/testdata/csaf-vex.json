@@ -1,0 +1,112 @@
+{
+  "document": {
+    "category": "csaf_vex",
+    "csaf_version": "2.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "PRIVATE-PUBLISHER",
+      "namespace": "https://example.invalid"
+    },
+    "title": "PRIVATE-TITLE",
+    "tracking": {
+      "id": "PRIVATE-ADVISORY",
+      "initial_release_date": "2026-12-20T12:00:00Z",
+      "current_release_date": "2026-12-20T12:00:00Z",
+      "status": "final",
+      "version": "1",
+      "revision_history": [
+        {
+          "date": "2026-12-20T12:00:00Z",
+          "number": "1",
+          "summary": "Initial synthetic fixture."
+        }
+      ]
+    }
+  },
+  "product_tree": {
+    "full_product_names": [
+      {
+        "name": "Fixture A",
+        "product_id": "PRIVATE-A"
+      },
+      {
+        "name": "Fixture B",
+        "product_id": "PRIVATE-B"
+      },
+      {
+        "name": "Fixture C",
+        "product_id": "PRIVATE-C"
+      },
+      {
+        "name": "Fixture D",
+        "product_id": "PRIVATE-D"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2099-0101",
+      "product_status": {
+        "fixed": [
+          "PRIVATE-A"
+        ],
+        "known_affected": [
+          "PRIVATE-B"
+        ],
+        "known_not_affected": [
+          "PRIVATE-C"
+        ],
+        "under_investigation": [
+          "PRIVATE-D"
+        ]
+      },
+      "flags": [
+        {
+          "label": "component_not_present",
+          "product_ids": [
+            "PRIVATE-C"
+          ]
+        }
+      ],
+      "remediations": [
+        {
+          "category": "none_available",
+          "details": "PRIVATE-ACTION",
+          "product_ids": [
+            "PRIVATE-B"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "text": "PRIVATE-NOTE: synthetic evidence only."
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2099-0102",
+      "product_status": {
+        "known_not_affected": [
+          "PRIVATE-A",
+          "PRIVATE-B"
+        ]
+      },
+      "flags": [
+        {
+          "label": "component_not_present",
+          "product_ids": [
+            "PRIVATE-A",
+            "PRIVATE-B"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "text": "PRIVATE-NOTE: synthetic evidence only."
+        }
+      ]
+    }
+  ]
+}

@@ -158,6 +158,9 @@ jobs:
       - name: Fuzz SSVC input parser
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/ssvc -run '^$' -fuzz '^FuzzCISACoordinator$' -fuzztime 100x -parallel 2
+      - name: Fuzz CSAF VEX snapshot parser
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/csafvex -run '^$' -fuzz '^FuzzCSAFVEXSnapshot$' -fuzztime 100x -parallel 2
       - name: Fuzz semantic version matching
         if: matrix.target == 'linux-amd64'
         run: |
@@ -292,6 +295,25 @@ jobs:
           grep -Fq '"decision":"track*"' "$smoke/report.json"
           grep -Fq '"basis":"caller-declared"' "$smoke/report.json"
           if printf '%s' '{}' | "$bin" ssvc-cisa-coordinator > "$smoke/invalid.json"; then
+            exit 1
+          fi
+          test ! -s "$smoke/invalid.json"
+      - name: Verify native CSAF VEX snapshot
+        run: |
+          smoke=$(mktemp -d)
+          trap 'rm -rf "$smoke"' EXIT
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          "$bin" inspect-csaf-vex < tests/testdata/csaf-vex.json > "$smoke/report.json"
+          grep -Fq '"vulnerability_count":2' "$smoke/report.json"
+          grep -Fq '"fixed":1' "$smoke/report.json"
+          grep -Fq '"known_affected":1' "$smoke/report.json"
+          grep -Fq '"known_not_affected":3' "$smoke/report.json"
+          grep -Fq '"under_investigation":1' "$smoke/report.json"
+          grep -Fq '"verification":"unverified"' "$smoke/report.json"
+          if grep -Eq 'PRIVATE-|CVE-|example[.]invalid' "$smoke/report.json"; then
+            exit 1
+          fi
+          if printf '%s' '{}' | "$bin" inspect-csaf-vex > "$smoke/invalid.json"; then
             exit 1
           fi
           test ! -s "$smoke/invalid.json"

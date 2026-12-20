@@ -60,6 +60,12 @@ cmp report.json replayed.json</code></pre>
       <pre><code>tribunal capabilities</code></pre>
       <p>Use your tool's normal terminal permissions. Tribunal does not use its account credentials. The interactive review accepts one proposal on standard input and leaves the decision with you.</p>
     </section>
+    <section class="chapter" id="advisory">
+      <h2>Read a saved advisory</h2>
+      <p>Count declared product statuses in a local CSAF 2.0 VEX advisory without matching products or changing a finding.</p>
+      <pre><code>./tribunal inspect-csaf-vex &lt; advisory.json</code></pre>
+      <p>See the <a href="https://github.com/ilstarno/tribunal/blob/dev/README.md#inspect-a-saved-csaf-vex-document">supported input and limits</a>.</p>
+    </section>
     <section class="chapter" id="triage">
       <h2>Look up a triage decision</h2>
       <p>Supply four explicit choices to look up their decision in the pinned CISA Coordinator 2.0.3 table. The result does not verify those choices or authorize a release.</p>

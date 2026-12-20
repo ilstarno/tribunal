@@ -15,9 +15,10 @@ The review journal remains the record of what Tribunal observed. An adapter chan
 | ODC | None. | Use a separately versioned, explicit defect-classification contract. |
 | OSV | Import local advisory snapshots and match supported versions and ranges. | Preserve ecosystem, advisory identity and match basis. |
 | [CVE JSON 5.2](https://github.com/CVEProject/cve-schema/blob/v5.2.0/schema/CVE_Record_Format.json) | `inspect-cve-record` reports one local record’s identity and declared state. | No full-schema, authenticity, product-impact, or publication verification; keep CVE IDs separate from Tribunal case IDs. |
-| CSAF 2.0 | None. | Validate product identity and status references before mapping advisories. |
+| General CSAF 2.0 advisories | None. | Validate product identity and status references before mapping advisories. |
 | OpenVEX 0.2.0 | `inspect-openvex` counts declared statement statuses from one local document. | No trust, product applicability, suppression, or OpenVEX output. |
-| CSAF VEX / CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
+| CSAF 2.0 VEX | `inspect-csaf-vex` counts four declared product statuses across local CVE rows. | No product matching, issuer trust, finding suppression, or full profile validation. |
+| CycloneDX VEX | None. | Preserve product identity, scope, and evidence attribution. |
 | SSVC | `ssvc-cisa-coordinator` maps four explicit choices using the pinned [CISA Coordinator 2.0.3 table](https://github.com/CERTCC/SSVC/blob/d65fa668eb51c63a090b2b2c4dfa975338b2475a/data/csv/cisa/cisa_coordinator_2_0_3.csv). | No inferred choices, dispatch, release decision, or verification of the input claims. |
 | in-toto Statement v1 | `lint-in-toto-statement` checks a bounded local SHA-256 profile and reports the subject count. | No signed-envelope handling, artifact matching, issuance, signature verification, or trust assertion. |
 | SLSA provenance | None. | Match exact artifacts and producer identity; provenance does not equal a review pass. |

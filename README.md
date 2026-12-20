@@ -85,6 +85,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`lint-in-toto-statement`](#lint-a-local-in-toto-statement) | Checks the shape of one raw in-toto Statement v1. |
 | [`ssvc-cisa-coordinator`](#look-up-an-ssvc-triage-decision) | Looks up one decision for four operator-supplied options. |
 | [`inspect-openvex`](#inspect-a-saved-openvex-document) | Counts the declared statuses in one local OpenVEX document. |
+| [`inspect-csaf-vex`](#inspect-a-saved-csaf-vex-document) | Counts declared product statuses in one local CSAF 2.0 VEX advisory. |
 | [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
 | `replay-html` | Renders a completed journal as a self-contained HTML report. |
@@ -164,6 +165,16 @@ This command stays offline. It does not validate the entire CVE schema, verify p
 This command reads one [OpenVEX 0.2.0](https://github.com/openvex/spec/blob/7667061835da09300f913e26be10ee03c05e784d/OPENVEX-SPEC.md) JSON document. It counts each statement once as `not_affected`, `affected`, `fixed`, or `under_investigation`, regardless of how many products the statement names. Input is limited to 1 MiB, 48 nesting levels, 1,024 statements, and 256 products per statement.
 
 Tribunal checks selected required fields and marks the result `unverified`. It does not fetch the JSON-LD context, emit product identifiers or free text, verify the producer, or use the report to suppress findings or make release decisions.
+
+## Inspect a saved CSAF VEX document
+
+```sh
+./tribunal inspect-csaf-vex < advisory.json
+```
+
+This offline reader accepts a bounded subset of [CSAF 2.0 VEX](https://docs.oasis-open.org/csaf/csaf/v2.0/os/csaf-v2.0-os.html). It counts product IDs declared as `fixed`, `known_affected`, `known_not_affected`, or `under_investigation` across the supplied CVE rows. These are counts of status entries, not unique products across the document. Duplicate CVE rows, repeated product IDs within a CVE, and unsupported status keys are rejected. The limit is 2 MiB, 64 nesting levels, 1,024 CVE rows, and 256 product IDs per status list. Each product ID must be nonempty, at most 1,024 bytes, and free of surrounding whitespace and control or formatting characters.
+
+The report is marked `unverified` and does not echo IDs or advisory text. Tribunal does not validate the entire VEX profile, resolve the product tree, match artifacts, authenticate the publisher, or apply declarations to findings.
 
 ## Lint a local in-toto statement
 
