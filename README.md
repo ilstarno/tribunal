@@ -233,8 +233,11 @@ The internal release evaluator distinguishes a confirmed blocker from missing ev
 
 ```sh
 tribunal check-terraform-s3 aws_s3_bucket_public_access_block.example < plan.json
+tribunal check-terraform-alb-private aws_lb.origin < plan.json
 ```
 
 For one explicit AWS resource address in a complete Terraform JSON plan (format 1.2), Tribunal checks the four bucket-level public-access-block settings. Read the JSON status: `satisfied`, `violation`, or `indeterminate`. Exit 0 means the check returned a status, not that it passed. Terraform plan files can contain secrets; keep them local. Tribunal does not run Terraform, contact AWS, or confirm live bucket exposure.
+
+Use the load balancer check only for an Application Load Balancer that is meant to be private. It checks the planned scheme, not live reachability or whether an edge service is connected.
 
 The internal bridge can turn a saved plan into release evidence only with an independently trusted binding to its exact bytes and revision. The configuration command itself does not issue release receipts.

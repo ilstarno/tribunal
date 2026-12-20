@@ -28,3 +28,5 @@ Keep release eligibility separate from candidate counts. Only an independently v
 Keep saved infrastructure-plan checks offline and scoped to one explicit resource. Never emit raw plan values, treat unknown values as compliant, or promote a plan observation to trusted release evidence.
 
 Keep plan-to-release bindings behind independently trusted in-process callers. Never construct those bindings from a plan, command-line flags, or a report.
+
+Check explicitly designated private origins against their planned scheme. Keep scheme, edge attachment, and network reachability as separate observations.

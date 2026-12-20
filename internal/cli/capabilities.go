@@ -56,6 +56,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewScope, Arguments: []string{checkoutArg, journalArg}, Input: noInput, Output: reportJSON, Writes: []string{journalArg}},
 		{Name: projectInventory, Arguments: []string{manifestFormatArg}, Input: projectManifest, Output: projectInventoryJSON},
 		{Name: planS3, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: planPrivateALB, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: listCoverage, Input: noInput, Output: coverageCatalogJSON},
 		{Name: showBuildVersion, Input: noInput, Output: buildVersionJSON},
 		{Name: gateReview, Arguments: []string{candidateBudgetArg}, Input: journalNDJSON, Output: noOutput},
