@@ -53,6 +53,7 @@ const (
 )
 
 const (
+	terraformCoverageJSON     = "tribunal-terraform-coverage-json"
 	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
 	capacityLimitArg          = "max_units"
 	recoveryTraceJSON         = "tribunal-recovery-trace-json"
@@ -158,6 +159,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkCancellationCutoff, Input: cancellationTraceJSON, Output: cancellationResultJSON},
 		{Name: planLambdaURLIAM, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkFailureRecovery, Input: recoveryTraceJSON, Output: recoveryResultJSON},
+		{Name: terraformCoverage, Input: noInput, Output: terraformCoverageJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

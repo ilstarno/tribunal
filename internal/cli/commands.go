@@ -20,6 +20,7 @@ const checkAllocationCapacity command = "check-allocation-capacity"
 const checkApprovalIndependence command = "check-approval-independence"
 const checkRetryEffects command = "check-retry-effects"
 const checkWorkflowPolicy command = "check-workflow-policy"
+const terraformCoverage command = "terraform-coverage"
 const workflowCoverage command = "workflow-coverage"
 const workflowIntake command = "workflow-intake"
 const doctor command = "doctor"
@@ -142,7 +143,7 @@ const (
 		" | tribunal check-allocation-capacity MAX_UNITS < TRACE.json" +
 		" | tribunal check-cancellation-cutoff < TRACE.json" +
 		" | tribunal check-failure-recovery < TRACE.json" +
-		" | tribunal workflow-coverage" +
+		" | tribunal workflow-coverage | tribunal terraform-coverage" +
 		" | tribunal consult RULE PATH LINE" +
 		" | tribunal consult-schema" +
 		" | tribunal verify CHECKOUT JOURNAL < findings.json" +

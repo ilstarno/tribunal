@@ -113,3 +113,25 @@ check_lambda_url_status '{"authorization_type":"AWS_IAM"}' "$known_mask" satisfi
 check_lambda_url_status '{"authorization_type":"NONE"}' "$known_mask" violation
 check_lambda_url_status '{"authorization_type":"AWS_IAM"}' '{"authorization_type":true}' indeterminate
 check_lambda_url_status '{"authorization_type":"future-mode"}' "$known_mask" indeterminate
+
+s3_address='aws_s3_bucket_public_access_block.store[0]'
+s3_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_s3_bucket_public_access_block","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"block_public_acls":true,"ignore_public_acls":true,"block_public_policy":true,"restrict_public_buckets":%s},"after_unknown":%s}}]}'
+printf "$s3_format" "$s3_address" true "$known_mask" | check_plan_status check-terraform-s3 "$s3_address" aws-s3-bucket-public-access-block satisfied
+printf "$s3_format" "$s3_address" true '{"restrict_public_buckets":true}' | check_plan_status check-terraform-s3 "$s3_address" aws-s3-bucket-public-access-block indeterminate
+
+alb_address='aws_lb.private[0]'
+alb_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_lb","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"load_balancer_type":"application","internal":true},"after_unknown":%s}}]}'
+printf "$alb_format" "$alb_address" "$known_mask" | check_plan_status check-terraform-alb-private "$alb_address" aws-alb-internal-scheme satisfied
+printf "$alb_format" "$alb_address" '{"internal":true}' | check_plan_status check-terraform-alb-private "$alb_address" aws-alb-internal-scheme indeterminate
+
+storage_address='azurerm_storage_account.documents[0]'
+storage_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"azurerm_storage_account","provider_name":"registry.terraform.io/hashicorp/azurerm","change":{"actions":["update"],"after":{"public_network_access_enabled":false},"after_unknown":%s}}]}'
+printf "$storage_format" "$storage_address" "$known_mask" | check_plan_status check-terraform-azure-storage-network "$storage_address" azure-storage-public-network-disabled satisfied
+printf "$storage_format" "$storage_address" '{"public_network_access_enabled":true}' | check_plan_status check-terraform-azure-storage-network "$storage_address" azure-storage-public-network-disabled indeterminate
+
+catalog=$("$binary" terraform-coverage </dev/null)
+[[ "$catalog" == "$(printf 'unused input' | "$binary" terraform-coverage)" ]]
+for command in check-terraform-s3 check-terraform-alb-private check-terraform-azure-storage-network check-terraform-rds-private check-terraform-cloud-run-internal check-terraform-azure-key-vault-network check-terraform-sqs-managed-sse check-terraform-ec2-imdsv2 check-terraform-azure-web-app-https-only check-terraform-lambda-url-iam; do
+  [[ "$catalog" == *"\"command\":\"$command\""* ]]
+done
+[[ "$catalog" == *'"resource_type":"aws_eks_cluster"'* ]]

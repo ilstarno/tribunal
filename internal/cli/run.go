@@ -217,6 +217,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = ingest.SARIF(ctx, in, out)
+	case terraformCoverage:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = writeTerraformCoverage(ctx, out)
 	case workflowCoverage:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

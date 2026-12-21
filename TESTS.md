@@ -225,3 +225,10 @@ Tests distinguish restoration from accepted handoff, pre-failure evidence from
 post-failure recovery, and complete closure from a trace with missing evidence.
 The native command smoke checks a violation, one accepted handoff, and a
 partial trace. Post-closure events and a second failure are rejected.
+
+## Terraform coverage catalog
+
+The catalog is checked against capabilities and a fixed table of exact resource
+types and controls. The compiled Terraform smoke exercises every listed command
+with a known setting and an indeterminate one. Unreviewed examples cannot
+overlap implemented resource types or name executable checks.

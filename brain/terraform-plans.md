@@ -114,3 +114,11 @@ tribunal check-terraform-lambda-url-iam 'module.jobs.aws_lambda_function_url.rec
 When a Function URL is meant to require IAM authentication, select its managed `aws_lambda_function_url` address. Known `authorization_type: "AWS_IAM"` satisfies this setting; known `"NONE"` violates it. Missing, mistyped, masked, or unrecognized values are indeterminate. A Lambda function, permission resource, or another URL cannot supply the value.
 
 [The AWS provider v6.12.0 schema](https://github.com/hashicorp/terraform-provider-aws/blob/v6.12.0/internal/service/lambda/function_url.go#L42-L46) requires this enum. [AWS documents both modes and the role of resource policies](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html). `NONE` does not by itself establish anonymous access. The command does not evaluate IAM grants, invoke a URL, contact AWS, or make claims about deployed state.
+
+## List supported settings
+
+Run `tribunal terraform-coverage` to see the exact provider, resource type, applicable mode, settings, and command for each supported check. The catalog also names the compiled test script. It reads no plan, accounts, credentials, or network. The CLI does not need a provider SDK to read this catalog.
+
+The separate `unreviewed_examples` section lists selected resource types without a saved-plan check. It is not a complete inventory of provider services. A resource missing from the catalog has no advertised result. A listed check is not provider-wide support and cannot establish a live configuration. The privately designated ALB check covers application load balancers only, not network, gateway, or classic types.
+
+[The AWS service reference](https://docs.aws.amazon.com/general/latest/gr/aws-service-information.html) lists services independently of this catalog. It is not a list of implemented Tribunal checks.
