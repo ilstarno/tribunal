@@ -147,6 +147,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT`](#check-an-azure-storage-account) | Reads one Azure Storage account’s public network setting. |
 | [`check-terraform-s3 ADDRESS`](#check-a-saved-terraform-plan) | Reviews bucket public-access-block settings in a saved Terraform plan. |
 | [`check-terraform-alb-private ADDRESS`](#check-a-saved-terraform-plan) | Checks whether an explicitly selected load balancer is planned as private. |
+| [`check-terraform-rds-private ADDRESS`](#check-a-saved-terraform-plan) | Checks the planned public-access setting for one RDS DB instance. |
 | [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) | Checks the Azure Storage public network setting in a saved plan. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
@@ -401,14 +402,13 @@ The internal release evaluator distinguishes a confirmed blocker from missing ev
 ```sh
 tribunal check-terraform-s3 aws_s3_bucket_public_access_block.example < plan.json
 tribunal check-terraform-alb-private aws_lb.origin < plan.json
+tribunal check-terraform-rds-private aws_db_instance.orders < plan.json
 tribunal check-terraform-azure-storage-network azurerm_storage_account.example < plan.json
 ```
 
-For one explicit AWS resource address in a complete Terraform JSON plan (format 1.2), Tribunal checks the four bucket-level public-access-block settings. Read the JSON status: `satisfied`, `violation`, or `indeterminate`. Exit 0 means the check returned a status, not that it passed. Terraform plan files can contain secrets; keep them local. Tribunal does not run Terraform, contact AWS, or confirm live bucket exposure.
+Each command checks one explicit resource address in a complete Terraform JSON plan (format 1.2). Read the JSON status: `satisfied`, `violation`, or `indeterminate`. Exit 0 means the check returned a status, not that it passed. Terraform plan files can contain secrets; keep them local. Tribunal does not run Terraform, contact a provider, or confirm live reachability.
 
-Use the load balancer check only for an Application Load Balancer that is meant to be private. It checks the planned scheme, not live reachability or whether an edge service is connected.
-
-The Azure check reports whether the plan disables public network access using the AzureRM boolean field. The newer enum is outside this check and yields `indeterminate`. The check does not establish private endpoints, network exceptions, or live reachability.
+Use the load balancer check only for an Application Load Balancer that is meant to be private. It checks the planned scheme, not live reachability or whether an edge service is connected. Use [the RDS check](brain/terraform-plans.md#rds-instance-public-access) only for an instance meant to disable public access. The Azure check reports whether the plan disables public network access using the AzureRM boolean field. The newer enum is outside this check and yields `indeterminate`. The check does not establish private endpoints, network exceptions, or live reachability.
 
 The internal bridge can turn a saved plan into release evidence only with an independently trusted binding to its exact bytes and revision. The configuration command itself does not issue release receipts.
 

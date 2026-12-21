@@ -27,7 +27,7 @@ Keep business rules separate from the technology that implements them. Require e
 
 Keep release eligibility separate from candidate counts. Only an independently validated local evidence producer may supply the internal evaluator with receipts. Never pass scanner output or caller-asserted verification flags directly to that evaluator.
 
-Keep saved infrastructure-plan checks offline and scoped to one explicit resource. Never emit raw plan values, treat unknown values as compliant, or promote a plan observation to trusted release evidence.
+Keep saved infrastructure-plan checks offline and scoped to one explicit resource. Check the declared setting only; keep an RDS instance separate from a cluster and never infer effective access from a plan. Never emit raw plan values, treat unknown values as compliant, or promote a plan observation to trusted release evidence.
 
 Keep plan-to-release bindings behind independently trusted in-process callers. Never construct those bindings from a plan, command-line flags, or a report.
 

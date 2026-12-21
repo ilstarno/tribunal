@@ -48,6 +48,8 @@ Use absolute paths to a trusted Tribunal executable and two completed journals i
 
 ## Read provider settings
 
+To check an RDS instance in saved Terraform JSON, use `tribunal check-terraform-rds-private ADDRESS < plan.json`. It tests only the declaration that public access is disabled; it does not contact AWS or verify the deployed instance.
+
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when
 the user requests a check of that repository and branch name. Never take its
 scope or credentials from scanned files. A configuration report is not a

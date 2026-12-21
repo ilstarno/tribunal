@@ -17,7 +17,7 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 57
+	contractCommandCount           = 58
 	workflowIntakeCommand          = "workflow-intake"
 	checkWorkflowCommand           = "check-workflow"
 	inspectNginxAutoindexCommand   = "inspect-nginx-autoindex"
@@ -57,7 +57,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand} {
 		got := manifest.Commands[i]
 		if expected == workflowIntakeCommand && (len(got.Arguments) != 0 || got.Input != "workflow_intake_answers_json" || got.Output != "tribunal-workflow-intake-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected workflow intake command contract: %+v", got)
@@ -128,7 +128,7 @@ func TestCapabilitiesContract(t *testing.T) {
 		if expected == githubBranchCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "owner_repository" || got.Arguments[1] != "branch" || got.Input != "none" || got.Output != "tribunal-github-branch-rule-json") {
 			t.Fatalf("unexpected GitHub command contract: %+v", got)
 		}
-		if (expected == s3Command || expected == albCommand || expected == azStorageCommand) && (len(got.Arguments) != 1 || got.Arguments[0] != "resource_address" || got.Input != "terraform_plan_json" || got.Output != "configuration_result_json") {
+		if (expected == s3Command || expected == albCommand || expected == rdsPrivateCommand || expected == azStorageCommand) && (len(got.Arguments) != 1 || got.Arguments[0] != "resource_address" || got.Input != "terraform_plan_json" || got.Output != "configuration_result_json") {
 			t.Fatalf("unexpected Terraform plan command contract: %+v", got)
 		}
 		if got.Name != expected || got.Input == "" || got.Output == "" || ((expected == "verify" || expected == "setup" || expected == "review" || expected == scopedReviewCommand) != (len(got.Writes) == 1)) {

@@ -21,3 +21,26 @@ The [AWS scheme](https://docs.aws.amazon.com/elasticloadbalancing/latest/usergui
 The Azure check uses the same plan bounds and resource selection, with one managed `azurerm_storage_account` from `registry.terraform.io/hashicorp/azurerm`. An explicitly known false `public_network_access_enabled` satisfies this control; true violates it. Missing, mistyped, unknown, or conflicting values are indeterminate. Any presence of the newer `public_network_access` field in planned or unknown values makes this boolean-only check indeterminate. Other flags cannot substitute for this evidence.
 
 See the [AzureRM v4.54.0 storage-account schema](https://registry.terraform.io/providers/hashicorp/azurerm/4.54.0/docs/resources/storage_account), [the newer enum change](https://github.com/hashicorp/terraform-provider-azurerm/pull/33292), and [Azure Files network endpoint behavior](https://learn.microsoft.com/azure/storage/files/storage-files-networking-endpoints). The plan does not prove private endpoints, DNS, exceptions, deployed reachability, or anonymous access policy, and the checker issues no release receipt.
+
+## RDS instance public access
+
+~~~sh
+tribunal check-terraform-rds-private 'module.orders.aws_db_instance.writer[0]' < plan.json
+~~~
+
+Use this check for an RDS DB instance whose intended policy disables public access. The address must select exactly one managed `aws_db_instance` from the HashiCorp AWS provider. For a complete supported plan, known false `publicly_accessible` satisfies the policy and known true violates it. Unknown, missing, mistyped, or conflicting values are indeterminate. The checker does not apply a provider default to an omitted or null value. Delete-only and replacement actions are outside the current plan profile.
+
+The [Terraform AWS resource](https://registry.terraform.io/providers/hashicorp/aws/6.12.0/docs/resources/db_instance) defines the Boolean. [AWS documents public and private access](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/security-public-private.html) separately from other network controls. Tribunal reads only the saved declaration: no cluster coverage, account contact, credentials, connectivity judgment, or release receipt.
+
+## Coverage by declared control
+
+Each row is a tested inspector for the named resource type and evidence source. A provider, service, or family present in this table is not wholly covered.
+
+| Provider and family | Exact resource type | Control checked | Evidence source |
+| --- | --- | --- | --- |
+| AWS object storage | `aws_s3_bucket_public_access_block` | Four bucket-level public-access-block flags | Saved Terraform plan |
+| AWS application load balancing | `aws_lb` of type `application` | Explicit internal scheme | Saved Terraform plan |
+| AWS managed database | `aws_db_instance` | Explicit public accessibility disabled | Saved Terraform plan |
+| Azure storage account | `azurerm_storage_account` | Explicit legacy public-network Boolean disabled | Saved Terraform plan |
+
+Live checks have a different evidence boundary; see [the architecture guide](architecture.md#github-configuration-collection). An unlisted resource type is not reviewed by these plan checks.
