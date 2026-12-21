@@ -152,3 +152,12 @@ history; one effect in partial history stays inconclusive, and no observations
 never pass. Fixtures exercise observation and label bounds, invalid and ambiguous
 JSON, cancellation and absence of raw labels in reports. The focused fuzz test
 checks that rejected inputs never emit output and report counts stay consistent.
+
+## Azure Key Vault plans
+
+A known false vault network flag satisfies the declared control even when the
+fixture includes trusted-service bypass. A known true flag violates the policy
+even with firewall default deny. Tests exercise omitted and masked values,
+neighboring resources, exact provider and resource scope, replacement actions,
+and malformed JSON. Compiled smoke tests preserve the three decision states
+and do not return private plan fields.

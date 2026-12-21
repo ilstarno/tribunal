@@ -138,6 +138,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkWorkflowPolicy, Arguments: []string{workflowPolicyIDArg, workflowPolicyRevisionArg}, Input: workflowPolicyRequestJSON, Output: workflowPolicyResultJSON},
 		{Name: planCloudRunIngress, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkRetryEffects, Arguments: []string{}, Input: retryEffectsTraceJSON, Output: retryEffectsResultJSON},
+		{Name: planAzureKeyVault, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

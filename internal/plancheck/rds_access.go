@@ -23,24 +23,6 @@ func WriteRDSAccess(ctx context.Context, address string, in io.Reader, out io.Wr
 	if err != nil {
 		return err
 	}
-	return json.MarshalWrite(out, result{Version: reportVersion, Control: rdsAccessControl, Status: evaluateRDSAccess(p, address)})
-}
-
-func evaluateRDSAccess(p plan, address string) status {
 	selected := selectResource(p, address, awsProvider, rdsInstanceType)
-	if selected == nil {
-		return indeterminate
-	}
-	values, unknowns, ok := changeFields(selected.Change)
-	if !ok || len(unknowns[rdsPublicAccess]) != 0 {
-		return indeterminate
-	}
-	switch values[rdsPublicAccess].Kind() {
-	case falseKind:
-		return satisfied
-	case trueKind:
-		return violation
-	default:
-		return indeterminate
-	}
+	return json.MarshalWrite(out, result{Version: reportVersion, Control: rdsAccessControl, Status: disabledBoolean(selected, rdsPublicAccess)})
 }

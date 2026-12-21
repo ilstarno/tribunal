@@ -10,10 +10,8 @@ import (
 )
 
 const (
-	azureProvider       = "registry.terraform.io/hashicorp/azurerm"
 	azureStorageType    = "azurerm_storage_account"
 	azureNetworkControl = "azure-storage-public-network-disabled"
-	azureNetworkLegacy  = "public_network_access_enabled"
 	azureNetworkMode    = "public_network_access"
 )
 
@@ -34,10 +32,10 @@ func evaluateAzureStorageNetwork(p plan, address string) status {
 		return indeterminate
 	}
 	values, unknowns, ok := changeFields(candidate.Change)
-	if !ok || len(unknowns[azureNetworkLegacy]) != 0 || len(values[azureNetworkMode]) != 0 || len(unknowns[azureNetworkMode]) != 0 {
+	if !ok || len(unknowns[azurePublicNetworkEnabled]) != 0 || len(values[azureNetworkMode]) != 0 || len(unknowns[azureNetworkMode]) != 0 {
 		return indeterminate
 	}
-	switch values[azureNetworkLegacy].Kind() {
+	switch values[azurePublicNetworkEnabled].Kind() {
 	case falseKind:
 		return satisfied
 	case trueKind:

@@ -17,7 +17,8 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 61
+	contractCommandCount           = 62
+	azureKeyVaultPlanCommand       = "check-terraform-azure-key-vault-network"
 	checkRetryEffectsCommand       = "check-retry-effects"
 	workflowIntakeCommand          = "workflow-intake"
 	checkWorkflowCommand           = "check-workflow"
@@ -59,7 +60,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand} {
 		got := manifest.Commands[i]
 		if expected == checkRetryEffectsCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-retry-effects-trace-json" ||
 			got.Output != "tribunal-retry-effects-result-json" || len(got.Writes) != 0) {

@@ -43,3 +43,17 @@ check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_ONLY "$known_mask" satisfied
 check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER "$known_mask" violation
 check_cloud_run_status INGRESS_TRAFFIC_ALL "$known_mask" violation
 check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_ONLY "$cloud_run_unknown_mask" indeterminate
+
+vault_address='module.secrets.azurerm_key_vault.service[0]'
+vault_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"azurerm_key_vault","provider_name":"registry.terraform.io/hashicorp/azurerm","change":{"actions":["update"],"after":{"public_network_access_enabled":%s,"network_acls":[{"bypass":"AzureServices","default_action":"Deny"}]},"after_unknown":%s}}]}'
+vault_unknown_mask='{"public_network_access_enabled":true}'
+
+check_vault_status() {
+  printf "$vault_format" "$vault_address" "$1" "$2" |
+    check_plan_status check-terraform-azure-key-vault-network "$vault_address" azure-key-vault-public-network-disabled "$3"
+}
+
+check_vault_status false "$known_mask" satisfied
+check_vault_status true "$known_mask" violation
+check_vault_status false "$vault_unknown_mask" indeterminate
+check_vault_status null "$known_mask" indeterminate

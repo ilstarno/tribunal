@@ -46,6 +46,16 @@ Use this control for a Cloud Run v2 service whose intended policy is internal-on
 
 The [Google provider v7.27.0 schema](https://registry.terraform.io/providers/hashicorp/google/7.27.0/docs/resources/cloud_run_v2_service) defines the values. [Google Cloud documents what counts as internal](https://docs.cloud.google.com/run/docs/securing/ingress) and when the load-balancer mode admits traffic from an external Application Load Balancer. Tribunal interprets a saved declaration only. It does not look up a running service, evaluate invoker IAM, verify network paths, or issue release receipts.
 
+## Azure Key Vault public network setting
+
+~~~sh
+tribunal check-terraform-azure-key-vault-network 'module.secrets.azurerm_key_vault.service[0]' < plan.json
+~~~
+
+Choose this policy when the selected managed `azurerm_key_vault` should have its public network setting disabled. In a complete supported plan, a known Boolean false in `public_network_access_enabled` satisfies the policy; true violates it. Missing, null, mistyped, and marked-unknown values are indeterminate. A firewall rule is not a substitute for this setting. The control applies to the vault resource, not its keys, secrets, or data sources.
+
+The [AzureRM v4.55.0 resource schema](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.55.0/internal/services/keyvault/key_vault_resource.go#L178-L182) defines the Boolean. Tribunal does not infer the provider default. [Azure documents that trusted-service bypass can continue when public network access is disabled](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security). The report does not establish private endpoint use, firewall or perimeter policy, IAM, effective access, or release eligibility.
+
 ## Coverage by declared control
 
 Each row is a tested inspector for the named resource type and evidence source. A provider, service, or family present in this table is not wholly covered.
@@ -56,6 +66,7 @@ Each row is a tested inspector for the named resource type and evidence source. 
 | AWS application load balancing | `aws_lb` of type `application` | Explicit internal scheme | Saved Terraform plan |
 | AWS managed database | `aws_db_instance` | Explicit public accessibility disabled | Saved Terraform plan |
 | Azure storage account | `azurerm_storage_account` | Explicit legacy public-network Boolean disabled | Saved Terraform plan |
+| Azure secrets management | `azurerm_key_vault` | Explicit public-network Boolean disabled | Saved Terraform plan |
 | Google Cloud serverless | `google_cloud_run_v2_service` | Explicit internal-only ingress | Saved Terraform plan |
 
 Live checks have a different evidence boundary; see [the architecture guide](architecture.md#github-configuration-collection). An unlisted resource type is not reviewed by these plan checks.

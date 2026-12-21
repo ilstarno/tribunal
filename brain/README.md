@@ -15,7 +15,7 @@ Tribunal is a local, report-only security review harness. A review records a fin
 | [Authorization proof](policy-proof.md) | Checking finite policy rules and interpreting a counterexample. |
 | [Business logic](business-logic.md) | Choosing rules from operator answers and evaluating workflow order and retry effects. |
 | [Release decisions](release-decisions.md) | Evaluating revision-bound evidence separately from candidate counts. |
-| [Terraform plan checks](terraform-plans.md) | Interpreting offline S3, private ALB, and Azure Storage plan checks. |
+| [Terraform plan checks](terraform-plans.md) | Interpreting cloud control results from saved Terraform plans. |
 | [Review comparison](architecture.md#review-comparison) | Comparing recorded coordinates without repeating scans. |
 | [HAProxy stats sockets](architecture.md#haproxy-stats-socket-fragments) | Reviewing Unix stats socket declarations without opening sockets. |
 | [NGINX fragments](architecture.md#nginx-location-fragments) | Reading one explicit directory-listing declaration offline. |

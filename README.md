@@ -149,7 +149,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`check-terraform-alb-private ADDRESS`](#check-a-saved-terraform-plan) | Checks whether an explicitly selected load balancer is planned as private. |
 | [`check-terraform-rds-private ADDRESS`](#check-a-saved-terraform-plan) | Checks the planned public-access setting for one RDS DB instance. |
 | [`check-terraform-cloud-run-internal ADDRESS`](brain/terraform-plans.md#cloud-run-service-ingress) | Checks the planned internal-only ingress setting for one Cloud Run v2 service. |
-| [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) | Checks the Azure Storage public network setting in a saved plan. |
+| [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) / [`check-terraform-azure-key-vault-network ADDRESS`](brain/terraform-plans.md#azure-key-vault-public-network-setting) | Checks the public network setting in a saved plan for one storage account or vault. |
 
 The JSON case export and the HTML report share case IDs. An ID follows the rule, relative path, and line across repeated reviews. It changes if the finding moves and does not identify a checkout or prove a fix.
 
