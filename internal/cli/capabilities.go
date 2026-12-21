@@ -53,6 +53,9 @@ const (
 )
 
 const (
+	lambdaExpectedARN         = "expected_function_arn"
+	lambdaURLConfigJSON       = "aws-lambda-get-function-url-config-json"
+	lambdaSnapshotResultJSON  = "tribunal-lambda-url-configuration-result-json"
 	terraformCoverageJSON     = "tribunal-terraform-coverage-json"
 	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
 	capacityLimitArg          = "max_units"
@@ -160,6 +163,7 @@ func capabilities(out io.Writer) error {
 		{Name: planLambdaURLIAM, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkFailureRecovery, Input: recoveryTraceJSON, Output: recoveryResultJSON},
 		{Name: terraformCoverage, Input: noInput, Output: terraformCoverageJSON},
+		{Name: checkLambdaURLSnapshot, Arguments: []string{lambdaExpectedARN}, Input: lambdaURLConfigJSON, Output: lambdaSnapshotResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

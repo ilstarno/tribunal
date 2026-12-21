@@ -232,3 +232,10 @@ The catalog is checked against capabilities and a fixed table of exact resource
 types and controls. The compiled Terraform smoke exercises every listed command
 with a known setting and an indeterminate one. Unreviewed examples cannot
 overlap implemented resource types or name executable checks.
+
+## Lambda Function URL configuration snapshots
+
+Fixtures verify mode parity with the saved-plan check and exact ARN scope,
+including aliases. Invalid, oversized, or mismatched responses produce no
+report. The compiled smoke checks both modes and indeterminate evidence without
+running the AWS CLI or connecting to AWS.

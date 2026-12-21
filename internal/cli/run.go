@@ -22,6 +22,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/ingest"
 	"github.com/ilstarno/tribunal/internal/intotostatement"
 	"github.com/ilstarno/tribunal/internal/kubesnapshot"
+	"github.com/ilstarno/tribunal/internal/lambdaurl"
 	"github.com/ilstarno/tribunal/internal/nginxsnapshot"
 	"github.com/ilstarno/tribunal/internal/openvex"
 	"github.com/ilstarno/tribunal/internal/operator"
@@ -133,6 +134,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = plancheck.WriteSQSEncryption(ctx, args[1], in, out)
+	case checkLambdaURLSnapshot:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = lambdaurl.CheckSnapshot(ctx, args[1], in, out)
 	case planLambdaURLIAM:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

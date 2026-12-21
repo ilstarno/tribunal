@@ -7,16 +7,14 @@ import (
 	"context"
 	"encoding/json/v2"
 	"io"
+
+	"github.com/ilstarno/tribunal/internal/lambdaurl"
 )
 
-type lambdaURLAuth string
-
 const (
-	lambdaURLType                     = "aws_lambda_function_url"
-	lambdaURLIAMControl               = "aws-lambda-url-iam-required"
-	lambdaURLAuthField                = "authorization_type"
-	lambdaURLAuthIAM    lambdaURLAuth = "AWS_IAM"
-	lambdaURLAuthNone   lambdaURLAuth = "NONE"
+	lambdaURLType       = "aws_lambda_function_url"
+	lambdaURLIAMControl = lambdaurl.Control
+	lambdaURLAuthField  = "authorization_type"
 )
 
 func WriteLambdaURLIAM(ctx context.Context, address string, in io.Reader, out io.Writer) error {
@@ -38,12 +36,5 @@ func evaluateLambdaURLIAM(selected *resourceChange) status {
 	if !ok {
 		return indeterminate
 	}
-	switch lambdaURLAuth(value) {
-	case lambdaURLAuthIAM:
-		return satisfied
-	case lambdaURLAuthNone:
-		return violation
-	default:
-		return indeterminate
-	}
+	return status(lambdaurl.AssessAuth(value))
 }

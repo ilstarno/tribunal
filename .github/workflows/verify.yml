@@ -298,7 +298,7 @@ jobs:
             bash .github/scripts/verify-review-comparison.sh "$bin"
           fi
       - name: Verify native workflow logic and saved plans
-        run: bash .github/scripts/verify-workflow-logic.sh "./out/tribunal${TRIBUNAL_SUFFIX}" && bash .github/scripts/verify-terraform-plans.sh "./out/tribunal${TRIBUNAL_SUFFIX}"
+        run: bash .github/scripts/verify-workflow-logic.sh "./out/tribunal${TRIBUNAL_SUFFIX}" && bash .github/scripts/verify-terraform-plans.sh "./out/tribunal${TRIBUNAL_SUFFIX}" && bash .github/scripts/verify-lambda-snapshot.sh "./out/tribunal${TRIBUNAL_SUFFIX}"
       - name: Verify native GitLab Code Quality export
         run: |
           smoke=$(mktemp -d)

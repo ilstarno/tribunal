@@ -122,3 +122,13 @@ Run `tribunal terraform-coverage` to see the exact provider, resource type, appl
 The separate `unreviewed_examples` section lists selected resource types without a saved-plan check. It is not a complete inventory of provider services. A resource missing from the catalog has no advertised result. A listed check is not provider-wide support and cannot establish a live configuration. The privately designated ALB check covers application load balancers only, not network, gateway, or classic types.
 
 [The AWS service reference](https://docs.aws.amazon.com/general/latest/gr/aws-service-information.html) lists services independently of this catalog. It is not a list of implemented Tribunal checks.
+
+## Read a saved Lambda Function URL configuration
+
+```sh
+tribunal check-aws-lambda-url-config 'arn:aws:lambda:us-east-1:123456789012:function:reconcile:production' < config.json
+```
+
+Supply the JSON from an independently obtained [AWS GetFunctionUrlConfig response](https://docs.aws.amazon.com/lambda/latest/api/API_GetFunctionUrlConfig.html). Tribunal checks the exact `FunctionArn`, including any alias, before applying the same `AWS_IAM` / `NONE` decision as the saved-plan command. A missing or unrecognized auth mode is indeterminate. A different ARN or invalid input produces no report.
+
+A saved response is distinct from a Terraform declaration, but this command does not authenticate the response, establish its freshness, evaluate effective IAM, or invoke the URL. It takes up to 64 KiB on standard input, includes neither ARN nor URL in its report, and never reads AWS credentials. Use the Terraform command for planned configuration and this one for the supplied provider-side observation.
