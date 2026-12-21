@@ -82,3 +82,10 @@ if sed 's/"reservation-b"/null/' "$retry_example" |
   exit 1
 fi
 test ! -s "$smoke/invalid-effect"
+
+"$binary" workflow-coverage </dev/null > "$smoke/coverage"
+printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
+cmp "$smoke/coverage" "$smoke/coverage-again"
+grep -Fq '"trace_check_families":2,"not_implemented_families":15,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
+grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"

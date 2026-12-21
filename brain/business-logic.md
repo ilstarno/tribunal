@@ -55,6 +55,16 @@ The families apply across languages and environments. Each capability records th
 
 New proposals start disabled. A local model or another review client can suggest a rule or refine its scope, but cannot supply trusted evidence or change active policy. A candidate needs a stable identity, provenance, an applicability contract, a violation fixture, a nearby valid case, and an incomplete-evidence case. Review changes before enabling them, version the active policy, and preserve the policy revision used for old results. Judge proposals by measured false alarms, demonstrated missed cases, and the evidence that could actually be collected.
 
+## Read the coverage catalog
+
+~~~sh
+./tribunal workflow-coverage
+~~~
+
+The versioned JSON lists each family once. `trace-check` rows name the executable check, its supplied-trace evidence, and a repository example. `not-implemented` rows have no command or example in this catalog. The counts describe implemented workflow families, not rules per language. Intake questions, alternative entry points to the same evaluator, draft rules, and internal release evaluation do not increase the count.
+
+The catalog reads no input and does not open its example paths. It does not collect source evidence, choose rules for a project, inspect a deployment, or judge a case. The file paths identify examples shipped in the source repository.
+
 ## Check ordered prerequisites
 
 ~~~sh

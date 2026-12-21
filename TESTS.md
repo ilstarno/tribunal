@@ -161,3 +161,11 @@ even with firewall default deny. Tests exercise omitted and masked values,
 neighboring resources, exact provider and resource scope, replacement actions,
 and malformed JSON. Compiled smoke tests preserve the three decision states
 and do not return private plan fields.
+
+## Workflow coverage
+
+The v1 catalog is checked against all documented family IDs, its command
+manifest, and the existing ordering and retry examples. Each credited family
+must demonstrate a violation, a nearby valid result, and an incomplete case
+through its command. Unimplemented families advertise no executable check.
+The compiled native smoke verifies deterministic output and the evidence boundary.

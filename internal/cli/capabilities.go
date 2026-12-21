@@ -53,6 +53,7 @@ const (
 )
 
 const (
+	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
 	retryEffectsTraceJSON     = "tribunal-retry-effects-trace-json"
 	retryEffectsResultJSON    = "tribunal-retry-effects-result-json"
 	workflowPolicyRequestJSON = "tribunal-workflow-policy-request-json"
@@ -139,6 +140,7 @@ func capabilities(out io.Writer) error {
 		{Name: planCloudRunIngress, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkRetryEffects, Arguments: []string{}, Input: retryEffectsTraceJSON, Output: retryEffectsResultJSON},
 		{Name: planAzureKeyVault, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: workflowCoverage, Input: noInput, Output: workflowCoverageJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }
