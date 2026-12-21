@@ -47,6 +47,8 @@ const (
 	candidateBudgetArg      = "max_candidates"
 	deltaBudgetArg          = "max_current_only"
 	workflowTraceJSON       = "workflow_trace_json"
+	workflowAnswersJSON     = "workflow_intake_answers_json"
+	workflowQuestionJSON    = "tribunal-workflow-intake-json"
 	workflowResultJSON      = "tribunal-workflow-result-json"
 )
 
@@ -72,6 +74,7 @@ func capabilities(out io.Writer) error {
 		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
 		{Name: provePolicy, Input: policyModelJSON, Output: policyCertificateJSON},
 		{Name: checkWorkflow, Input: workflowTraceJSON, Output: workflowResultJSON},
+		{Name: workflowIntake, Input: workflowAnswersJSON, Output: workflowQuestionJSON},
 		{Name: doctor, Arguments: []string{checkoutArg}, Input: noInput, Output: diagnosticJSON},
 		{Name: guide, Input: noInput, Output: markdown},
 		{Name: setup, Arguments: []string{installAgents, checkoutArg, clientArg}, Input: noInput, Output: filename, Writes: []string{guideArg}},

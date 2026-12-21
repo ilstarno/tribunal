@@ -27,3 +27,17 @@ if sed 's/"sequence": 2/"sequence": 1/' "$example" |
   exit 1
 fi
 test ! -s "$smoke/rejected"
+
+printf '%s' '{"version":1,"answers":[]}' |
+  "$binary" workflow-intake > "$smoke/first-question"
+grep -Fq '"id":"consequences"' "$smoke/first-question"
+
+"$binary" workflow-intake < examples/workflow-intake.json > "$smoke/next-question"
+grep -Fq '"unknown":["authority"]' "$smoke/next-question"
+grep -Fq '"id":"lifecycle"' "$smoke/next-question"
+
+if printf '%s' '{"version":1,"answers":[{"question":"authority","state":"unknown","choices":["owner-only"]}]}' |
+    "$binary" workflow-intake > "$smoke/invalid-intake"; then
+  exit 1
+fi
+test ! -s "$smoke/invalid-intake"

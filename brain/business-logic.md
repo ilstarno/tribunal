@@ -14,6 +14,21 @@ A technical check asks whether a guard exists. A business-logic review asks whet
 
 Record answers as scoped policy and keep unanswered questions open. Discovery from manifests can suggest stacks or entry points; it cannot answer policy questions or prove that a check ran.
 
+### Run the intake
+
+~~~sh
+printf '%s' '{"version":1,"answers":[]}' | ./tribunal workflow-intake
+./tribunal workflow-intake < examples/workflow-intake.json
+~~~
+
+For each action under review, keep one local JSON answer document. The [answer schema](../schemas/workflow/intake-v1.schema.json) defines its shape; the command also checks question uniqueness and the exact choice catalog. Tribunal returns the next unanswered question and its allowed choices in a fixed order. Add an answer using the question ID and one of these states:
+
+- `selected`: supply one or more distinct values from the returned `options`.
+- `unknown`: supply no choices. This advances the questions but remains in `unknown` until corrected.
+- `not-applicable`: supply no choices, and use only when the question explicitly permits it.
+
+The report stays `answering` while a question remains. If all seven were answered but any are unknown, it returns `needs-input` with no next question. `recorded` means all questions have a non-unknown declaration, not that the system was examined or any rule passed. The example leaves authority unknown and asks about the action lifecycle next. The tool reads at most 16 KiB, rejects unknown or duplicate fields and non-catalog choices, and does not write a file, contact a model, or select active rules. Exit 0 means the report was produced; malformed input exits 1 with no report.
+
 ## Defensive rule families
 
 | ID | Rule | Evidence to request |

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal workflow intake answers v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "answers"],
+  "properties": {
+    "version": {"const": 1},
+    "answers": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {"$ref": "#/$defs/answer"}
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "state"],
+      "properties": {
+        "question": {"enum": ["consequences", "actions", "authority", "lifecycle", "entry-points", "evidence", "failure-modes"]},
+        "state": {"enum": ["selected", "unknown", "not-applicable"]},
+        "choices": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 8,
+          "items": {"type": "string", "minLength": 1, "maxLength": 64}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "selected"}}},
+          "then": {"required": ["choices"], "properties": {"choices": {"minItems": 1}}},
+          "else": {"properties": {"choices": {"maxItems": 0}}}
+        },
+        {
+          "if": {"properties": {"state": {"const": "not-applicable"}}},
+          "then": {"properties": {"question": {"enum": ["authority", "lifecycle", "failure-modes"]}}}
+        }
+      ]
+    }
+  }
+}

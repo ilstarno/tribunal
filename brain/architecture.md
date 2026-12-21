@@ -64,6 +64,8 @@ The manual CI example binds its two local checkouts to the full commit IDs suppl
 
 ## Workflow logic
 
+`workflow-intake` supplies fixed questions and accepts bounded, typed selections for one action. It reports open questions and explicit unknowns without collecting free-text answers or taking a security decision.
+
 `check-workflow` validates one explicit, bounded trace before evaluating ordered, typed prerequisites. It indexes rules by target and records earlier observations without reordering them. The [contract](business-logic.md#check-ordered-prerequisites) keeps the declared trace and its judgment separate from independently authenticated release evidence.
 
 ## Dependency advisories

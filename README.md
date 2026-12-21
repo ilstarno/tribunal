@@ -357,7 +357,7 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 
 ## Check authorization and workflow logic
 
-`tribunal prove-policy < examples/authorization.json` compares the required and modeled permission rules for every role, action, and tenant relationship in the file. It produces a model-bound result or names a mismatching decision. See [what the proof covers](brain/policy-proof.md). Use `tribunal check-workflow < examples/workflow-trace.json` to check whether recorded actions met their prerequisites. See [business-logic reviews](brain/business-logic.md) for intake questions and the evidence contract.
+`tribunal prove-policy < examples/authorization.json` compares the required and modeled permission rules for every role, action, and tenant relationship in the file. It produces a model-bound result or names a mismatching decision. See [what the proof covers](brain/policy-proof.md). Start with the [workflow intake](brain/business-logic.md#run-the-intake). Then use `tribunal check-workflow < examples/workflow-trace.json` to check whether recorded actions met their prerequisites. See [business-logic reviews](brain/business-logic.md) for intake questions and the evidence contract.
 
 ## Check GitHub branch rules
 

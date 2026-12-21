@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "answers": [
+    {"question": "consequences", "state": "selected", "choices": ["financial-loss", "incorrect-record"]},
+    {"question": "actions", "state": "selected", "choices": ["allocate-resource", "change-state"]},
+    {"question": "authority", "state": "unknown"}
+  ]
+}
