@@ -105,10 +105,33 @@ if sed 's/"event": "approved"/"event": "requested"/' "$approval_example" |
 fi
 test ! -s "$smoke/duplicate-request"
 
+capacity_example='examples/capacity-trace.json'
+"$binary" check-allocation-capacity 10 < "$capacity_example" > "$smoke/over-capacity"
+grep -Fq '"outcome":"violation"' "$smoke/over-capacity"
+grep -Fq '"first_violation_sequence":2' "$smoke/over-capacity"
+grep -Fq '"max_units":"10"' "$smoke/over-capacity"
+if grep -Fq '"used_units"' "$smoke/over-capacity"; then
+  exit 1
+fi
+
+sed 's/"used_units": 11/"used_units": 10/' "$capacity_example" |
+  "$binary" check-allocation-capacity 10 > "$smoke/at-capacity"
+grep -Fq '"outcome":"satisfied-in-trace"' "$smoke/at-capacity"
+
+sed 's/"used_units": 11/"used_units": null/' "$capacity_example" |
+  "$binary" check-allocation-capacity 10 > "$smoke/unknown-capacity"
+grep -Fq '"outcome":"inconclusive"' "$smoke/unknown-capacity"
+
+if "$binary" check-allocation-capacity 010 < "$capacity_example" > "$smoke/invalid-capacity"; then
+  exit 1
+fi
+test ! -s "$smoke/invalid-capacity"
+
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":3,"not_implemented_families":14,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":4,"not_implemented_families":13,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"
+grep -Fq '"status":"trace-check","command":"check-allocation-capacity","evidence":"supplied-trace","example":"examples/capacity-trace.json"' "$smoke/coverage"

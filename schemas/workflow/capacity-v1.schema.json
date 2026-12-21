@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal allocated capacity observations v1",
+  "description": "Point-in-time allocated totals for one caller-selected pool in the same unit as the separate constant limit. Tribunal enforces sequence order and complete-history contiguity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "history", "observations"],
+  "properties": {
+    "version": {"const": 1},
+    "history": {"enum": ["complete-from-start", "partial"]},
+    "observations": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+          "used_units": {"type": ["integer", "null"], "minimum": 0, "maximum": 18446744073709551615}
+        }
+      }
+    }
+  }
+}

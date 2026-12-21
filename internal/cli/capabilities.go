@@ -54,6 +54,9 @@ const (
 
 const (
 	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
+	capacityLimitArg          = "max_units"
+	capacityTraceJSON         = "tribunal-capacity-trace-json"
+	capacityResultJSON        = "tribunal-capacity-result-json"
 	approvalTraceJSON         = "tribunal-approval-trace-json"
 	approvalResultJSON        = "tribunal-approval-result-json"
 	retryEffectsTraceJSON     = "tribunal-retry-effects-trace-json"
@@ -146,6 +149,7 @@ func capabilities(out io.Writer) error {
 		{Name: planSQSEncryption, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkApprovalIndependence, Input: approvalTraceJSON, Output: approvalResultJSON},
 		{Name: planEC2Metadata, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: checkAllocationCapacity, Arguments: []string{capacityLimitArg}, Input: capacityTraceJSON, Output: capacityResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

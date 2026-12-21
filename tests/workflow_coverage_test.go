@@ -21,7 +21,7 @@ const (
 	workflowCoverageTraceStatus = "trace-check"
 	workflowCoverageUnavailable = "not-implemented"
 	workflowFamilyCount         = 17
-	workflowTraceFamilyCount    = 3
+	workflowTraceFamilyCount    = 4
 )
 
 func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
@@ -63,6 +63,7 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 		"BL-04": {Command: checkWorkflowCommand, Example: "examples/workflow-trace.json"},
 		"BL-05": {Command: checkApprovalCommand, Example: "examples/approval-trace.json"},
 		"BL-07": {Command: checkRetryEffectsCommand, Example: "examples/retry-effects-trace.json"},
+		"BL-08": {Command: checkCapacityCommand, Example: "examples/capacity-trace.json"},
 	}
 	var checked, unavailable int
 	for index, family := range coverage.Families {
@@ -110,6 +111,11 @@ func exerciseCoverageExample(t *testing.T, command, example string) {
 		assertCoverageDecision(t, command, incomplete, "inconclusive")
 		corrected := strings.Replace(string(raw), `"event": "approved", "actor_id": "staff-a"`, `"event": "approved", "actor_id": "staff-b"`, 1)
 		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
+	case checkCapacityCommand:
+		incomplete := strings.Replace(string(raw), `"used_units": 11`, `"used_units": null`, 1)
+		assertCoverageDecision(t, command, incomplete, "inconclusive")
+		corrected := strings.Replace(string(raw), `"used_units": 11`, `"used_units": 10`, 1)
+		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
 	case checkRetryEffectsCommand:
 		incomplete := strings.Replace(string(raw), `, "reservation-b"`, "", 1)
 		assertCoverageDecision(t, command, incomplete, "inconclusive")
@@ -122,7 +128,11 @@ func exerciseCoverageExample(t *testing.T, command, example string) {
 
 func assertCoverageDecision(t *testing.T, command, trace, want string) {
 	t.Helper()
-	raw := runOK(t, []string{command}, trace)
+	args := []string{command}
+	if command == checkCapacityCommand {
+		args = append(args, "10")
+	}
+	raw := runOK(t, args, trace)
 	var result struct {
 		Outcome string `json:"outcome"`
 	}

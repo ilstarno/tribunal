@@ -222,6 +222,12 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = workflowlogic.Check(ctx, in, out)
+	case checkAllocationCapacity:
+		limit, ok := parseCapacityLimit(args)
+		if !ok {
+			return showUsage(stderr)
+		}
+		err = workflowlogic.CheckAllocationCapacity(ctx, limit, in, out)
 	case checkApprovalIndependence:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

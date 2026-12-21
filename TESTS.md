@@ -190,3 +190,10 @@ Fixtures exercise disabled endpoints, enabled endpoints with required or optiona
 tokens, and nested unknown masks at the block, element, and field levels.
 The compiled command checks one exact instance and returns only a fixed control
 and status. No test contacts AWS or confirms deployed state.
+
+## Allocation capacity
+
+Tests cover equality, zero and maximum-width integers, incomplete histories,
+unknown totals, and a later recovery after an observed excess. Native command
+smoke checks exercise the violation, boundary, and unknown cases and confirm
+that individual observed totals are not included in the report.

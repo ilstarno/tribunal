@@ -125,4 +125,18 @@ Use this check when one logical operation must commit **at most one effect**, ev
 
 The report contains aggregate counts and the one-based position of the first violation, never the labels. The command accepts at most 2,048 observations and 256 KiB. Exit 0 means a report was produced, not that the check passed; invalid input exits 1 with no report. Tribunal does not establish that the labels are stable, that the scope has one operation, or that history is complete. It does not contact the application or create release evidence.
 
+## Check allocation capacity
+
+~~~sh
+./tribunal check-allocation-capacity 10 < examples/capacity-trace.json
+~~~
+
+Select one resource pool and a fixed maximum using the policy for that pool, not a limit declared in the trace. Supply the [v1 capacity trace](../schemas/workflow/capacity-v1.schema.json) with point-in-time `used_units` totals in the same units, ordered by positive sequence. Do not provide request sizes, deltas, or totals assembled from inconsistent snapshots. Each value is a nonnegative integer; omit it or use null when unknown. Supply the limit as canonical decimal, between 0 and 18446744073709551615 inclusive; the report preserves it as a decimal string so clients can read it without rounding.
+
+- An observed total above the limit is a `violation` even in a partial trace. Recovery in a later observation does not erase an earlier excess.
+- A nonempty, caller-declared `complete-from-start` trace with every total known and at or below the limit is `satisfied-in-trace`. Equality is allowed. The sequence starts at 1 and is contiguous.
+- A `partial` trace can have sequence gaps. With no observed excess, a partial trace or a trace with an unknown total is `inconclusive`. An empty list is `not-observed`.
+
+The report counts unknown and over-limit observations and gives the first violation sequence, not the raw totals. Input is limited to 2,048 observations and 256 KiB. Exit 0 means a report was written; invalid trace exits 1, and invalid command arguments exit 2. Tribunal does not verify the scope, units, policy, or completeness of a supplied trace. It says nothing about what happened between observations, whether allocations are atomic, or release eligibility.
+
 References: [OWASP Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), [ASVS 5.0 validation and business logic](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md), and [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).
