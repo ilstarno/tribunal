@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal failure recovery trace v1",
+  "description": "One caller-scoped operation. Tribunal enforces ordering, complete-history contiguity, at most one failure, and terminal closure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "history", "events"],
+  "properties": {
+    "version": {"const": 1},
+    "history": {"enum": ["complete-from-start", "partial"]},
+    "events": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence", "event"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+          "event": {"enum": ["failed", "consistency-restored", "reconciliation-handoff-accepted", "closed"]}
+        }
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@ const (
 	workflowCoverageTraceStatus = "trace-check"
 	workflowCoverageUnavailable = "not-implemented"
 	workflowFamilyCount         = 17
-	workflowTraceFamilyCount    = 5
+	workflowTraceFamilyCount    = 6
 )
 
 func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
@@ -64,6 +64,7 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 		"BL-05": {Command: checkApprovalCommand, Example: "examples/approval-trace.json"},
 		"BL-07": {Command: checkRetryEffectsCommand, Example: "examples/retry-effects-trace.json"},
 		"BL-08": {Command: checkCapacityCommand, Example: "examples/capacity-trace.json"},
+		"BL-09": {Command: checkRecoveryCommand, Example: "examples/recovery-trace.json"},
 		"BL-10": {Command: checkCancellationCommand, Example: "examples/cancellation-trace.json"},
 	}
 	var checked, unavailable int
@@ -117,6 +118,13 @@ func exerciseCoverageExample(t *testing.T, command, example string) {
 		assertCoverageDecision(t, command, incomplete, "inconclusive")
 		corrected := strings.Replace(string(raw), `"used_units": 11`, `"used_units": 10`, 1)
 		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
+	case checkRecoveryCommand:
+		corrected := strings.NewReplacer(
+			`"sequence": 1, "event": "reconciliation-handoff-accepted"`, `"sequence": 1, "event": "failed"`,
+			`"sequence": 2, "event": "failed"`, `"sequence": 2, "event": "reconciliation-handoff-accepted"`,
+		).Replace(string(raw))
+		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
+		assertCoverageDecision(t, command, strings.Replace(string(raw), "complete-from-start", "partial", 1), "inconclusive")
 	case checkCancellationCommand:
 		corrected := strings.NewReplacer(
 			`"sequence": 1, "event": "cancellation-effective"`, `"sequence": 1, "event": "action-committed"`,

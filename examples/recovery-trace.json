@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "history": "complete-from-start",
+  "events": [
+    {"sequence": 1, "event": "reconciliation-handoff-accepted"},
+    {"sequence": 2, "event": "failed"},
+    {"sequence": 3, "event": "closed"}
+  ]
+}

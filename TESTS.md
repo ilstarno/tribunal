@@ -218,3 +218,10 @@ Native smoke runs one IAM-required fixture, one without URL authentication,
 and one with an unknown auth setting. Unit tests exercise scope mismatch,
 unknown modes, malformed inputs and strict report content. No test invokes a
 Function URL or uses an AWS account.
+
+## Failure recovery before closure
+
+Tests distinguish restoration from accepted handoff, pre-failure evidence from
+post-failure recovery, and complete closure from a trace with missing evidence.
+The native command smoke checks a violation, one accepted handoff, and a
+partial trace. Post-closure events and a second failure are rejected.

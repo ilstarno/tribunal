@@ -130,7 +130,7 @@ test ! -s "$smoke/invalid-capacity"
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":5,"not_implemented_families":12,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":6,"not_implemented_families":11,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"
@@ -148,3 +148,16 @@ sed 's/complete-from-start/partial/' "$smoke/cancellation-corrected-input" |
   "$binary" check-cancellation-cutoff > "$smoke/cancellation-partial"
 grep -Fq '"outcome":"inconclusive"' "$smoke/cancellation-partial"
 grep -Fq '"status":"trace-check","command":"check-cancellation-cutoff","evidence":"supplied-trace","example":"examples/cancellation-trace.json"' "$smoke/coverage"
+
+recovery_example='examples/recovery-trace.json'
+"$binary" check-failure-recovery < "$recovery_example" > "$smoke/recovery-violation"
+grep -Fq '"outcome":"violation"' "$smoke/recovery-violation"
+sed -e 's/"sequence": 1, "event": "reconciliation-handoff-accepted"/"sequence": 1, "event": "failed"/' \
+    -e 's/"sequence": 2, "event": "failed"/"sequence": 2, "event": "reconciliation-handoff-accepted"/' \
+    "$recovery_example" |
+  "$binary" check-failure-recovery > "$smoke/recovery-corrected"
+grep -Fq '"first_handoff_sequence":2,"outcome":"satisfied-in-trace"' "$smoke/recovery-corrected"
+sed 's/complete-from-start/partial/' "$recovery_example" |
+  "$binary" check-failure-recovery > "$smoke/recovery-partial"
+grep -Fq '"outcome":"inconclusive"' "$smoke/recovery-partial"
+grep -Fq '"status":"trace-check","command":"check-failure-recovery","evidence":"supplied-trace","example":"examples/recovery-trace.json"' "$smoke/coverage"

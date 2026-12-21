@@ -154,3 +154,17 @@ Supply the [v1 cancellation trace](../schemas/workflow/cancellation-v1.schema.js
 - A nonempty `partial` trace without an observed conflict is `inconclusive`.
 
 Sequence numbers increase strictly; a complete trace starts at 1 without gaps. Input is limited to 2,048 events and 256 KiB. The report counts observations and names the first conflicting sequence, if found. It does not verify actual enforcement, expiry, revocation, clock times, or completeness of the supplied record. Like other trace commands, it does not decide release eligibility.
+
+## Check recovery before closure
+
+~~~sh
+./tribunal check-failure-recovery < examples/recovery-trace.json
+~~~
+
+The [v1 recovery trace](../schemas/workflow/recovery-v1.schema.json) describes one operation with at most one failure. Once `closed` is recorded, no later observations belong in the trace. After `failed`, only `consistency-restored` or `reconciliation-handoff-accepted` can satisfy the rule before closure; a pre-failure event does not count. Record acceptance, not a request or an unassigned ticket. Where policy requires restoration rather than handoff, this profile is not a substitute.
+
+- A complete trace with a failed operation closed after either qualifying observation is `satisfied-in-trace`; closure without either is a `violation`.
+- A complete trace without failure or closure, or an empty trace, is `not-observed`. A nonempty partial trace is `inconclusive`, even when it records a handoff.
+- The report preserves restoration and handoff as separate sequence fields. It does not verify consistency, that the receiving party was authorized, that reconciliation finished, or whether the operation is safe to release.
+
+Input is limited to 2,048 ordered events and 256 KiB. Complete histories start at 1 without gaps. The checker does not authenticate the supplied observations or combine separate operation histories.
