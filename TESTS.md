@@ -197,3 +197,10 @@ Tests cover equality, zero and maximum-width integers, incomplete histories,
 unknown totals, and a later recovery after an observed excess. Native command
 smoke checks exercise the violation, boundary, and unknown cases and confirm
 that individual observed totals are not included in the report.
+
+## Azure Linux App Service HTTPS-only plans
+
+Tests exercise known true and false values, absent and malformed evidence, and
+unknown masks on the selected top-level field. Nearby resource types and
+before-only values cannot satisfy the check. Native smoke runs the compiled
+command against satisfied, violation, and indeterminate plans without Azure access.

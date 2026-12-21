@@ -24,5 +24,5 @@ func WriteRDSAccess(ctx context.Context, address string, in io.Reader, out io.Wr
 		return err
 	}
 	selected := selectResource(p, address, awsProvider, rdsInstanceType)
-	return json.MarshalWrite(out, result{Version: reportVersion, Control: rdsAccessControl, Status: disabledBoolean(selected, rdsPublicAccess)})
+	return json.MarshalWrite(out, result{Version: reportVersion, Control: rdsAccessControl, Status: plannedBoolean(selected, rdsPublicAccess, false)})
 }

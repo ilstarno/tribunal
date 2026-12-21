@@ -94,3 +94,13 @@ Each row is a tested inspector for the named resource type and evidence source. 
 | Google Cloud serverless | `google_cloud_run_v2_service` | Explicit internal-only ingress | Saved Terraform plan |
 
 Live checks have a different evidence boundary; see [the architecture guide](architecture.md#github-configuration-collection). An unlisted resource type is not reviewed by these plan checks.
+
+## Azure Linux App Service HTTPS only
+
+```sh
+tribunal check-terraform-azure-web-app-https-only 'module.web.azurerm_linux_web_app.portal[0]' < plan.json
+```
+
+This checks the planned top-level `https_only` value of one managed `azurerm_linux_web_app`. Known true satisfies the control; known false violates it. Missing, null, mistyped, or masked values are indeterminate. The checker never substitutes a provider default, a neighboring app, or a `site_config` field.
+
+[AzureRM v4.55.0 defines the boolean](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.55.0/internal/services/appservice/linux_web_app_resource.go#L141-L145), and [Azure describes the HTTP-to-HTTPS setting](https://learn.microsoft.com/en-us/azure/app-service/configure-common). The report does not establish live redirects, TLS versions, certificates, or effective access, and does not cover Windows web apps, slots, or Function Apps.

@@ -87,3 +87,16 @@ check_ec2_status '{"http_endpoint":"enabled","http_tokens":"optional"}' '{"metad
 check_ec2_status '{"http_endpoint":"enabled","http_tokens":"required"}' '{"metadata_options":[{"http_tokens":true}]}' indeterminate
 check_ec2_status '{"http_endpoint":"disabled"}' '{"metadata_options":true}' indeterminate
 check_ec2_status '{"http_endpoint":"enabled","http_tokens":"required"}' '{"metadata_options":[]}' indeterminate
+
+web_address='module.web.azurerm_linux_web_app.portal[0]'
+web_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"azurerm_linux_web_app","provider_name":"registry.terraform.io/hashicorp/azurerm","change":{"actions":["update"],"after":%s,"after_unknown":%s}}]}'
+
+check_web_status() {
+  printf "$web_format" "$web_address" "$1" "$2" |
+    check_plan_status check-terraform-azure-web-app-https-only "$web_address" azure-linux-web-app-https-only "$3"
+}
+
+check_web_status '{"https_only":true}' "$known_mask" satisfied
+check_web_status '{"https_only":false}' "$known_mask" violation
+check_web_status '{"https_only":true}' '{"https_only":true}' indeterminate
+check_web_status '{"site_config":[{"https_only":true}]}' "$known_mask" indeterminate

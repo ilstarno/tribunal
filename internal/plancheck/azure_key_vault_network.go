@@ -25,6 +25,6 @@ func WriteAzureKeyVaultNetwork(ctx context.Context, address string, in io.Reader
 	selected := selectResource(p, address, azureProvider, azureKeyVaultType)
 	return json.MarshalWrite(out, result{
 		Version: reportVersion, Control: azureKeyVaultNetworkControl,
-		Status: disabledBoolean(selected, azurePublicNetworkEnabled),
+		Status: plannedBoolean(selected, azurePublicNetworkEnabled, false),
 	})
 }

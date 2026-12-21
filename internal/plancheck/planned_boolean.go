@@ -3,7 +3,7 @@
 
 package plancheck
 
-func disabledBoolean(selected *resourceChange, field string) status {
+func plannedBoolean(selected *resourceChange, field string, wantEnabled bool) status {
 	if selected == nil {
 		return indeterminate
 	}
@@ -11,12 +11,12 @@ func disabledBoolean(selected *resourceChange, field string) status {
 	if !ok || len(unknowns[field]) != 0 {
 		return indeterminate
 	}
-	switch values[field].Kind() {
-	case falseKind:
-		return satisfied
-	case trueKind:
-		return violation
-	default:
+	kind := values[field].Kind()
+	if kind != trueKind && kind != falseKind {
 		return indeterminate
 	}
+	if (kind == trueKind) == wantEnabled {
+		return satisfied
+	}
+	return violation
 }

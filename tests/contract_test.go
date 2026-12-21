@@ -17,7 +17,8 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 67
+	contractCommandCount           = 68
+	azureWebAppPlanCommand         = "check-terraform-azure-web-app-https-only"
 	checkCapacityCommand           = "check-allocation-capacity"
 	ec2MetadataPlanCommand         = "check-terraform-ec2-imdsv2"
 	checkApprovalCommand           = "check-approval-independence"
@@ -64,7 +65,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand, azureWebAppPlanCommand} {
 		got := manifest.Commands[i]
 		if expected == workflowCoverageCommand && (len(got.Arguments) != 0 || got.Input != "none" ||
 			got.Output != "tribunal-workflow-coverage-json" || len(got.Writes) != 0) {
@@ -156,7 +157,7 @@ func TestCapabilitiesContract(t *testing.T) {
 		if expected == githubBranchCommand && (len(got.Arguments) != 2 || got.Arguments[0] != "owner_repository" || got.Arguments[1] != "branch" || got.Input != "none" || got.Output != "tribunal-github-branch-rule-json") {
 			t.Fatalf("unexpected GitHub command contract: %+v", got)
 		}
-		if (expected == s3Command || expected == albCommand || expected == rdsPrivateCommand || expected == cloudRunPlanCommand || expected == azStorageCommand || expected == sqsSSEPlanCommand || expected == ec2MetadataPlanCommand) && (len(got.Arguments) != 1 || got.Arguments[0] != "resource_address" || got.Input != "terraform_plan_json" || got.Output != "configuration_result_json") {
+		if (expected == s3Command || expected == albCommand || expected == rdsPrivateCommand || expected == cloudRunPlanCommand || expected == azStorageCommand || expected == sqsSSEPlanCommand || expected == ec2MetadataPlanCommand || expected == azureKeyVaultPlanCommand || expected == azureWebAppPlanCommand) && (len(got.Arguments) != 1 || got.Arguments[0] != "resource_address" || got.Input != "terraform_plan_json" || got.Output != "configuration_result_json") {
 			t.Fatalf("unexpected Terraform plan command contract: %+v", got)
 		}
 		if got.Name != expected || got.Input == "" || got.Output == "" || ((expected == "verify" || expected == "setup" || expected == "review" || expected == scopedReviewCommand) != (len(got.Writes) == 1)) {
