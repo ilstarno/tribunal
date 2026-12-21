@@ -130,8 +130,21 @@ test ! -s "$smoke/invalid-capacity"
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":4,"not_implemented_families":13,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":5,"not_implemented_families":12,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-allocation-capacity","evidence":"supplied-trace","example":"examples/capacity-trace.json"' "$smoke/coverage"
+
+cancellation_example='examples/cancellation-trace.json'
+"$binary" check-cancellation-cutoff < "$cancellation_example" > "$smoke/cancellation-violation"
+grep -Fq '"first_violation_sequence":2,"outcome":"violation"' "$smoke/cancellation-violation"
+sed -e 's/"sequence": 1, "event": "cancellation-effective"/"sequence": 1, "event": "action-committed"/' \
+    -e 's/"sequence": 2, "event": "action-committed"/"sequence": 2, "event": "cancellation-effective"/' \
+    "$cancellation_example" > "$smoke/cancellation-corrected-input"
+"$binary" check-cancellation-cutoff < "$smoke/cancellation-corrected-input" > "$smoke/cancellation-corrected"
+grep -Fq '"outcome":"satisfied-in-trace"' "$smoke/cancellation-corrected"
+sed 's/complete-from-start/partial/' "$smoke/cancellation-corrected-input" |
+  "$binary" check-cancellation-cutoff > "$smoke/cancellation-partial"
+grep -Fq '"outcome":"inconclusive"' "$smoke/cancellation-partial"
+grep -Fq '"status":"trace-check","command":"check-cancellation-cutoff","evidence":"supplied-trace","example":"examples/cancellation-trace.json"' "$smoke/coverage"

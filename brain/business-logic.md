@@ -140,3 +140,17 @@ Select one resource pool and a fixed maximum using the policy for that pool, not
 The report counts unknown and over-limit observations and gives the first violation sequence, not the raw totals. Input is limited to 2,048 observations and 256 KiB. Exit 0 means a report was written; invalid trace exits 1, and invalid command arguments exit 2. Tribunal does not verify the scope, units, policy, or completeness of a supplied trace. It says nothing about what happened between observations, whether allocations are atomic, or release eligibility.
 
 References: [OWASP Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), [ASVS 5.0 validation and business logic](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md), and [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).
+
+## Check a cancellation cutoff
+
+~~~sh
+./tribunal check-cancellation-cutoff < examples/cancellation-trace.json
+~~~
+
+Supply the [v1 cancellation trace](../schemas/workflow/cancellation-v1.schema.json) for one lifecycle where effective cancellation is irreversible. Record `cancellation-effective` only when the cutoff took effect, not when someone requested it. Record `action-committed` when the effect committed, not when it started. Do not mix reinstatements or later lifecycles into this trace.
+
+- A commit after the first recorded effective cancellation is a `violation` even in partial history. Repeated cancellation records do not move the cutoff.
+- A `complete-from-start` trace with both event kinds and all commits before cancellation is `satisfied-in-trace`. A complete trace missing either event kind, or an empty trace, is `not-observed`.
+- A nonempty `partial` trace without an observed conflict is `inconclusive`.
+
+Sequence numbers increase strictly; a complete trace starts at 1 without gaps. Input is limited to 2,048 events and 256 KiB. The report counts observations and names the first conflicting sequence, if found. It does not verify actual enforcement, expiry, revocation, clock times, or completeness of the supplied record. Like other trace commands, it does not decide release eligibility.

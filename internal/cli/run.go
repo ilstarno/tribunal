@@ -227,6 +227,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = workflowlogic.Check(ctx, in, out)
+	case checkCancellationCutoff:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = workflowlogic.CheckCancellationCutoff(ctx, in, out)
 	case checkAllocationCapacity:
 		limit, ok := parseCapacityLimit(args)
 		if !ok {

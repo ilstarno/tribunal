@@ -55,6 +55,8 @@ const (
 const (
 	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
 	capacityLimitArg          = "max_units"
+	cancellationTraceJSON     = "tribunal-cancellation-trace-json"
+	cancellationResultJSON    = "tribunal-cancellation-result-json"
 	capacityTraceJSON         = "tribunal-capacity-trace-json"
 	capacityResultJSON        = "tribunal-capacity-result-json"
 	approvalTraceJSON         = "tribunal-approval-trace-json"
@@ -151,6 +153,7 @@ func capabilities(out io.Writer) error {
 		{Name: planEC2Metadata, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkAllocationCapacity, Arguments: []string{capacityLimitArg}, Input: capacityTraceJSON, Output: capacityResultJSON},
 		{Name: planAzureWebApp, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: checkCancellationCutoff, Input: cancellationTraceJSON, Output: cancellationResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

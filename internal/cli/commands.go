@@ -14,6 +14,7 @@ const lineBits = 32
 const sarifIntake command = "ingest-sarif"
 const provePolicy command = "prove-policy"
 const checkWorkflow command = "check-workflow"
+const checkCancellationCutoff command = "check-cancellation-cutoff"
 const checkAllocationCapacity command = "check-allocation-capacity"
 const checkApprovalIndependence command = "check-approval-independence"
 const checkRetryEffects command = "check-retry-effects"
@@ -136,6 +137,7 @@ const (
 		" | tribunal check-retry-effects < TRACE.json" +
 		" | tribunal check-approval-independence < TRACE.json" +
 		" | tribunal check-allocation-capacity MAX_UNITS < TRACE.json" +
+		" | tribunal check-cancellation-cutoff < TRACE.json" +
 		" | tribunal workflow-coverage" +
 		" | tribunal consult RULE PATH LINE" +
 		" | tribunal consult-schema" +

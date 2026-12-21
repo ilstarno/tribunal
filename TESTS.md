@@ -204,3 +204,10 @@ Tests exercise known true and false values, absent and malformed evidence, and
 unknown masks on the selected top-level field. Nearby resource types and
 before-only values cannot satisfy the check. Native smoke runs the compiled
 command against satisfied, violation, and indeterminate plans without Azure access.
+
+## Cancellation cutoff
+
+Fixtures distinguish a committed action after effective cancellation from one
+before it, test partial and absent observations, and reject invalid order or
+lifecycle events. The compiled smoke runs the example, its corrected order,
+and its incomplete counterpart and verifies the advertised coverage row.

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal effective cancellation trace v1",
+  "description": "One caller-scoped lifecycle with an irreversible cancellation. Tribunal enforces ordering and complete-history contiguity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "history", "events"],
+  "properties": {
+    "version": {"const": 1},
+    "history": {"enum": ["complete-from-start", "partial"]},
+    "events": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence", "event"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+          "event": {"enum": ["cancellation-effective", "action-committed"]}
+        }
+      }
+    }
+  }
+}

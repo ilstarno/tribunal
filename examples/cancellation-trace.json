@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "history": "complete-from-start",
+  "events": [
+    {"sequence": 1, "event": "cancellation-effective"},
+    {"sequence": 2, "event": "action-committed"}
+  ]
+}
