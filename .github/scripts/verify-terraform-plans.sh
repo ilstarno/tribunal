@@ -5,23 +5,41 @@
 set -euo pipefail
 
 binary="$1"
-address='module.orders.aws_db_instance.writer[0]'
-plan_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_db_instance","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"publicly_accessible":%s},"after_unknown":%s}}]}'
+rds_address='module.orders.aws_db_instance.writer[0]'
+cloud_run_address='module.services.google_cloud_run_v2_service.orders[0]'
+rds_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_db_instance","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"publicly_accessible":%s},"after_unknown":%s}}]}'
+cloud_run_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"google_cloud_run_v2_service","provider_name":"registry.terraform.io/hashicorp/google","change":{"actions":["update"],"after":{"ingress":"%s"},"after_unknown":%s}}]}'
 known_mask='{}'
-unknown_mask='{"publicly_accessible":true}'
+rds_unknown_mask='{"publicly_accessible":true}'
+cloud_run_unknown_mask='{"ingress":true}'
 
-check_status() {
-  local public_access="$1" unknown="$2" status="$3" output
-  if ! output=$(printf "$plan_format" "$address" "$public_access" "$unknown" | "$binary" check-terraform-rds-private "$address"); then
-    printf 'RDS plan smoke: %s fixture was rejected\n' "$status" >&2
+check_plan_status() {
+  local command="$1" address="$2" control="$3" status="$4" output
+  if ! output=$("$binary" "$command" "$address"); then
+    printf '%s smoke: %s fixture was rejected\n' "$command" "$status" >&2
     return 1
   fi
-  if [[ "$output" != "{\"version\":1,\"control\":\"aws-rds-public-access-disabled\",\"status\":\"$status\"}" ]]; then
-    printf 'RDS plan smoke: expected %s report\n' "$status" >&2
+  if [[ "$output" != "{\"version\":1,\"control\":\"$control\",\"status\":\"$status\"}" ]]; then
+    printf '%s smoke: expected %s report\n' "$command" "$status" >&2
     return 1
   fi
 }
 
-check_status false "$known_mask" satisfied
-check_status true "$known_mask" violation
-check_status false "$unknown_mask" indeterminate
+check_rds_status() {
+  printf "$rds_format" "$rds_address" "$1" "$2" |
+    check_plan_status check-terraform-rds-private "$rds_address" aws-rds-public-access-disabled "$3"
+}
+
+check_cloud_run_status() {
+  printf "$cloud_run_format" "$cloud_run_address" "$1" "$2" |
+    check_plan_status check-terraform-cloud-run-internal "$cloud_run_address" gcp-cloud-run-internal-ingress "$3"
+}
+
+check_rds_status false "$known_mask" satisfied
+check_rds_status true "$known_mask" violation
+check_rds_status false "$rds_unknown_mask" indeterminate
+
+check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_ONLY "$known_mask" satisfied
+check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER "$known_mask" violation
+check_cloud_run_status INGRESS_TRAFFIC_ALL "$known_mask" violation
+check_cloud_run_status INGRESS_TRAFFIC_INTERNAL_ONLY "$cloud_run_unknown_mask" indeterminate

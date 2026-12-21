@@ -134,6 +134,7 @@ func capabilities(out io.Writer) error {
 		{Name: inspectHAProxyStatsSockets, Input: haProxyGlobalCfg, Output: haProxyStatsSocketsSnapshotJSON},
 		{Name: gateReviewDelta, Arguments: []string{deltaBudgetArg}, Input: reviewJournalPairNDJSON, Output: noOutput},
 		{Name: checkWorkflowPolicy, Arguments: []string{workflowPolicyIDArg, workflowPolicyRevisionArg}, Input: workflowPolicyRequestJSON, Output: workflowPolicyResultJSON},
+		{Name: planCloudRunIngress, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

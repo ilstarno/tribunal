@@ -32,6 +32,20 @@ Use this check for an RDS DB instance whose intended policy disables public acce
 
 The [Terraform AWS resource](https://registry.terraform.io/providers/hashicorp/aws/6.12.0/docs/resources/db_instance) defines the Boolean. [AWS documents public and private access](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/security-public-private.html) separately from other network controls. Tribunal reads only the saved declaration: no cluster coverage, account contact, credentials, connectivity judgment, or release receipt.
 
+## Cloud Run service ingress
+
+~~~sh
+tribunal check-terraform-cloud-run-internal 'module.services.google_cloud_run_v2_service.orders[0]' < plan.json
+~~~
+
+Use this control for a Cloud Run v2 service whose intended policy is internal-only ingress. Exactly one managed `google_cloud_run_v2_service` must match the address and the HashiCorp Google provider namespace. This profile does not include the beta provider or Cloud Run v1 resources.
+
+- `INGRESS_TRAFFIC_INTERNAL_ONLY` satisfies the control.
+- `INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER` and `INGRESS_TRAFFIC_ALL` violate this policy. Load-balancer ingress can be intentional, but it is not internal-only.
+- Missing, null, unrecognized, or unresolved values are indeterminate. No default is inferred, and an unknown marker takes precedence over a literal.
+
+The [Google provider v7.27.0 schema](https://registry.terraform.io/providers/hashicorp/google/7.27.0/docs/resources/cloud_run_v2_service) defines the values. [Google Cloud documents what counts as internal](https://docs.cloud.google.com/run/docs/securing/ingress) and when the load-balancer mode admits traffic from an external Application Load Balancer. Tribunal interprets a saved declaration only. It does not look up a running service, evaluate invoker IAM, verify network paths, or issue release receipts.
+
 ## Coverage by declared control
 
 Each row is a tested inspector for the named resource type and evidence source. A provider, service, or family present in this table is not wholly covered.
@@ -42,5 +56,6 @@ Each row is a tested inspector for the named resource type and evidence source. 
 | AWS application load balancing | `aws_lb` of type `application` | Explicit internal scheme | Saved Terraform plan |
 | AWS managed database | `aws_db_instance` | Explicit public accessibility disabled | Saved Terraform plan |
 | Azure storage account | `azurerm_storage_account` | Explicit legacy public-network Boolean disabled | Saved Terraform plan |
+| Google Cloud serverless | `google_cloud_run_v2_service` | Explicit internal-only ingress | Saved Terraform plan |
 
 Live checks have a different evidence boundary; see [the architecture guide](architecture.md#github-configuration-collection). An unlisted resource type is not reviewed by these plan checks.
