@@ -183,3 +183,10 @@ The saved-plan tests distinguish a known SQS-owned-key mode from an explicitly
 disabled mode, a planned KMS mode, and missing or contradictory evidence.
 Compiled smoke tests assert exact reports, including when an unknown mask
 overrides a known-looking value. No tests contact a queue or disclose a key.
+
+## EC2 instance metadata plans
+
+Fixtures exercise disabled endpoints, enabled endpoints with required or optional
+tokens, and nested unknown masks at the block, element, and field levels.
+The compiled command checks one exact instance and returns only a fixed control
+and status. No test contacts AWS or confirms deployed state.

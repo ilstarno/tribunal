@@ -33,6 +33,7 @@ const listRules command = "rules"
 const listReviewPackages command = "review-packages"
 const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
+const planEC2Metadata command = "check-terraform-ec2-imdsv2"
 const planSQSEncryption command = "check-terraform-sqs-managed-sse"
 const planAzureKeyVault command = "check-terraform-azure-key-vault-network"
 const planAzureStorage command = "check-terraform-azure-storage-network"
@@ -118,6 +119,7 @@ const (
 		" | tribunal check-terraform-azure-storage-network ADDRESS < PLAN.json" +
 		" | tribunal check-terraform-azure-key-vault-network ADDRESS < PLAN.json" +
 		" | tribunal check-terraform-sqs-managed-sse ADDRESS < PLAN.json" +
+		" | tribunal check-terraform-ec2-imdsv2 ADDRESS < PLAN.json" +
 		" | tribunal review-packages" +
 		" | tribunal case-evidence CASE-ID < JOURNAL" +
 		" | tribunal version" +

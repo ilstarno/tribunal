@@ -66,6 +66,18 @@ Choose this control for one managed `aws_sqs_queue` whose policy requires SQS-ow
 
 The [HashiCorp AWS v6.12.0 schema](https://github.com/hashicorp/terraform-provider-aws/blob/v6.12.0/internal/service/sqs/queue.go#L152-L157) makes the SQS flag optional and computed, so a known planned value need not be a literal in the source. [AWS supports one server-side mode per queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_CreateQueue.html). A KMS-configured queue is outside this named check, not an unencrypted finding. The command does not return the key, validate its policy, verify deployed encryption, or issue release receipts.
 
+## EC2 instance metadata
+
+~~~sh
+tribunal check-terraform-ec2-imdsv2 'module.compute.aws_instance.worker[0]' < plan.json
+~~~
+
+Use this policy for one managed `aws_instance` that must not allow tokenless access to instance metadata. A known disabled metadata endpoint or a known enabled endpoint with `http_tokens: required` satisfies the policy. A known enabled endpoint with `http_tokens: optional` violates it. Tokens are irrelevant to this policy when the endpoint is known disabled.
+
+Read only the selected resource’s single planned `metadata_options` block and its matching Terraform unknown mask. Missing, unknown, malformed, or ambiguous evidence for a required setting is indeterminate. An unknown block or endpoint never passes, even with a known-looking token setting. This check does not inherit values from a launch template, account, or AMI, or verify an applied instance, access to metadata, or release eligibility.
+
+The [HashiCorp AWS v6.12.0 schema](https://github.com/hashicorp/terraform-provider-aws/blob/v6.12.0/internal/service/ec2/ec2_instance.go#L552) defines the list block. [AWS documents metadata options and precedence](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html), and [Terraform documents planned values and unknown masks](https://developer.hashicorp.com/terraform/internals/json-format#change-representation).
+
 ## Coverage by planned control
 
 Each row is a tested inspector for the named resource type and evidence source. A provider, service, or family present in this table is not wholly covered.
@@ -76,6 +88,7 @@ Each row is a tested inspector for the named resource type and evidence source. 
 | AWS application load balancing | `aws_lb` of type `application` | Explicit internal scheme | Saved Terraform plan |
 | AWS managed database | `aws_db_instance` | Explicit public accessibility disabled | Saved Terraform plan |
 | AWS messaging | `aws_sqs_queue` | Known planned encryption using SQS-owned keys (KMS outside scope) | Saved Terraform plan |
+| AWS compute | `aws_instance` | Instance metadata disabled or enabled with required tokens | Saved Terraform plan |
 | Azure storage account | `azurerm_storage_account` | Explicit legacy public-network Boolean disabled | Saved Terraform plan |
 | Azure secrets management | `azurerm_key_vault` | Explicit public-network Boolean disabled | Saved Terraform plan |
 | Google Cloud serverless | `google_cloud_run_v2_service` | Explicit internal-only ingress | Saved Terraform plan |

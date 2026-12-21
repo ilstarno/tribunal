@@ -123,6 +123,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = plancheck.WriteS3(ctx, args[1], in, out)
+	case planEC2Metadata:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = plancheck.WriteEC2Metadata(ctx, args[1], in, out)
 	case planSQSEncryption:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

@@ -65,7 +65,6 @@ func hasDeferred(raw jsontext.Value) bool {
 	if len(raw) == 0 {
 		return false
 	}
-	const arrayKind = '['
 	if raw.Kind() != arrayKind {
 		return true
 	}

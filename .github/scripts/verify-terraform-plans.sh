@@ -72,3 +72,18 @@ check_sqs_status false '"alias/synthetic"' "$known_mask" indeterminate
 check_sqs_status true '"alias/synthetic"' "$known_mask" indeterminate
 check_sqs_status true null '{"kms_master_key_id":true}' indeterminate
 check_sqs_status true null '{"sqs_managed_sse_enabled":true}' indeterminate
+
+ec2_address='module.compute.aws_instance.worker[0]'
+ec2_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_instance","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"metadata_options":[%s]},"after_unknown":%s}}]}'
+
+check_ec2_status() {
+  printf "$ec2_format" "$ec2_address" "$1" "$2" |
+    check_plan_status check-terraform-ec2-imdsv2 "$ec2_address" aws-ec2-imdsv1-disabled "$3"
+}
+
+check_ec2_status '{"http_endpoint":"enabled","http_tokens":"required"}' '{"metadata_options":[{}]}' satisfied
+check_ec2_status '{"http_endpoint":"disabled","http_tokens":"optional"}' '{"metadata_options":[{"http_tokens":true}]}' satisfied
+check_ec2_status '{"http_endpoint":"enabled","http_tokens":"optional"}' '{"metadata_options":[{}]}' violation
+check_ec2_status '{"http_endpoint":"enabled","http_tokens":"required"}' '{"metadata_options":[{"http_tokens":true}]}' indeterminate
+check_ec2_status '{"http_endpoint":"disabled"}' '{"metadata_options":true}' indeterminate
+check_ec2_status '{"http_endpoint":"enabled","http_tokens":"required"}' '{"metadata_options":[]}' indeterminate

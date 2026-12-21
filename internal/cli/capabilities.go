@@ -145,6 +145,7 @@ func capabilities(out io.Writer) error {
 		{Name: workflowCoverage, Input: noInput, Output: workflowCoverageJSON},
 		{Name: planSQSEncryption, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkApprovalIndependence, Input: approvalTraceJSON, Output: approvalResultJSON},
+		{Name: planEC2Metadata, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }
