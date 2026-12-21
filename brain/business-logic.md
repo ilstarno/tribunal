@@ -74,4 +74,14 @@ The report lists counts and the first violating or inconclusive sequence for eac
 
 This profile checks earlier occurrence, not whether the prerequisite is still current, whether another actor approved, or whether all real actions were logged. It does not establish provenance, authorize release, or submit a receipt to the release evaluator.
 
+## Select a policy revision
+
+~~~sh
+./tribunal check-workflow-policy order-dispatch 7 < examples/workflow-policy-request.json
+~~~
+
+Keep policies in a reviewed source under your control. Assemble a local [request](../schemas/workflow/policy-request-v1.schema.json) with the policy's `id`, positive integer `revision`, and `rules` under `policy`; place only `history` and `events` under `trace`. Select the expected ID and revision on the command line. A mismatch or rules embedded in the trace are rejected without a report. The same ordering evaluator returns the same assessment; the new report wraps it in `assessment` and records the selected ID and revision in `policy`. The inline command above is unchanged.
+
+Matching labels does not authenticate policy content. Assemble the request independently of the application being reviewed, and do not give the application control of both the policy and the trace. The request is local, bounded to 256 KiB, and does not create release evidence.
+
 References: [OWASP Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), [ASVS 5.0 validation and business logic](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md), and [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).

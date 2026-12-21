@@ -53,6 +53,13 @@ const (
 )
 
 const (
+	workflowPolicyRequestJSON = "tribunal-workflow-policy-request-json"
+	workflowPolicyResultJSON  = "tribunal-workflow-policy-result-json"
+	workflowPolicyIDArg       = "policy_id"
+	workflowPolicyRevisionArg = "policy_revision"
+)
+
+const (
 	sapSubaccountInput            = "sap_btp_subaccounts_json"
 	sapSubaccountOutput           = "tribunal-sap-btp-subaccount-beta-features-json"
 	sapGlobalAccountArg           = "global_account_id"
@@ -126,6 +133,7 @@ func capabilities(out io.Writer) error {
 		{Name: reviewDelta, Input: reviewJournalPairNDJSON, Output: reviewDeltaJSON},
 		{Name: inspectHAProxyStatsSockets, Input: haProxyGlobalCfg, Output: haProxyStatsSocketsSnapshotJSON},
 		{Name: gateReviewDelta, Arguments: []string{deltaBudgetArg}, Input: reviewJournalPairNDJSON, Output: noOutput},
+		{Name: checkWorkflowPolicy, Arguments: []string{workflowPolicyIDArg, workflowPolicyRevisionArg}, Input: workflowPolicyRequestJSON, Output: workflowPolicyResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

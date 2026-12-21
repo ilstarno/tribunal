@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal selected workflow policy request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "policy", "trace"],
+  "properties": {
+    "version": {"const": 1},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "rules"],
+      "properties": {
+        "id": {"$ref": "trace-v1.schema.json#/$defs/label"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {"$ref": "trace-v1.schema.json#/$defs/rule"}
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["history", "events"],
+      "properties": {
+        "history": {"enum": ["complete-from-start", "partial"]},
+        "events": {
+          "type": "array",
+          "maxItems": 2048,
+          "items": {"$ref": "trace-v1.schema.json#/$defs/event"}
+        }
+      }
+    }
+  }
+}

@@ -32,11 +32,15 @@ func readTrace(in io.Reader) (trace, error) {
 	var input trace
 	if json.Unmarshal(raw, &input, json.RejectUnknownMembers(true)) != nil ||
 		input.Version != schemaVersion ||
-		(input.History != completeHistory && input.History != partialHistory) ||
+		!validHistory(input.History) ||
 		!validRules(input.Rules) || !validEvents(input.Events, input.History) {
 		return trace{}, errTrace
 	}
 	return input, nil
+}
+
+func validHistory(value history) bool {
+	return value == completeHistory || value == partialHistory
 }
 
 func validRules(rules []rule) bool {

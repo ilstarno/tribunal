@@ -39,17 +39,17 @@ func TestAssessUsesTheRulesSuppliedForThisTrace(t *testing.T) {
 		recordedPayment        = 1
 		recordedDispatch       = 2
 	)
-	input := trace{
+	observed := workflowObservations{
 		History: completeHistory,
-		Rules:   []rule{{ID: commercialRule, Target: dispatch, Requires: []string{payment}}},
 		Events:  []event{{Sequence: recordedPayment, Name: payment}, {Sequence: recordedDispatch, Name: dispatch}},
 	}
-	first, err := assess(t.Context(), input)
+	rules := []rule{{ID: commercialRule, Target: dispatch, Requires: []string{payment}}}
+	first, err := assess(t.Context(), rules, observed)
 	if err != nil || first.Outcome != satisfied {
 		t.Fatalf("the supplied payment rule was not satisfied: %+v %v", first, err)
 	}
-	input.Rules[0].Requires = []string{alternateAuthorization}
-	second, err := assess(t.Context(), input)
+	rules[0].Requires = []string{alternateAuthorization}
+	second, err := assess(t.Context(), rules, observed)
 	if err != nil || second.Outcome != violation {
 		t.Fatalf("the replacement rule was not enforced: %+v %v", second, err)
 	}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "policy": {
+    "id": "order-dispatch",
+    "revision": 7,
+    "rules": [
+      {
+        "id": "dispatch-prerequisites",
+        "target": "order.dispatched",
+        "requires": ["stock.reserved", "payment.confirmed"]
+      }
+    ]
+  },
+  "trace": {
+    "history": "complete-from-start",
+    "events": [
+      {"sequence": 1, "event": "order.opened"},
+      {"sequence": 2, "event": "stock.reserved"},
+      {"sequence": 3, "event": "order.dispatched"},
+      {"sequence": 4, "event": "payment.confirmed"}
+    ]
+  }
+}

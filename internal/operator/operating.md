@@ -44,7 +44,7 @@ Use absolute paths to a trusted Tribunal executable and two completed journals i
 
 ## Check a business workflow
 
-`tribunal check-workflow < examples/workflow-trace.json` compares one supplied sequence with the project’s declared prerequisites. Send an empty v1 answer document to `tribunal workflow-intake` to get the first question. Read the [intake questions and judgment states](../../brain/business-logic.md) before defining a rule. Exit 0 means the report was written, not that the workflow satisfied its rules.
+`tribunal check-workflow < examples/workflow-trace.json` compares one supplied sequence with the project’s declared prerequisites. Send an empty v1 answer document to `tribunal workflow-intake` to get the first question. Read the [intake questions and judgment states](../../brain/business-logic.md) before defining a rule. For a versioned policy, run `tribunal check-workflow-policy order-dispatch 7 < examples/workflow-policy-request.json`. Supply policy rules from your own reviewed source, not from the trace. The report records the declared policy selection, not its authenticity. Exit 0 means the report was written, not that the workflow satisfied its rules.
 
 ## Read provider settings
 

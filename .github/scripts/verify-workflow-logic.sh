@@ -41,3 +41,20 @@ if printf '%s' '{"version":1,"answers":[{"question":"authority","state":"unknown
   exit 1
 fi
 test ! -s "$smoke/invalid-intake"
+
+policy_example='examples/workflow-policy-request.json'
+"$binary" check-workflow-policy order-dispatch 7 < "$policy_example" > "$smoke/selected-policy"
+grep -Fq '"policy":{"id":"order-dispatch","revision":7}' "$smoke/selected-policy"
+grep -Fq '"outcome":"violation"' "$smoke/selected-policy"
+grep -Fq '"first_violation_sequence":3' "$smoke/selected-policy"
+
+if "$binary" check-workflow-policy order-dispatch 8 < "$policy_example" > "$smoke/wrong-policy"; then
+  exit 1
+fi
+test ! -s "$smoke/wrong-policy"
+
+if sed 's/"trace": {/"trace": {"rules": [],/' "$policy_example" |
+    "$binary" check-workflow-policy order-dispatch 7 > "$smoke/inline-rules"; then
+  exit 1
+fi
+test ! -s "$smoke/inline-rules"
