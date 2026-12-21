@@ -6,16 +6,22 @@ set -euo pipefail
 
 binary="$1"
 address='module.orders.aws_db_instance.writer[0]'
-fixture='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"module.orders.aws_db_instance.writer[0]","mode":"managed","type":"aws_db_instance","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"publicly_accessible":false},"after_unknown":{}}}]}'
+plan_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_db_instance","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"publicly_accessible":%s},"after_unknown":%s}}]}'
+known_mask='{}'
+unknown_mask='{"publicly_accessible":true}'
 
 check_status() {
-  local plan="$1" status="$2" output
-  output=$(printf '%s' "$plan" | "$binary" check-terraform-rds-private "$address")
-  test "$output" = "{\"version\":1,\"control\":\"aws-rds-public-access-disabled\",\"status\":\"$status\"}"
+  local public_access="$1" unknown="$2" status="$3" output
+  if ! output=$(printf "$plan_format" "$address" "$public_access" "$unknown" | "$binary" check-terraform-rds-private "$address"); then
+    printf 'RDS plan smoke: %s fixture was rejected\n' "$status" >&2
+    return 1
+  fi
+  if [[ "$output" != "{\"version\":1,\"control\":\"aws-rds-public-access-disabled\",\"status\":\"$status\"}" ]]; then
+    printf 'RDS plan smoke: expected %s report\n' "$status" >&2
+    return 1
+  fi
 }
 
-check_status "$fixture" satisfied
-check_status "${fixture/\"publicly_accessible\":false/\"publicly_accessible\":true}" violation
-known_mask='"after_unknown":{}'
-unknown_mask='"after_unknown":{"publicly_accessible":true}'
-check_status "${fixture/"$known_mask"/"$unknown_mask"}" indeterminate
+check_status false "$known_mask" satisfied
+check_status true "$known_mask" violation
+check_status false "$unknown_mask" indeterminate
