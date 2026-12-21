@@ -211,3 +211,10 @@ Fixtures distinguish a committed action after effective cancellation from one
 before it, test partial and absent observations, and reject invalid order or
 lifecycle events. The compiled smoke runs the example, its corrected order,
 and its incomplete counterpart and verifies the advertised coverage row.
+
+## Lambda Function URL IAM plans
+
+Native smoke runs one IAM-required fixture, one without URL authentication,
+and one with an unknown auth setting. Unit tests exercise scope mismatch,
+unknown modes, malformed inputs and strict report content. No test invokes a
+Function URL or uses an AWS account.

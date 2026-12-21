@@ -100,3 +100,16 @@ check_web_status '{"https_only":true}' "$known_mask" satisfied
 check_web_status '{"https_only":false}' "$known_mask" violation
 check_web_status '{"https_only":true}' '{"https_only":true}' indeterminate
 check_web_status '{"site_config":[{"https_only":true}]}' "$known_mask" indeterminate
+
+lambda_url_address='module.jobs.aws_lambda_function_url.reconcile[0]'
+lambda_url_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_lambda_function_url","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["update"],"after":%s,"after_unknown":%s}}]}'
+
+check_lambda_url_status() {
+  printf "$lambda_url_format" "$lambda_url_address" "$1" "$2" |
+    check_plan_status check-terraform-lambda-url-iam "$lambda_url_address" aws-lambda-url-iam-required "$3"
+}
+
+check_lambda_url_status '{"authorization_type":"AWS_IAM"}' "$known_mask" satisfied
+check_lambda_url_status '{"authorization_type":"NONE"}' "$known_mask" violation
+check_lambda_url_status '{"authorization_type":"AWS_IAM"}' '{"authorization_type":true}' indeterminate
+check_lambda_url_status '{"authorization_type":"future-mode"}' "$known_mask" indeterminate

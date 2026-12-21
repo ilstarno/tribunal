@@ -154,6 +154,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkAllocationCapacity, Arguments: []string{capacityLimitArg}, Input: capacityTraceJSON, Output: capacityResultJSON},
 		{Name: planAzureWebApp, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: checkCancellationCutoff, Input: cancellationTraceJSON, Output: cancellationResultJSON},
+		{Name: planLambdaURLIAM, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

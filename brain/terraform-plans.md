@@ -104,3 +104,13 @@ tribunal check-terraform-azure-web-app-https-only 'module.web.azurerm_linux_web_
 This checks the planned top-level `https_only` value of one managed `azurerm_linux_web_app`. Known true satisfies the control; known false violates it. Missing, null, mistyped, or masked values are indeterminate. The checker never substitutes a provider default, a neighboring app, or a `site_config` field.
 
 [AzureRM v4.55.0 defines the boolean](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.55.0/internal/services/appservice/linux_web_app_resource.go#L141-L145), and [Azure describes the HTTP-to-HTTPS setting](https://learn.microsoft.com/en-us/azure/app-service/configure-common). The report does not establish live redirects, TLS versions, certificates, or effective access, and does not cover Windows web apps, slots, or Function Apps.
+
+## Lambda Function URL IAM
+
+```sh
+tribunal check-terraform-lambda-url-iam 'module.jobs.aws_lambda_function_url.reconcile[0]' < plan.json
+```
+
+When a Function URL is meant to require IAM authentication, select its managed `aws_lambda_function_url` address. Known `authorization_type: "AWS_IAM"` satisfies this setting; known `"NONE"` violates it. Missing, mistyped, masked, or unrecognized values are indeterminate. A Lambda function, permission resource, or another URL cannot supply the value.
+
+[The AWS provider v6.12.0 schema](https://github.com/hashicorp/terraform-provider-aws/blob/v6.12.0/internal/service/lambda/function_url.go#L42-L46) requires this enum. [AWS documents both modes and the role of resource policies](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html). `NONE` does not by itself establish anonymous access. The command does not evaluate IAM grants, invoke a URL, contact AWS, or make claims about deployed state.

@@ -133,6 +133,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = plancheck.WriteSQSEncryption(ctx, args[1], in, out)
+	case planLambdaURLIAM:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = plancheck.WriteLambdaURLIAM(ctx, args[1], in, out)
 	case planAzureWebApp:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

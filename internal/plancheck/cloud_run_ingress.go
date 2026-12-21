@@ -7,8 +7,6 @@ import (
 	"context"
 	"encoding/json/v2"
 	"io"
-
-	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
 const (
@@ -39,14 +37,7 @@ func WriteCloudRunIngress(ctx context.Context, address string, in io.Reader, out
 
 func evaluateCloudRunIngress(p plan, address string) status {
 	selected := selectResource(p, address, googleProvider, cloudRunServiceType)
-	if selected == nil {
-		return indeterminate
-	}
-	values, unknowns, ok := changeFields(selected.Change)
-	if !ok || len(unknowns[cloudRunIngressField]) != 0 {
-		return indeterminate
-	}
-	ingress, ok := snapshotjson.String(values[cloudRunIngressField])
+	ingress, ok := plannedString(selected, cloudRunIngressField)
 	if !ok {
 		return indeterminate
 	}
