@@ -169,3 +169,10 @@ manifest, and the existing ordering and retry examples. Each credited family
 must demonstrate a violation, a nearby valid result, and an incomplete case
 through its command. Unimplemented families advertise no executable check.
 The compiled native smoke verifies deterministic output and the evidence boundary.
+
+## SQS queue encryption plans
+
+The saved-plan tests distinguish a known SQS-owned-key mode from an explicitly
+disabled mode, a planned KMS mode, and missing or contradictory evidence.
+Compiled smoke tests assert exact reports, including when an unknown mask
+overrides a known-looking value. No tests contact a queue or disclose a key.

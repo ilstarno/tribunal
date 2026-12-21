@@ -56,7 +56,17 @@ Choose this policy when the selected managed `azurerm_key_vault` should have its
 
 The [AzureRM v4.55.0 resource schema](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.55.0/internal/services/keyvault/key_vault_resource.go#L178-L182) defines the Boolean. Tribunal does not infer the provider default. [Azure documents that trusted-service bypass can continue when public network access is disabled](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security). The report does not establish private endpoint use, firewall or perimeter policy, IAM, effective access, or release eligibility.
 
-## Coverage by declared control
+## SQS-owned-key encryption
+
+~~~sh
+tribunal check-terraform-sqs-managed-sse 'module.jobs.aws_sqs_queue.events[0]' < plan.json
+~~~
+
+Choose this control for one managed `aws_sqs_queue` whose policy requires SQS-owned keys. In a supported plan, the known value `sqs_managed_sse_enabled: true` satisfies that policy and `false` violates it only when no KMS key is planned. Missing or unresolved mode, a nonempty or unresolved KMS key, and contradictory settings are indeterminate; nothing is inferred from a provider or AWS default.
+
+The [HashiCorp AWS v6.12.0 schema](https://github.com/hashicorp/terraform-provider-aws/blob/v6.12.0/internal/service/sqs/queue.go#L152-L157) makes the SQS flag optional and computed, so a known planned value need not be a literal in the source. [AWS supports one server-side mode per queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_CreateQueue.html). A KMS-configured queue is outside this named check, not an unencrypted finding. The command does not return the key, validate its policy, verify deployed encryption, or issue release receipts.
+
+## Coverage by planned control
 
 Each row is a tested inspector for the named resource type and evidence source. A provider, service, or family present in this table is not wholly covered.
 
@@ -65,6 +75,7 @@ Each row is a tested inspector for the named resource type and evidence source. 
 | AWS object storage | `aws_s3_bucket_public_access_block` | Four bucket-level public-access-block flags | Saved Terraform plan |
 | AWS application load balancing | `aws_lb` of type `application` | Explicit internal scheme | Saved Terraform plan |
 | AWS managed database | `aws_db_instance` | Explicit public accessibility disabled | Saved Terraform plan |
+| AWS messaging | `aws_sqs_queue` | Known planned encryption using SQS-owned keys (KMS outside scope) | Saved Terraform plan |
 | Azure storage account | `azurerm_storage_account` | Explicit legacy public-network Boolean disabled | Saved Terraform plan |
 | Azure secrets management | `azurerm_key_vault` | Explicit public-network Boolean disabled | Saved Terraform plan |
 | Google Cloud serverless | `google_cloud_run_v2_service` | Explicit internal-only ingress | Saved Terraform plan |

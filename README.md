@@ -147,7 +147,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`check-azure-storage-account SUBSCRIPTION RESOURCE_GROUP ACCOUNT`](#check-an-azure-storage-account) | Reads one Azure Storage account’s public network setting. |
 | [`check-terraform-s3 ADDRESS`](#check-a-saved-terraform-plan) | Reviews bucket public-access-block settings in a saved Terraform plan. |
 | [`check-terraform-alb-private ADDRESS`](#check-a-saved-terraform-plan) | Checks whether an explicitly selected load balancer is planned as private. |
-| [`check-terraform-rds-private ADDRESS`](#check-a-saved-terraform-plan) | Checks the planned public-access setting for one RDS DB instance. |
+| [`check-terraform-rds-private ADDRESS`](#check-a-saved-terraform-plan) / [`check-terraform-sqs-managed-sse ADDRESS`](brain/terraform-plans.md#sqs-owned-key-encryption) | Checks planned public access for one RDS DB instance or SQS-owned encryption for one queue. |
 | [`check-terraform-cloud-run-internal ADDRESS`](brain/terraform-plans.md#cloud-run-service-ingress) | Checks the planned internal-only ingress setting for one Cloud Run v2 service. |
 | [`check-terraform-azure-storage-network ADDRESS`](#check-a-saved-terraform-plan) / [`check-terraform-azure-key-vault-network ADDRESS`](brain/terraform-plans.md#azure-key-vault-public-network-setting) | Checks the public network setting in a saved plan for one storage account or vault. |
 

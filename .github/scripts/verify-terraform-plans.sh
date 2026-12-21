@@ -57,3 +57,18 @@ check_vault_status false "$known_mask" satisfied
 check_vault_status true "$known_mask" violation
 check_vault_status false "$vault_unknown_mask" indeterminate
 check_vault_status null "$known_mask" indeterminate
+
+sqs_address='module.jobs.aws_sqs_queue.events[0]'
+sqs_format='{"format_version":"1.2","complete":true,"errored":false,"resource_changes":[{"address":"%s","mode":"managed","type":"aws_sqs_queue","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"],"after":{"sqs_managed_sse_enabled":%s,"kms_master_key_id":%s},"after_unknown":%s}}]}'
+
+check_sqs_status() {
+  printf "$sqs_format" "$sqs_address" "$1" "$2" "$3" |
+    check_plan_status check-terraform-sqs-managed-sse "$sqs_address" aws-sqs-managed-sse-enabled "$4"
+}
+
+check_sqs_status true null "$known_mask" satisfied
+check_sqs_status false null "$known_mask" violation
+check_sqs_status false '"alias/synthetic"' "$known_mask" indeterminate
+check_sqs_status true '"alias/synthetic"' "$known_mask" indeterminate
+check_sqs_status true null '{"kms_master_key_id":true}' indeterminate
+check_sqs_status true null '{"sqs_managed_sse_enabled":true}' indeterminate

@@ -141,6 +141,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkRetryEffects, Arguments: []string{}, Input: retryEffectsTraceJSON, Output: retryEffectsResultJSON},
 		{Name: planAzureKeyVault, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: workflowCoverage, Input: noInput, Output: workflowCoverageJSON},
+		{Name: planSQSEncryption, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }
