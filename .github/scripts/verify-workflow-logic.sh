@@ -58,3 +58,27 @@ if sed 's/"trace": {/"trace": {"rules": [],/' "$policy_example" |
   exit 1
 fi
 test ! -s "$smoke/inline-rules"
+
+retry_example='examples/retry-effects-trace.json'
+"$binary" check-retry-effects < "$retry_example" > "$smoke/second-effect"
+grep -Fq '"outcome":"violation"' "$smoke/second-effect"
+grep -Fq '"distinct_effects":2' "$smoke/second-effect"
+grep -Fq '"repeated_observations":1' "$smoke/second-effect"
+grep -Fq '"first_violation_observation":3' "$smoke/second-effect"
+if grep -Fq 'reservation-' "$smoke/second-effect"; then
+  exit 1
+fi
+
+sed -e 's/, "reservation-b"//' -e 's/partial/complete-from-start/' "$retry_example" |
+  "$binary" check-retry-effects > "$smoke/one-effect"
+grep -Fq '"outcome":"satisfied-in-trace"' "$smoke/one-effect"
+
+sed 's/, "reservation-b"//' "$retry_example" |
+  "$binary" check-retry-effects > "$smoke/partial-effect"
+grep -Fq '"outcome":"inconclusive"' "$smoke/partial-effect"
+
+if sed 's/"reservation-b"/null/' "$retry_example" |
+    "$binary" check-retry-effects > "$smoke/invalid-effect"; then
+  exit 1
+fi
+test ! -s "$smoke/invalid-effect"

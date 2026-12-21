@@ -84,4 +84,19 @@ Keep policies in a reviewed source under your control. Assemble a local [request
 
 Matching labels does not authenticate policy content. Assemble the request independently of the application being reviewed, and do not give the application control of both the policy and the trace. The request is local, bounded to 256 KiB, and does not create release evidence.
 
+## Check retry effects
+
+~~~sh
+./tribunal check-retry-effects < examples/retry-effects-trace.json
+~~~
+
+Use this check when one logical operation must commit **at most one effect**, even if attempted several times. Supply one [v1 trace](../schemas/workflow/retry-effects-v1.schema.json) for that operation and use opaque, non-sensitive labels in `committed_receipts`. Each label must identify the committed effect itself, not the attempt, delivery message, or log entry. Preserve observation order; do not include attempts, rollbacks, or observations from different operations.
+
+- Repeated observations with the exact same label count only once.
+- The second distinct label is a `violation` of the rule within the supplied trace, even when history is `partial`. The example reports one repeat and the first violation at observation 3.
+- One distinct label in `complete-from-start` history is `satisfied-in-trace`. One in `partial` history is `inconclusive`.
+- An empty list is `not-observed` in either mode. This rule does not prove an operation completed.
+
+The report contains aggregate counts and the one-based position of the first violation, never the labels. The command accepts at most 2,048 observations and 256 KiB. Exit 0 means a report was produced, not that the check passed; invalid input exits 1 with no report. Tribunal does not establish that the labels are stable, that the scope has one operation, or that history is complete. It does not contact the application or create release evidence.
+
 References: [OWASP Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), [ASVS 5.0 validation and business logic](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md), and [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).

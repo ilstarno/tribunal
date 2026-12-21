@@ -143,3 +143,12 @@ different fourth component and reject missing development inventory and
 unsupported package sources. Yarn Classic fixtures coalesce grouped selectors,
 check package and version against canonical registry URL text, and reject
 unsupported locks without producing a partial report.
+
+## Retry effects
+
+Table and compiled CLI tests distinguish repeated delivery of one committed-effect
+identifier from two distinct effects. A second effect is reported even in partial
+history; one effect in partial history stays inconclusive, and no observations
+never pass. Fixtures exercise observation and label bounds, invalid and ambiguous
+JSON, cancellation and absence of raw labels in reports. The focused fuzz test
+checks that rejected inputs never emit output and report counts stay consistent.

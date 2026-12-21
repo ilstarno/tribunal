@@ -53,6 +53,8 @@ const (
 )
 
 const (
+	retryEffectsTraceJSON     = "tribunal-retry-effects-trace-json"
+	retryEffectsResultJSON    = "tribunal-retry-effects-result-json"
 	workflowPolicyRequestJSON = "tribunal-workflow-policy-request-json"
 	workflowPolicyResultJSON  = "tribunal-workflow-policy-result-json"
 	workflowPolicyIDArg       = "policy_id"
@@ -135,6 +137,7 @@ func capabilities(out io.Writer) error {
 		{Name: gateReviewDelta, Arguments: []string{deltaBudgetArg}, Input: reviewJournalPairNDJSON, Output: noOutput},
 		{Name: checkWorkflowPolicy, Arguments: []string{workflowPolicyIDArg, workflowPolicyRevisionArg}, Input: workflowPolicyRequestJSON, Output: workflowPolicyResultJSON},
 		{Name: planCloudRunIngress, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: checkRetryEffects, Arguments: []string{}, Input: retryEffectsTraceJSON, Output: retryEffectsResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

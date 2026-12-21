@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal retry effects trace v1",
+  "description": "Declared observations of stable committed-effect identifiers for one logical operation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "history", "committed_receipts"],
+  "properties": {
+    "version": {"const": 1},
+    "history": {"enum": ["complete-from-start", "partial"]},
+    "committed_receipts": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "not": {"pattern": "[^A-Za-z0-9_.:/-]"}
+      }
+    }
+  }
+}
