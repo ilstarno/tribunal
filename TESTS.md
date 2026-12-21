@@ -170,6 +170,13 @@ must demonstrate a violation, a nearby valid result, and an incomplete case
 through its command. Unimplemented families advertise no executable check.
 The compiled native smoke verifies deterministic output and the evidence boundary.
 
+## Approval independence
+
+Tests cover matching and distinct actor labels, unknown actors, partial histories,
+out-of-order and repeated observations, malformed inputs, and report privacy.
+The compiled smoke uses the public example to check a violation, a nearby valid
+trace, and an unresolved trace. No account, identity provider, or source system is contacted.
+
 ## SQS queue encryption plans
 
 The saved-plan tests distinguish a known SQS-owned-key mode from an explicitly

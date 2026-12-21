@@ -17,7 +17,8 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 64
+	contractCommandCount           = 65
+	checkApprovalCommand           = "check-approval-independence"
 	sqsSSEPlanCommand              = "check-terraform-sqs-managed-sse"
 	azureKeyVaultPlanCommand       = "check-terraform-azure-key-vault-network"
 	checkRetryEffectsCommand       = "check-retry-effects"
@@ -61,11 +62,15 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand} {
 		got := manifest.Commands[i]
 		if expected == workflowCoverageCommand && (len(got.Arguments) != 0 || got.Input != "none" ||
 			got.Output != "tribunal-workflow-coverage-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected workflow coverage capability: %+v", got)
+		}
+		if expected == checkApprovalCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-approval-trace-json" ||
+			got.Output != "tribunal-approval-result-json" || len(got.Writes) != 0) {
+			t.Fatalf("unexpected approval trace capability: %+v", got)
 		}
 		if expected == checkRetryEffectsCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-retry-effects-trace-json" ||
 			got.Output != "tribunal-retry-effects-result-json" || len(got.Writes) != 0) {

@@ -80,13 +80,14 @@ func validEvents(events []event, history history) bool {
 	}
 	var previous uint32
 	for _, item := range events {
-		if item.Sequence <= previous || !platform.ValidRule(item.Name) {
-			return false
-		}
-		if history == completeHistory && item.Sequence != previous+firstSequence {
+		if !validSequence(previous, item.Sequence, history) || !platform.ValidRule(item.Name) {
 			return false
 		}
 		previous = item.Sequence
 	}
 	return true
+}
+
+func validSequence(previous, current uint32, history history) bool {
+	return current > previous && (history != completeHistory || current == previous+firstSequence)
 }

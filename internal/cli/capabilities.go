@@ -54,6 +54,8 @@ const (
 
 const (
 	workflowCoverageJSON      = "tribunal-workflow-coverage-json"
+	approvalTraceJSON         = "tribunal-approval-trace-json"
+	approvalResultJSON        = "tribunal-approval-result-json"
 	retryEffectsTraceJSON     = "tribunal-retry-effects-trace-json"
 	retryEffectsResultJSON    = "tribunal-retry-effects-result-json"
 	workflowPolicyRequestJSON = "tribunal-workflow-policy-request-json"
@@ -142,6 +144,7 @@ func capabilities(out io.Writer) error {
 		{Name: planAzureKeyVault, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: workflowCoverage, Input: noInput, Output: workflowCoverageJSON},
 		{Name: planSQSEncryption, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
+		{Name: checkApprovalIndependence, Input: approvalTraceJSON, Output: approvalResultJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

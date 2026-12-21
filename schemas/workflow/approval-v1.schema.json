@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal approval trace v1",
+  "description": "Ordered request and approval observations for one caller-selected request. Sequence order and complete-history contiguity are enforced by Tribunal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "history", "events"],
+  "properties": {
+    "version": {"const": 1},
+    "history": {"enum": ["complete-from-start", "partial"]},
+    "events": {
+      "type": "array",
+      "maxItems": 2048,
+      "contains": {"properties": {"event": {"const": "requested"}}},
+      "minContains": 0,
+      "maxContains": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence", "event"],
+        "properties": {
+          "sequence": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+          "event": {"enum": ["requested", "approved"]},
+          "actor_id": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 128,
+            "not": {"type": "string", "pattern": "[^A-Za-z0-9_.:/-]"}
+          }
+        }
+      }
+    }
+  }
+}

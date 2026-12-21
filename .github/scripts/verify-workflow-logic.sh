@@ -83,9 +83,32 @@ if sed 's/"reservation-b"/null/' "$retry_example" |
 fi
 test ! -s "$smoke/invalid-effect"
 
+approval_example='examples/approval-trace.json'
+"$binary" check-approval-independence < "$approval_example" > "$smoke/shared-actor"
+grep -Fq '"outcome":"violation"' "$smoke/shared-actor"
+grep -Fq '"first_violation_sequence":2' "$smoke/shared-actor"
+if grep -Fq 'staff-a' "$smoke/shared-actor"; then
+  exit 1
+fi
+
+sed 's/"event": "approved", "actor_id": "staff-a"/"event": "approved", "actor_id": "staff-b"/' "$approval_example" |
+  "$binary" check-approval-independence > "$smoke/distinct-actors"
+grep -Fq '"outcome":"satisfied-in-trace"' "$smoke/distinct-actors"
+
+sed 's/"event": "approved", "actor_id": "staff-a"/"event": "approved", "actor_id": null/' "$approval_example" |
+  "$binary" check-approval-independence > "$smoke/missing-actor"
+grep -Fq '"outcome":"inconclusive"' "$smoke/missing-actor"
+
+if sed 's/"event": "approved"/"event": "requested"/' "$approval_example" |
+    "$binary" check-approval-independence > "$smoke/duplicate-request"; then
+  exit 1
+fi
+test ! -s "$smoke/duplicate-request"
+
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":2,"not_implemented_families":15,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":3,"not_implemented_families":14,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
+grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"

@@ -94,6 +94,22 @@ Keep policies in a reviewed source under your control. Assemble a local [request
 
 Matching labels does not authenticate policy content. Assemble the request independently of the application being reviewed, and do not give the application control of both the policy and the trace. The request is local, bounded to 256 KiB, and does not create release evidence.
 
+## Check approval independence
+
+~~~sh
+./tribunal check-approval-independence < examples/approval-trace.json
+~~~
+
+Use the [v1 approval trace](../schemas/workflow/approval-v1.schema.json) for one selected request whose requester must not approve it. Include one `requested` observation if available and an `approved` observation for each recorded approval of that same request. Do not combine requests or include rejected decisions. Use one canonical, opaque, non-sensitive label per actor across both event kinds. Labels are compared exactly, without guessing aliases; omit `actor_id` or use null when the source does not identify an actor.
+
+Sequences must be positive and increasing. A caller-declared `complete-from-start` trace must start at 1 without gaps; `partial` allows gaps. A second request observation is ambiguous and rejected, even if it repeats the same label.
+
+- A known approval label matching the **earlier** request label is a `violation` even in partial history. Later distinct labels cannot erase it.
+- With complete history, at least one approval, and an earlier known and different requester label for every approval, the report is `satisfied-in-trace`.
+- Missing actor evidence, approval before the only observed request, or a partial trace with no observed match is `inconclusive` when an approval appears. No observed approvals is `not-observed`.
+
+The report keeps counts and the first matching sequence, never actor labels. Input is limited to 2,048 observations and 256 KiB. Exit 0 means a report was written; invalid input exits 1 without one. Distinct labels are not proof of distinct people, authority, delegation, override policy, or complete logs. Tribunal does not inspect accounts or approve releases.
+
 ## Check retry effects
 
 ~~~sh

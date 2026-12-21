@@ -21,7 +21,7 @@ const (
 	workflowCoverageTraceStatus = "trace-check"
 	workflowCoverageUnavailable = "not-implemented"
 	workflowFamilyCount         = 17
-	workflowTraceFamilyCount    = 2
+	workflowTraceFamilyCount    = 3
 )
 
 func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
@@ -61,6 +61,7 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 	}
 	expected := map[string]entry{
 		"BL-04": {Command: checkWorkflowCommand, Example: "examples/workflow-trace.json"},
+		"BL-05": {Command: checkApprovalCommand, Example: "examples/approval-trace.json"},
 		"BL-07": {Command: checkRetryEffectsCommand, Example: "examples/retry-effects-trace.json"},
 	}
 	var checked, unavailable int
@@ -103,6 +104,11 @@ func exerciseCoverageExample(t *testing.T, command, example string) {
 			`"sequence": 3, "event": "order.dispatched"`, `"sequence": 3, "event": "payment.confirmed"`,
 			`"sequence": 4, "event": "payment.confirmed"`, `"sequence": 4, "event": "order.dispatched"`,
 		).Replace(string(raw))
+		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
+	case checkApprovalCommand:
+		incomplete := strings.Replace(string(raw), `"event": "approved", "actor_id": "staff-a"`, `"event": "approved", "actor_id": null`, 1)
+		assertCoverageDecision(t, command, incomplete, "inconclusive")
+		corrected := strings.Replace(string(raw), `"event": "approved", "actor_id": "staff-a"`, `"event": "approved", "actor_id": "staff-b"`, 1)
 		assertCoverageDecision(t, command, corrected, "satisfied-in-trace")
 	case checkRetryEffectsCommand:
 		incomplete := strings.Replace(string(raw), `, "reservation-b"`, "", 1)
