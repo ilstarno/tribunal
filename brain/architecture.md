@@ -62,6 +62,10 @@ The [local PowerShell helper](../examples/tribunal-review-delta.ps1) opens two e
 
 The manual CI example binds its two local checkouts to the full commit IDs supplied to the workflow and builds Tribunal from a separately pinned revision. It writes both journals outside the reviewed worktrees on an ephemeral Linux runner and gives the pair to the existing zero-budget gate. It cannot establish whether the selected baseline is the right policy baseline or whether the workflow definition is trusted. The operator picks both; no branch tip or empty journal is used as a fallback.
 
+## Workflow logic
+
+`check-workflow` validates one explicit, bounded trace before evaluating ordered, typed prerequisites. It indexes rules by target and records earlier observations without reordering them. The [contract](business-logic.md#check-ordered-prerequisites) keeps the declared trace and its judgment separate from independently authenticated release evidence.
+
 ## Dependency advisories
 
 Inventory adapters label Go and Python declarations separately from npm, Cargo, NuGet, Gradle, Composer, Yarn, and pnpm versions recorded in lockfiles, and Maven versions recorded in a supplied resolved tree. They feed the same offline OSV listed-version matcher.

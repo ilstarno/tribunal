@@ -46,6 +46,8 @@ const (
 	ciFormatArg             = "ci_format"
 	candidateBudgetArg      = "max_candidates"
 	deltaBudgetArg          = "max_current_only"
+	workflowTraceJSON       = "workflow_trace_json"
+	workflowResultJSON      = "tribunal-workflow-result-json"
 )
 
 const (
@@ -69,6 +71,7 @@ func capabilities(out io.Writer) error {
 		{Name: consultFinding, Arguments: []string{ruleArg, sourceArg, lineArg}, Input: proposalLine, Output: consultLines},
 		{Name: sarifIntake, Input: sarifJSON, Output: docketJSON},
 		{Name: provePolicy, Input: policyModelJSON, Output: policyCertificateJSON},
+		{Name: checkWorkflow, Input: workflowTraceJSON, Output: workflowResultJSON},
 		{Name: doctor, Arguments: []string{checkoutArg}, Input: noInput, Output: diagnosticJSON},
 		{Name: guide, Input: noInput, Output: markdown},
 		{Name: setup, Arguments: []string{installAgents, checkoutArg, clientArg}, Input: noInput, Output: filename, Writes: []string{guideArg}},

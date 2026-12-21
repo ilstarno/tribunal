@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "history": "complete-from-start",
+  "rules": [
+    {
+      "id": "warehouse.dispatch-prerequisites",
+      "target": "order.dispatched",
+      "requires": ["payment.confirmed", "stock.reserved"]
+    }
+  ],
+  "events": [
+    {"sequence": 1, "event": "order.created"},
+    {"sequence": 2, "event": "stock.reserved"},
+    {"sequence": 3, "event": "order.dispatched"},
+    {"sequence": 4, "event": "payment.confirmed"}
+  ]
+}

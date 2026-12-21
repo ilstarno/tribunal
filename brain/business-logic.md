@@ -1,0 +1,62 @@
+# Business-logic reviews
+
+A technical check asks whether a guard exists. A business-logic review asks whether the decision was correct. For example, a request can be authenticated and well formed, yet dispatch an order before the warehouse has reserved stock. The decision rules belong to the project, not to the implementation language.
+
+## Ask before choosing rules
+
+1. What does this system do, and what would a harmful or costly outcome look like?
+2. Which actions change money, access, scarce resources, personal data, or other consequential state?
+3. Who may perform, approve, cancel, and override each action? Which people or services must be independent?
+4. Which states and transitions are allowed, what must already be true, and when can that fact expire or be revoked?
+5. Where can the same action enter: UI, API, webhook, queue, cron, database, administrator console, or an outside integration?
+6. Which components decide, and which sources can establish that a decision or side effect actually happened?
+7. What should retries, concurrent requests, partial failure, and recovery do? Are there documented exceptions?
+
+Record answers as scoped policy and keep unanswered questions open. Discovery from manifests can suggest stacks or entry points; it cannot answer policy questions or prove that a check ran.
+
+## Defensive rule families
+
+| ID | Rule | Evidence to request |
+| --- | --- | --- |
+| BL-01 | Protected actions identify a verified actor. | Server-side actor binding across all action entry points. |
+| BL-02 | The actor is in scope for that object and tenant. | Effective permission decisions and isolation checks for the same action. |
+| BL-03 | Delegation does not expand authority. | Identity and scope before and after each service hop. |
+| BL-04 | Required events occur before a protected transition. | Ordered evidence from one explicitly identified case. |
+| BL-05 | Roles that must be independent cannot collapse into one. | Initiator and approver identity, including delegation and overrides. |
+| BL-06 | Consequential values come from the authoritative source. | Input lineage and rule for price, entitlement, quota, or equivalent. |
+| BL-07 | Repeating the same intent does not repeat a side effect. | Operation identity and committed outcomes across retry boundaries. |
+| BL-08 | Concurrent actors cannot allocate the same scarce resource past its limit. | State and accounting observations for competing operations. |
+| BL-09 | Partial failure restores consistency or produces an accountable reconciliation. | Durable before/after state and recovery outcome. |
+| BL-10 | Cancellation, expiry, and revocation stop the relevant authority or action. | Versioned state before and after the cutoff at each entry point. |
+| BL-11 | Valid types also satisfy business constraints. | Approved ranges, combinations, and state-dependent rules. |
+| BL-12 | Untrusted data is not treated as executable instructions. | Typed interpretation boundaries and allowed transformations. |
+| BL-13 | Sensitive information reaches only approved destinations. | Data classification, output destinations, and retention boundaries. |
+| BL-14 | Effective configuration matches intended access and routing. | Scoped configuration evidence plus independent evidence of effective behavior where required. |
+| BL-15 | Limits hold under load, retries, and dependency failure. | Observed admission, queue, resource, and timeout limits. |
+| BL-16 | A consequential operation has enough evidence to reconstruct the decision. | Correlation, policy version, actor or service class, decision, and state change; no unnecessary personal data. |
+| BL-17 | Release decisions use evidence for the exact revision and artifact. | Independently established provenance and policy-required checks. |
+
+The families apply across languages and environments. Each capability records the actual parser, framework or environment, entry point, evidence source, and test fixtures. An API check does not cover its background job. A language-agnostic trace check does not imply native extraction for that stack. A long-term target of 200 distinct, tested rules per supported language and environment is a coverage target, not a reason to duplicate rules or count inferred checks as implemented.
+
+New proposals start disabled. A local model or another review client can suggest a rule or refine its scope, but cannot supply trusted evidence or change active policy. A candidate needs a stable identity, provenance, an applicability contract, a violation fixture, a nearby valid case, and an incomplete-evidence case. Review changes before enabling them, version the active policy, and preserve the policy revision used for old results. Judge proposals by measured false alarms, demonstrated missed cases, and the evidence that could actually be collected.
+
+## Check ordered prerequisites
+
+~~~sh
+./tribunal check-workflow < examples/workflow-trace.json
+~~~
+
+The [input schema](../schemas/workflow/trace-v1.schema.json) defines the document shape. Tribunal additionally validates sequence order, rule identity, and complete-history contiguity.
+
+The example reports a dispatch at sequence 3 before required payment; payment at sequence 4 does not change that earlier result. Supply a JSON document with `version: 1`, `history`, a nonempty `rules` array and an `events` array. A rule has a unique `id`, a `target` event label, and one to eight distinct `requires` labels. Each event has a positive `sequence` and an `event` label. Use non-sensitive labels. The document describes one process instance selected by the operator; do not mix orders, actors, or workflow attempts.
+
+- `complete-from-start` is a caller declaration. Events must start at 1 and be contiguous. A target that lacks a prerequisite is a `violation`.
+- `partial` accepts gaps but requires strictly increasing sequences. A target without observable prerequisites is `inconclusive`, not a confirmed violation.
+- Earlier observations of all prerequisites make that occurrence `satisfied-in-trace`. An absent target is `not-observed`. Repeated target occurrences are counted separately; later observations never erase an earlier violation.
+- The combined result is a `violation` if any rule has one, `not-observed` if no rule target appears, and `satisfied-in-trace` only if every rule has at least one observed target and all its occurrences satisfy the rule. Mixed or incomplete evidence is `inconclusive`.
+
+The report lists counts and the first violating or inconclusive sequence for each rule. It returns the supplied rule IDs but does not copy event fields into the report. Exit 0 means a report was produced; use the report outcome rather than the process status for case judgment. Invalid input exits 1 without a report. The command reads at most 256 KiB, up to 64 rules and 2,048 events. It never reads a checkout or contacts an application.
+
+This profile checks earlier occurrence, not whether the prerequisite is still current, whether another actor approved, or whether all real actions were logged. It does not establish provenance, authorize release, or submit a receipt to the release evaluator.
+
+References: [OWASP Business Logic Security](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), [ASVS 5.0 validation and business logic](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md), and [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).

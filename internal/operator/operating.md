@@ -42,6 +42,10 @@ pwsh -NoProfile -File ./examples/tribunal-review-delta.ps1 `
 
 Use absolute paths to a trusted Tribunal executable and two completed journals in directories you control. The helper does not open the reviewed checkout, upload anything, or edit the journal files. For a silent budget check, add `-MaxCurrentOnly 0` and omit report redirection.
 
+## Check a business workflow
+
+`tribunal check-workflow < examples/workflow-trace.json` compares one supplied sequence with the project’s declared prerequisites. Read the [intake questions and judgment states](../../brain/business-logic.md) before defining a rule. Exit 0 means the report was written, not that the workflow satisfied its rules.
+
 ## Read provider settings
 
 `tribunal check-github-branch OWNER/REPO BRANCH` contacts GitHub. Use it only when

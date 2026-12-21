@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Project: Tribunal contributors
+# Author: Indrit Zeqiri
+
+set -euo pipefail
+
+binary="$1"
+example='examples/workflow-trace.json'
+smoke=$(mktemp -d)
+trap 'rm -rf "$smoke"' EXIT
+
+"$binary" check-workflow < "$example" > "$smoke/violation"
+grep -Fq '"outcome":"violation"' "$smoke/violation"
+grep -Fq '"first_violation_sequence":3' "$smoke/violation"
+
+sed 's/complete-from-start/partial/' "$example" |
+  "$binary" check-workflow > "$smoke/uncertain"
+grep -Fq '"outcome":"inconclusive"' "$smoke/uncertain"
+
+sed -e 's/"sequence": 3, "event": "order.dispatched"/"sequence": 3, "event": "payment.confirmed"/' \
+    -e 's/"sequence": 4, "event": "payment.confirmed"/"sequence": 4, "event": "order.dispatched"/' "$example" |
+  "$binary" check-workflow > "$smoke/satisfied"
+grep -Fq '"outcome":"satisfied-in-trace"' "$smoke/satisfied"
+
+if sed 's/"sequence": 2/"sequence": 1/' "$example" |
+    "$binary" check-workflow > "$smoke/rejected"; then
+  exit 1
+fi
+test ! -s "$smoke/rejected"
