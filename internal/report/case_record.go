@@ -29,6 +29,5 @@ func Cases(out io.Writer, entry event.Checkpoint) error {
 	if err != nil {
 		return err
 	}
-	_, err = out.Write(append(body, newline))
-	return err
+	return writeJSONLine(out, body)
 }

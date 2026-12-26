@@ -14,7 +14,7 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 ## Dependencies and tests
 
 - Prefer the standard library. Reviewed runtime dependencies are the pinned syntax parser and its grammars, the pinned Go GitHub client, and the pinned AWS, Azure, Google Cloud, and Cloudflare SDK modules for explicit read-only configuration commands. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
-- Journal writes must have one owner at a time. Serialize append and close, honor cancellation before admission, and stop writing after a persistence failure. Validate reports before streaming rows; propagate output failures immediately.
+- Journal writes must have one owner at a time. Serialize append and close, honor cancellation before admission, and stop writing after a persistence failure. Validate reports before streaming rows; treat a short write without an error as an output failure and propagate writer errors immediately.
 - Exercise new concurrency with `testing/synctest` where possible. Keep the race suite and the goroutine-leak checks green. Add malformed cases and bounded fuzz tests for hostile input.
 - Measure performance on representative inputs before claiming a budget is met. Record the platform, fixture size, and measured outcome. Keep existing memory and input bounds unless a deliberately reviewed contract changes them.
 

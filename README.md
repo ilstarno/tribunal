@@ -8,7 +8,7 @@ Tribunal is written in Go. In one checkout it can check Go, Python, Java, Kotlin
 
 ## Try it
 
-Build from the `dev` branch with Go 1.27. The build fetches pinned dependencies; the resulting executable runs checkout reviews offline.
+Build from the `dev` branch with Go 1.27.5, the toolchain used in native CI. The build fetches pinned dependencies; the resulting executable runs checkout reviews offline.
 
 ~~~sh
 git clone --branch dev https://github.com/ilstarno/tribunal.git
@@ -43,7 +43,7 @@ Choose a successful push to `dev` in [Verify](https://github.com/ilstarno/tribun
 
 From the directory containing both files, verify the archive before extracting it. For `tribunal-linux-amd64.tar.gz`, run `sha256sum -c tribunal-linux-amd64.tar.gz.sha256`. On macOS use `shasum -a 256 -c tribunal-macos-arm64.tar.gz.sha256` (pick your matching file). On Windows, compare the output of `(Get-FileHash -Algorithm SHA256 .\tribunal-windows-amd64.tar.gz).Hash` in PowerShell with the first field in the matching `.sha256` file, ignoring letter case. A mismatch means you should not extract or run it. A checksum from the same download checks integrity, not independent authenticity; use a Verify run you trust.
 
-Extract the archive with `tar -xzf` into a fresh directory, then run `./tribunal --help` (or `.\tribunal.exe --help` on Windows). Checkout reviews run offline and do not require Go on the target machine.
+Create a fresh directory named `tribunal-bin`, then run `tar -xzf tribunal-linux-amd64.tar.gz -C tribunal-bin`, substituting your verified archive name. Enter `tribunal-bin` and run `./tribunal --help` (or `.\tribunal.exe --help` on Windows). Checkout reviews run offline and do not require Go on the target machine.
 
 Run `./tribunal version` (or `.\tribunal.exe version` on Windows) to see the target, Go toolchain, and embedded source revision. Compare the revision with the commit shown in Verify. Locally built binaries can omit revision and dirty status when those details were not embedded. Build metadata is not a signature.
 

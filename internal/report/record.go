@@ -22,7 +22,15 @@ func Write(out io.Writer, entry event.Checkpoint) error {
 	if err != nil {
 		return fmt.Errorf("encode report: %w", err)
 	}
-	_, err = out.Write(append(body, newline))
+	return writeJSONLine(out, body)
+}
+
+func writeJSONLine(out io.Writer, body []byte) error {
+	body = append(body, newline)
+	written, err := out.Write(body)
+	if err == nil && written != len(body) {
+		return io.ErrShortWrite
+	}
 	return err
 }
 

@@ -58,10 +58,5 @@ func writeDisclosureDraft(out io.Writer, item casefile.Case, reference event.Ref
 	if err != nil {
 		return fmt.Errorf("encode disclosure draft: %w", err)
 	}
-	body = append(body, newline)
-	n, err := out.Write(body)
-	if err == nil && n != len(body) {
-		return io.ErrShortWrite
-	}
-	return err
+	return writeJSONLine(out, body)
 }
