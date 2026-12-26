@@ -26,13 +26,21 @@ type reviewProgress struct {
 }
 
 func ReviewStatus(ctx context.Context, in io.Reader, out io.Writer) error {
-	checkpoint, err := store.ReadCheckpoint(ctx, in)
+	progress, err := readReviewProgress(ctx, in)
 	if err != nil {
 		return err
+	}
+	return json.MarshalWrite(out, progress)
+}
+
+func readReviewProgress(ctx context.Context, in io.Reader) (reviewProgress, error) {
+	checkpoint, err := store.ReadCheckpoint(ctx, in)
+	if err != nil {
+		return reviewProgress{}, err
 	}
 	progress := reviewProgress{Version: statusSchemaVersion, State: statusIncomplete, Last: checkpoint.Stage, Next: event.Next(checkpoint.Stage)}
 	if checkpoint.Stage == event.Record {
 		progress.State = statusRecorded
 	}
-	return json.MarshalWrite(out, progress)
+	return progress, nil
 }

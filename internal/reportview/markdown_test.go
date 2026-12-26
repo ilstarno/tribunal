@@ -122,3 +122,66 @@ func TestMarkdownDistinguishesEmptyReviews(t *testing.T) {
 		}
 	}
 }
+
+type markdownWriteProbe struct {
+	calls   int
+	bytes   int
+	largest int
+	failAt  int
+}
+
+func (p *markdownWriteProbe) Write(data []byte) (int, error) {
+	p.calls++
+	if p.calls == p.failAt {
+		return 0, io.ErrClosedPipe
+	}
+	p.bytes += len(data)
+	p.largest = max(p.largest, len(data))
+	return len(data), nil
+}
+
+func TestMarkdownWritesBoundedChunks(t *testing.T) {
+	entry := event.Checkpoint{Stage: event.Record, Findings: make([]event.Finding, event.MaxFindings)}
+	for i := range entry.Findings {
+		entry.Findings[i] = event.Finding{Rule: markdownRule, Path: markdownPath, Line: markdownLine, Reference: event.Unavailable}
+	}
+	probe := &markdownWriteProbe{}
+	if err := Markdown(probe, entry); err != nil {
+		t.Fatal(err)
+	}
+	if probe.calls <= len(entry.Findings) || probe.bytes <= probe.largest {
+		t.Fatalf("report was not streamed: %+v", probe)
+	}
+	const maximumFixtureChunk = 512
+	if probe.largest > maximumFixtureChunk {
+		t.Fatalf("unexpected chunk size %d", probe.largest)
+	}
+}
+
+func TestMarkdownStopsAfterWriteFailure(t *testing.T) {
+	const failAt = 2
+	entry := event.Checkpoint{Stage: event.Record, Findings: []event.Finding{
+		{Rule: markdownRule, Path: markdownPath, Line: markdownLine, Reference: event.Unavailable},
+		{Rule: markdownRule, Path: markdownPath, Line: markdownLine, Reference: event.Unavailable},
+	}}
+	probe := &markdownWriteProbe{failAt: failAt}
+	if err := Markdown(probe, entry); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("want closed pipe, got %v", err)
+	}
+	if probe.calls != failAt {
+		t.Fatalf("continued writing after failure: %+v", probe)
+	}
+}
+
+func BenchmarkMarkdownMaximumFindings(b *testing.B) {
+	entry := event.Checkpoint{Stage: event.Record, Findings: make([]event.Finding, event.MaxFindings)}
+	for i := range entry.Findings {
+		entry.Findings[i] = event.Finding{Rule: markdownRule, Path: markdownPath, Line: markdownLine, Reference: event.Unavailable}
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		if err := Markdown(io.Discard, entry); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

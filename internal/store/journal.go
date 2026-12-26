@@ -26,7 +26,12 @@ const (
 
 type Journal struct {
 	file           *os.File
+	gate           chan struct{}
 	previousDigest checkpointDigest
+	previousStage  event.Stage
+	previousReview uuid.UUID
+	failed         error
+	closed         bool
 }
 
 func Create(path string) (*Journal, error) {
@@ -34,14 +39,45 @@ func Create(path string) (*Journal, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create journal: %w", err)
 	}
-	return &Journal{file: f}, nil
+	return &Journal{file: f, gate: make(chan struct{}, 1)}, nil
 }
 
-func (j *Journal) Close() error { return j.file.Close() }
+func (j *Journal) Close() error {
+	if j == nil || j.gate == nil {
+		return os.ErrInvalid
+	}
+	j.gate <- struct{}{}
+	defer func() { <-j.gate }()
+	if j.closed {
+		return os.ErrClosed
+	}
+	j.closed = true
+	return j.file.Close()
+}
 
 func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error {
+	if j == nil || j.gate == nil {
+		return os.ErrInvalid
+	}
+	select {
+	case j.gate <- struct{}{}:
+		defer func() { <-j.gate }()
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if j.closed {
+		return os.ErrClosed
+	}
+	if j.failed != nil {
+		return j.failed
+	}
+	next := event.Next(j.previousStage)
+	if next == event.NoStage || checkpoint.Stage != next ||
+		(j.previousStage != event.NoStage && checkpoint.Review != j.previousReview) {
+		return ErrJournal
 	}
 	body, digest, err := seal(checkpoint, j.previousDigest)
 	if err != nil {
@@ -51,10 +87,17 @@ func (j *Journal) Append(ctx context.Context, checkpoint event.Checkpoint) error
 		return ErrJournal
 	}
 	if _, err := j.file.Write(append(body, newline)); err != nil {
-		return fmt.Errorf("write checkpoint: %w", err)
+		j.failed = fmt.Errorf("write checkpoint: %w", err)
+		return j.failed
+	}
+	if err := j.file.Sync(); err != nil {
+		j.failed = fmt.Errorf("sync checkpoint: %w", err)
+		return j.failed
 	}
 	j.previousDigest = digest
-	return j.file.Sync()
+	j.previousStage = checkpoint.Stage
+	j.previousReview = checkpoint.Review
+	return nil
 }
 
 func Replay(ctx context.Context, source io.Reader) (event.Checkpoint, error) {

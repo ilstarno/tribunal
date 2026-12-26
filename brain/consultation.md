@@ -19,3 +19,22 @@ Tribunal answers with `kind: "review-record"` and `status: "needs-human-review"`
 `tribunal consult-schema` prints a JSON Schema Draft 2020-12 document without reading input. It describes the proposal object only, not a request or final record. A likely issue requires nonempty change and regression fields; other assessments may omit them. Present optional fields are strings in the schema; the current Go decoder may also treat null as empty for an optional field.
 
 Schema conformance does not authorize anything. Go still matches the case to the live request and checks the newline frame, byte bounds, nonblank text and disallowed Unicode characters. Duplicate-key rejection belongs to the JSON parser. This schema is not a provider-specific API or a claim of provider compatibility.
+
+
+## Bring your own agent (BYOA)
+
+For a privacy-minimal handoff, use the same local commands with any existing signed-in coding client or other assistant. No Tribunal API key or provider-specific adapter is needed. Close the journal, run `tribunal review-status < review.ndjson` locally, and inspect its output before choosing to share it. A status summary includes only the schema version, current state and last/next checkpoint; it contains no source, findings, paths or case IDs. Keep the journal itself local.
+
+An assistant can suggest one of three plain labels for the operator to consider:
+
+- `inspect-checkpoint`: an interrupted review needs local inspection.
+- `read-local-record`: a record exists and can be read locally.
+- `seek-human-review`: ask a person to examine the state.
+
+After inspecting the suggestion, the operator can explicitly record a selected label:
+
+~~~sh
+tribunal review-status-note seek-human-review < review.ndjson > status-note.json
+~~~
+
+Tribunal revalidates the local journal, refuses unknown labels and labels inconsistent with its current checkpoint, and writes an advisory-only note with the minimal status. It does not parse free-form agent output, run commands, change the journal, determine findings or approve a release. The note has no authority as evidence. This manual workflow does not authenticate a client's subscription or imply a vendor API integration.

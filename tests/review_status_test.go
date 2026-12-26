@@ -58,3 +58,38 @@ func TestReviewStatusWithLegacyCheckpoint(t *testing.T) {
 		t.Fatalf("unexpected legacy status: %s", got)
 	}
 }
+
+const reviewStatusNoteCommand = "review-status-note"
+
+func TestApprovedReviewStatusNote(t *testing.T) {
+	journal := filepath.Join(t.TempDir(), exampleName)
+	root := t.TempDir()
+	const privateDocket = `{"findings":[{"rule":"manual","path":"private/customer-records.go","line":987}]}`
+	originalReport := runOK(t, []string{"verify", root, journal}, privateDocket)
+	log := read(t, journal)
+	first, _, _ := strings.Cut(log, "\n")
+	first += "\n"
+	const completed = `{"version":1,"status":{"version":1,"state":"recorded","last_checkpoint":"record"},"note":"read-local-record","assessment":"advisory-only"}`
+	const interrupted = `{"version":1,"status":{"version":1,"state":"incomplete","last_checkpoint":"docket","next_checkpoint":"evidence"},"note":"inspect-checkpoint","assessment":"advisory-only"}`
+	for _, item := range []struct{ note, contents, want string }{
+		{"read-local-record", log, completed},
+		{"inspect-checkpoint", first, interrupted},
+		{"seek-human-review", log, strings.Replace(completed, "read-local-record", "seek-human-review", 1)},
+		{"seek-human-review", first, strings.Replace(interrupted, "inspect-checkpoint", "seek-human-review", 1)},
+	} {
+		got := strings.TrimSpace(runOK(t, []string{reviewStatusNoteCommand, item.note}, item.contents))
+		if got != item.want {
+			t.Fatalf("unexpected status note: %s", got)
+		}
+	}
+	for _, item := range []struct{ note, contents string }{
+		{"", log}, {"approve-release", log}, {"private/customer-records.go", log},
+		{"read-local-record", first}, {"inspect-checkpoint", log},
+		{"seek-human-review", ""}, {"seek-human-review", log + first},
+	} {
+		runRejected(t, []string{reviewStatusNoteCommand, item.note}, item.contents)
+	}
+	if read(t, journal) != log || runOK(t, []string{replayCommand}, log) != originalReport {
+		t.Fatal("approved status notes must not change original review")
+	}
+}

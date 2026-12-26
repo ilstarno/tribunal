@@ -106,7 +106,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | `ingest-sarif` | Converts SARIF 2.1.0 locations from any source language to a local docket. |
 | `consult RULE PATH LINE` | Exchanges one bounded, interactive review proposal over standard I/O. |
 | `verify CHECKOUT JOURNAL` | Checks file references in a docket and creates a new journal outside the checkout. |
-| `review-status` | Reports the last validated checkpoint, even if the review did not finish. |
+| `review-status` / `review-status-note NOTE` | Reports the last validated checkpoint; optionally records an operator-selected advisory label. |
 | `review-delta` | Compares exact candidate coordinates from two completed journals on standard input. |
 | `review-delta-gate MAX_CURRENT_ONLY` | Enforces a budget on coordinates present only in the current completed review. |
 | `replay` | Rebuilds the report from a completed journal without reopening the checkout. |
@@ -353,7 +353,7 @@ The [client guide](brain/clients.md) links to each tool and shows where to start
 
 ## Review a finding interactively
 
-`tribunal consult RULE PATH LINE` writes a case request, reads one proposal, and returns a record marked `needs-human-review`. Your tool can send the request to a model it already uses and pass the reply back. Tribunal sends nothing itself and never applies the proposal. The [integration protocol](brain/consultation.md) defines the exact payload.
+`tribunal consult RULE PATH LINE` writes a case request, reads one proposal, and returns a record marked `needs-human-review`. The request includes finding coordinates; review it before sharing. For a provider-independent workflow with no API key in Tribunal, use the [status-only BYOA handoff](brain/consultation.md#bring-your-own-agent-byoa). Tribunal sends nothing itself and never applies proposals. The [integration protocol](brain/consultation.md) defines the exact payload.
 
 `tribunal consult-schema` prints the offline JSON Schema for a consultation proposal. It does not read a checkout or submit a proposal. A person still reviews the result of `tribunal consult`.
 

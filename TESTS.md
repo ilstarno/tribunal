@@ -91,7 +91,7 @@ The synthetic checkout test asserts all three rule IDs, checks their file refere
 
 - A synthetic SARIF log contains Python, Java, and JavaScript findings. It passes through the same file-reference and replay checks without importing report text.
 - Malformed, duplicate, remote, and unsupported SARIF locations are rejected before any docket is written.
-- A subprocess fixture exchanged a consultation request and proposal. Concurrent pipe tests cover mismatched cases, invalid states, unknown fields, and size limits. The consultation fixture uses a local test driver.
+- A subprocess fixture exchanged a consultation request and proposal. Concurrent pipe tests cover mismatched cases, invalid states, unknown fields, and size limits. The consultation fixture uses a local test driver. The journal lifecycle fixtures cover cancellation, duplicate stage refusal and concurrent close. The Markdown renderer fixtures enforce bounded individual writes and stop on output error. The status-note CLI fixture checks complete/interrupted journals, rejects invalid or inconsistent labels and corrupted journals, compares exact privacy-minimal output, and confirms that the original report and journal remain unchanged.
 
 ## Native language checks
 

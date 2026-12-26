@@ -19,6 +19,7 @@ const (
 	ciAssertionReport     stream = "junit-xml-or-tap-14"
 	reportJSON            stream = "tribunal-report-json"
 	reviewStatusJSON      stream = "tribunal-review-status-json"
+	reviewStatusNoteJSON  stream = "tribunal-review-status-note-json"
 	caseJSON              stream = "tribunal-case-report-json"
 	disclosureJSON        stream = "tribunal-disclosure-draft-json"
 	cveRecordJSON         stream = "cve-record-format-5.2-json"

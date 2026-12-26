@@ -66,6 +66,7 @@ const listCoverage command = "coverage"
 const showBuildVersion command = "version"
 const replayCI command = "replay-ci"
 const reviewStatus command = "review-status"
+const reviewStatusNote command = "review-status-note"
 const gateReview command = "review-gate"
 const candidateBudgetBits = 32
 const dependencyAdvisories command = "advisories"
@@ -154,6 +155,7 @@ const (
 		" | tribunal review-delta-gate MAX_CURRENT_ONLY < JOURNAL_PAIR.ndjson" +
 		" | tribunal review-delta < JOURNAL_PAIR.ndjson" +
 		" | tribunal review-status < JOURNAL" +
+		" | tribunal review-status-note NOTE < JOURNAL" +
 		" | tribunal review-gate MAX_CANDIDATES < JOURNAL" +
 		" | tribunal cases < JOURNAL" +
 		" | tribunal ssvc-cisa-coordinator < INPUT.json" +

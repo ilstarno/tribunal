@@ -45,6 +45,7 @@ const (
 	manifestPathArg         = "manifest_path"
 	ciFormatArg             = "ci_format"
 	candidateBudgetArg      = "max_candidates"
+	reviewNoteArg           = "note"
 	deltaBudgetArg          = "max_current_only"
 	workflowTraceJSON       = "workflow_trace_json"
 	workflowAnswersJSON     = "workflow_intake_answers_json"
@@ -126,6 +127,7 @@ func capabilities(out io.Writer) error {
 		{Name: listReviewPackages, Input: noInput, Output: reviewPackagesXML},
 		{Name: caseEvidence, Arguments: []string{caseIDArg}, Input: journalNDJSON, Output: caseEvidenceXML},
 		{Name: reviewStatus, Input: journalNDJSON, Output: reviewStatusJSON},
+		{Name: reviewStatusNote, Arguments: []string{reviewNoteArg}, Input: journalNDJSON, Output: reviewStatusNoteJSON},
 		{Name: replayCI, Arguments: []string{ciFormatArg, candidateBudgetArg}, Input: journalNDJSON, Output: ciAssertionReport},
 		{Name: planAzureStorage, Arguments: []string{resourceAddress}, Input: terraformPlan, Output: configurationResult},
 		{Name: kubernetesDeploymentHostNetwork, Arguments: []string{kubernetesNamespaceArg, kubernetesNameArg}, Input: kubernetesDeploymentInput, Output: kubernetesDeploymentOutput},

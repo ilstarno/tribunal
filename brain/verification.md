@@ -26,7 +26,7 @@ The advisory coverage fixture checks rows rather than unique names: two installe
 
 SARIF export tests round-trip recorded coordinates through local intake, preserve literal percent characters and omit source text. An invalid journal yields no partial export. Native CI reimports the static report and compares its docket with the original scan.
 
-Markdown replay tests keep recorded file references and case IDs stable after checkout removal, without interpreting path punctuation as formatting. Invalid journals produce no report.
+Markdown replay tests keep recorded file references and case IDs stable after checkout removal, without interpreting path punctuation as formatting. Invalid journals produce no report. Markdown validates the complete report before writing and streams individual rows; a destination failure stops further writes, but already written bytes cannot be recalled. On Linux amd64 (AMD EPYC 7763, Go 1.27.5, GOMAXPROCS=4), three 200 ms maximum-findings benchmark runs through io.Discard allocated 524,584–524,611 B/op, down from 1,415,040–1,415,108 B/op. These are allocation totals, not peak resident memory.
 
 The strict Linux walker fixtures exercise equivalent walk/list policy, root ignore precedence, hard exclusions, duplicate selections, oversized files, symlink leaves and ancestors, unsafe ignore inputs, and deterministic output without partial results.
 
@@ -34,7 +34,7 @@ Native CLI verification checks scoped walk and list on Linux and Windows. The Wi
 
 CI shuffles the test order and runs a bounded docket fuzz pass on Linux amd64. The consultation pipe exchange uses `testing/synctest`; the workflow tests also exercise Go's permanent-goroutine-leak profile. CI checks the Linux amd64 executable against the public Go vulnerability database with a pinned tool. Checkout reviews and verification fixtures run offline. The opt-in configuration commands use controlled HTTP fixtures in tests.
 
-The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output.
+The journal integrity fixtures replay both formats and reject changed checkpoint bytes, reordered rows, truncated journals, and mixed-version input before writing output. Journal lifecycle tests exercise simultaneous appends to the same stage, cancellation while waiting for the writer, concurrent close and append, and refusal to continue after a failed write. An already admitted write and its file synchronization complete before close can proceed.
 
 ## Live configuration checks
 

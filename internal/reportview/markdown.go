@@ -25,16 +25,19 @@ func Markdown(out io.Writer, entry event.Checkpoint) error {
 	if err != nil {
 		return err
 	}
-	var report strings.Builder
-	fmt.Fprintf(&report, markdownIntro, page.Review)
+	writer := reportWriter{out}
+	if _, err := fmt.Fprintf(writer, markdownIntro, page.Review); err != nil {
+		return fmt.Errorf("write Markdown report: %w", err)
+	}
 	if len(page.Rows) == 0 {
-		report.WriteString(markdownEmpty)
+		if _, err := writer.WriteString(markdownEmpty); err != nil {
+			return fmt.Errorf("write Markdown report: %w", err)
+		}
 	}
 	for _, r := range page.Rows {
-		fmt.Fprintf(&report, markdownRow, inlineCode(string(r.Case)), inlineCode(r.Rule), inlineCode(r.Path), r.Line, r.Reference)
-	}
-	if _, err := (reportWriter{out}).WriteString(report.String()); err != nil {
-		return fmt.Errorf("write Markdown report: %w", err)
+		if _, err := fmt.Fprintf(writer, markdownRow, inlineCode(string(r.Case)), inlineCode(r.Rule), inlineCode(r.Path), r.Line, r.Reference); err != nil {
+			return fmt.Errorf("write Markdown report: %w", err)
+		}
 	}
 	return nil
 }

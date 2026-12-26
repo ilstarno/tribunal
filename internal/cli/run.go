@@ -345,6 +345,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = usecase.ReviewStatus(ctx, in, out)
+	case reviewStatusNote:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = usecase.ReviewStatusNote(ctx, args[1], in, out)
 	case gateReview:
 		return runCandidateGate(ctx, args, in, stderr, usecase.ReviewCandidateCount, candidateBudgetDiagnostic)
 	case gateReviewDelta:

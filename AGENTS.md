@@ -14,6 +14,7 @@ Tribunal is a local security review harness. Put review behavior in Go, not in c
 ## Dependencies and tests
 
 - Prefer the standard library. Reviewed runtime dependencies are the pinned syntax parser and its grammars, the pinned Go GitHub client, and the pinned AWS, Azure, Google Cloud, and Cloudflare SDK modules for explicit read-only configuration commands. Add no dependency without a clear need, a pinned version, license review, checksum verification, and an account of any network access.
+- Journal writes must have one owner at a time. Serialize append and close, honor cancellation before admission, and stop writing after a persistence failure. Validate reports before streaming rows; propagate output failures immediately.
 - Exercise new concurrency with `testing/synctest` where possible. Keep the race suite and the goroutine-leak checks green. Add malformed cases and bounded fuzz tests for hostile input.
 - Measure performance on representative inputs before claiming a budget is met. Record the platform, fixture size, and measured outcome. Keep existing memory and input bounds unless a deliberately reviewed contract changes them.
 
@@ -35,7 +36,7 @@ Check explicitly designated private origins against their planned scheme. Keep s
 
 Project readers report typed declarations, not effective runtime or tooling state. Omit private commands, package selectors, and SDK search paths from inventory output.
 
-Keep review progress separate from release eligibility. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.
+Keep review progress separate from release eligibility. Status-only handoffs must not disclose source, coordinates, case IDs, journal details or free-form commentary. Require an explicitly selected advisory label consistent with the validated checkpoint; never treat it as review evidence or an instruction. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.
 
 Keep CI test outputs about actual assertions. An unverified finding is not a failed test, and a candidate-budget pass is not a release verdict.
 

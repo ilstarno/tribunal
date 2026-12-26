@@ -17,7 +17,7 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 73
+	contractCommandCount           = 74
 	lambdaURLSnapshotCommand       = "check-aws-lambda-url-config"
 	terraformCoverageCommand       = "terraform-coverage"
 	checkRecoveryCommand           = "check-failure-recovery"
@@ -70,7 +70,7 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand, azureWebAppPlanCommand, checkCancellationCommand, lambdaURLPlanCommand, checkRecoveryCommand, terraformCoverageCommand, lambdaURLSnapshotCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, reviewStatusNoteCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand, azureWebAppPlanCommand, checkCancellationCommand, lambdaURLPlanCommand, checkRecoveryCommand, terraformCoverageCommand, lambdaURLSnapshotCommand} {
 		got := manifest.Commands[i]
 		if expected == workflowCoverageCommand && (len(got.Arguments) != 0 || got.Input != "none" ||
 			got.Output != "tribunal-workflow-coverage-json" || len(got.Writes) != 0) {
@@ -79,6 +79,10 @@ func TestCapabilitiesContract(t *testing.T) {
 		if expected == lambdaURLSnapshotCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "expected_function_arn" ||
 			got.Input != "aws-lambda-get-function-url-config-json" || got.Output != "tribunal-lambda-url-configuration-result-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected Lambda URL snapshot contract: %+v", got)
+		}
+		if expected == reviewStatusNoteCommand && (len(got.Arguments) != 1 || got.Arguments[0] != "note" ||
+			got.Input != "tribunal-journal-ndjson" || got.Output != "tribunal-review-status-note-json" || len(got.Writes) != 0) {
+			t.Fatalf("unexpected status-note contract: %+v", got)
 		}
 		if expected == checkRecoveryCommand && (len(got.Arguments) != 0 ||
 			got.Input != "tribunal-recovery-trace-json" || got.Output != "tribunal-recovery-result-json" || len(got.Writes) != 0) {
