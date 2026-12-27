@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "family": "BL-04",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "rules": [
+          {
+            "id": "library.checkout-prerequisites",
+            "target": "book.checked-out",
+            "requires": [
+              "membership.confirmed",
+              "book.available"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "sequence": 1,
+            "event": "membership.confirmed"
+          },
+          {
+            "sequence": 2,
+            "event": "book.available"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-05",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "requested",
+            "actor_id": "clerk-a"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-07",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "committed_receipts": []
+      }
+    },
+    {
+      "family": "BL-08",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": []
+      },
+      "max_units": "10"
+    },
+    {
+      "family": "BL-09",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-10",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "cancellation-effective"
+          }
+        ]
+      }
+    }
+  ]
+}

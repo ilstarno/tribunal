@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "family": "BL-04",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "rules": [
+          {
+            "id": "library.checkout-prerequisites",
+            "target": "book.checked-out",
+            "requires": [
+              "membership.confirmed",
+              "book.available"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "sequence": 4,
+            "event": "book.available"
+          },
+          {
+            "sequence": 6,
+            "event": "book.checked-out"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-05",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "requested",
+            "actor_id": "clerk-a"
+          },
+          {
+            "sequence": 2,
+            "event": "approved"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-07",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "committed_receipts": [
+          "effect-a",
+          "effect-a"
+        ]
+      }
+    },
+    {
+      "family": "BL-08",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "used_units": 6
+          },
+          {
+            "sequence": 2,
+            "used_units": null
+          },
+          {
+            "sequence": 3,
+            "used_units": 9
+          }
+        ]
+      },
+      "max_units": "10"
+    },
+    {
+      "family": "BL-09",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "failed"
+          },
+          {
+            "sequence": 2,
+            "event": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-10",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "events": [
+          {
+            "sequence": 4,
+            "event": "action-committed"
+          }
+        ]
+      }
+    }
+  ]
+}

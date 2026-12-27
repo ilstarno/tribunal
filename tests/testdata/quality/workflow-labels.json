@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "cohorts": {
+    "violation": {
+      "BL-04": {
+        "outcome": "violation",
+        "reason": "In the complete trace checkout precedes availability."
+      },
+      "BL-05": {
+        "outcome": "violation",
+        "reason": "The earlier requester and one subsequent approval have the same label."
+      },
+      "BL-07": {
+        "outcome": "violation",
+        "reason": "Two distinct committed-effect labels are present even with repeats."
+      },
+      "BL-08": {
+        "outcome": "violation",
+        "reason": "Eleven reserved places exceed ten before the later reduction."
+      },
+      "BL-09": {
+        "outcome": "violation",
+        "reason": "The recorded restoration preceded the failure and no recovery followed it before closure."
+      },
+      "BL-10": {
+        "outcome": "violation",
+        "reason": "A committed action follows effective cancellation even in a partial history."
+      }
+    },
+    "satisfied-in-trace": {
+      "BL-04": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Both required observations precede each checkout."
+      },
+      "BL-05": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Every observed approval has a different label than the earlier requester."
+      },
+      "BL-07": {
+        "outcome": "satisfied-in-trace",
+        "reason": "One committed effect was observed three times in the complete trace."
+      },
+      "BL-08": {
+        "outcome": "satisfied-in-trace",
+        "reason": "All totals are known and the maximum equals the limit."
+      },
+      "BL-09": {
+        "outcome": "satisfied-in-trace",
+        "reason": "An accepted reconciliation handoff occurs after failure and before closure."
+      },
+      "BL-10": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Both action commits precede effective cancellation."
+      }
+    },
+    "inconclusive": {
+      "BL-04": {
+        "outcome": "inconclusive",
+        "reason": "Membership may have been confirmed before the retained history."
+      },
+      "BL-05": {
+        "outcome": "inconclusive",
+        "reason": "One approval has no actor label."
+      },
+      "BL-07": {
+        "outcome": "inconclusive",
+        "reason": "Only one committed effect appears, but retained history is partial."
+      },
+      "BL-08": {
+        "outcome": "inconclusive",
+        "reason": "A complete sequence includes an unknown total."
+      },
+      "BL-09": {
+        "outcome": "inconclusive",
+        "reason": "The retained trace is partial, so closure without a recovery record is not decisive."
+      },
+      "BL-10": {
+        "outcome": "inconclusive",
+        "reason": "A retained commit cannot establish that no cancellation preceded it."
+      }
+    },
+    "not-observed": {
+      "BL-04": {
+        "outcome": "not-observed",
+        "reason": "The target checkout event is absent."
+      },
+      "BL-05": {
+        "outcome": "not-observed",
+        "reason": "Only the request is recorded; no approval occurred in this trace."
+      },
+      "BL-07": {
+        "outcome": "not-observed",
+        "reason": "No committed-effect observations are supplied."
+      },
+      "BL-08": {
+        "outcome": "not-observed",
+        "reason": "There are no total observations."
+      },
+      "BL-09": {
+        "outcome": "not-observed",
+        "reason": "Failure is recorded but closure is absent from complete-to-date evidence."
+      },
+      "BL-10": {
+        "outcome": "not-observed",
+        "reason": "Only effective cancellation appears in the complete trace."
+      }
+    }
+  }
+}

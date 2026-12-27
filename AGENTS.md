@@ -89,3 +89,5 @@ Keep the comparison budget opt-in and reuse exact journal comparison identity. N
 Keep the manual comparison example on read-only, exact revision inputs. Keep the trusted tool checkout separate from reviewed source; do not execute target code, publish reports, or silently choose a replacement baseline.
 
 Keep the PowerShell comparison helper byte-preserving. Open both selected journals before starting Tribunal, append only the LF separator, and publish no report when input transport or replay fails. Test the helper against the compiled command.
+
+Keep workflow quality labels apart from the supplied trace. All implemented families require a labeled contradiction, satisfied observation, incomplete-evidence case and absent observation in the regression corpus. Preserve unknown and absent outcomes as distinct states, show precision and recall denominators, and never count an unavailable evaluator as a correct decision. Do not claim a population accuracy estimate from authored fixtures. Preserve the exact bytes of digest-pinned review packages across checkout platforms; never repair an input digest by normalizing its contents.
