@@ -17,8 +17,9 @@ const (
 )
 
 type page struct {
-	Review string
-	Rows   []row
+	Review  string
+	Rows    []row
+	Summary referenceSummary
 }
 
 func makePage(entry event.Checkpoint) (page, error) {
@@ -36,7 +37,7 @@ func makePage(entry event.Checkpoint) (page, error) {
 			Reference: referenceLabel(finding.Reference),
 		})
 	}
-	return page{Review: entry.Review.String(), Rows: rows}, nil
+	return page{Review: entry.Review.String(), Rows: rows, Summary: summarizeReferences(entry.Findings)}, nil
 }
 
 func referenceLabel(reference event.Reference) string {

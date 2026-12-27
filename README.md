@@ -121,7 +121,7 @@ The first clients in the compatibility matrix are [Claude Code](https://claude.c
 | [`inspect-cyclonedx-vex`](#inspect-a-saved-cyclonedx-vex-document) | Counts declared analysis states in one local CycloneDX 1.6 BOM. |
 | [`inspect-cve-record EXPECTED_CVE_ID`](#inspect-a-saved-cve-record) | Reports the identity and declared state of one local CVE JSON record. |
 | `disclosure-draft CASE-ID` | Exports one unverified case from a journal for local human review. |
-| `replay-html` | Renders a completed journal as a self-contained HTML report. |
+| `replay-html` | Renders a completed journal as a self-contained HTML report with recorded file-reference counts. |
 | `replay-sarif` | Exports unverified findings from a completed journal as SARIF 2.1.0 review results. |
 | `replay-sonar` | Exports unverified candidates from a completed journal as SonarQube generic issues. |
 | `replay-gitlab-codequality` | Exports unverified candidates from a completed journal as GitLab Code Quality JSON. |

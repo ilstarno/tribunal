@@ -13,12 +13,22 @@
     main { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
     h1 { margin-block: 0 .5rem; line-height: 1.1; }
     code, td { overflow-wrap: anywhere; }
+    .summary { margin-block: 2rem; }
+    .summary h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+    .summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin: 0; }
+    .summary dl > div { border-top: 1px solid GrayText; padding-block: .7rem; }
+    .summary dt { font-size: .875rem; }
+    .summary dd { font-size: 1.65rem; margin: 0; font-variant-numeric: tabular-nums; }
+    .summary p { font-size: .875rem; margin: .5rem 0 0; }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll:focus-visible { outline: 2px solid Highlight; outline-offset: .25rem; }
     td small { display: block; margin-top: .2rem; }
     table { width: 100%; border-collapse: collapse; }
     caption, th, td { text-align: left; padding: .6rem; }
     caption { font-weight: 600; padding-inline: 0; }
     th, td { border-bottom: 1px solid GrayText; vertical-align: top; }
     @media (max-width: 42rem) { table { font-size: .875rem; } th, td { padding: .4rem; } }
+    @media print { .table-scroll { overflow: visible; } main { padding: 0; } tr { break-inside: avoid; } }
   </style>
 </head>
 <body>
@@ -26,13 +36,23 @@
     <h1>Tribunal review</h1>
     <p>Review <code>{{.Review}}</code></p>
     <p>These findings are unverified candidates. A file reference does not establish a vulnerability.</p>
-    {{if .Rows}}<table>
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Recorded file references</h2>
+      <dl>
+        <div><dt>Recorded candidates</dt><dd>{{.Summary.Total}}</dd></div>
+        <div><dt>File present</dt><dd>{{.Summary.Present}}</dd></div>
+        <div><dt>File unavailable</dt><dd>{{.Summary.Unavailable}}</dd></div>
+        <div><dt>File not checked</dt><dd>{{.Summary.Unchecked}}</dd></div>
+      </dl>
+      <p>Counts describe file references in this record, not confirmed vulnerabilities or a release decision.</p>
+    </section>
+    {{if .Rows}}<div class="table-scroll" role="region" aria-label="Recorded candidates" tabindex="0"><table>
       <caption>Findings ({{len .Rows}})</caption>
       <thead><tr><th scope="col">Rule</th><th scope="col">File</th><th scope="col">Line</th><th scope="col">Reference</th></tr></thead>
       <tbody>{{range .Rows}}
         <tr><td><code>{{.Rule}}</code><small>Case <code>{{.Case}}</code></small></td><td><code>{{.Path}}</code></td><td>{{.Line}}</td><td>{{.Reference}}</td></tr>{{end}}
       </tbody>
-    </table>{{else}}<p>No candidates recorded in this review.</p>{{end}}
+    </table></div>{{else}}<p>No candidates recorded in this review.</p>{{end}}
   </main>
 </body>
 </html>
