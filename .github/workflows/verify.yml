@@ -191,6 +191,9 @@ jobs:
         run: |
           go test ./internal/document/tomltree -run '^$' -fuzz '^FuzzLoadTOML$' -fuzztime 1000x -parallel 2
           go test ./internal/projectmeta -run '^$' -fuzz '^FuzzProjectInventoryTOML$' -fuzztime 1000x -parallel 2
+      - name: Fuzz consultation frame
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/consult -run '^$' -fuzz '^FuzzConsultationFrame$' -fuzztime 1000x -parallel 2
       - name: Fuzz SQL syntax loader
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/document/syntaxtree -run '^$' -fuzz '^FuzzLoadSQL$' -fuzztime 100x -parallel 2

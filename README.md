@@ -274,7 +274,7 @@ The offline lookup labels its basis `caller-declared`. It does not infer choices
 
 ## Inspect SQL syntax
 
-`tribunal inspect-sql < source.sql` parses one bounded SQL document with the pinned generic grammar and returns machine-readable syntax health and recovery counts. It does not execute SQL, determine a database dialect, or establish application security. See the [SQL syntax contract](brain/languages.md#sql-syntax).
+`tribunal inspect-sql < source.sql` parses one bounded SQL document with the pinned generic grammar and returns machine-readable syntax health and recovery counts. It does not execute SQL, determine a database dialect, or establish application security. See the [SQL syntax contract](brain/languages.md#sql-syntax). The paired `consult-sql` exchange supplies that observation to a caller-selected review client over standard input/output. It accepts a bounded, case-correlated advisory response without executing tools or sending query text. [Consultation protocol](brain/consultation.md#sql-syntax-consultation).
 
 ## Check dependencies offline
 

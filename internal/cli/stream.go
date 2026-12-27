@@ -43,6 +43,8 @@ const (
 	filename              stream = "filename"
 	proposalLine          stream = "tribunal-review-proposal-ndjson"
 	consultLines          stream = "tribunal-consultation-ndjson"
+	sqlConsultInput       stream = "tribunal-sql-consultation-input-ndjson"
+	sqlConsultOutput      stream = "tribunal-sql-consultation-output-ndjson"
 )
 
 const (

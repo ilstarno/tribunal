@@ -17,7 +17,8 @@ const (
 	capabilityCommand              = "capabilities"
 	inspectCycloneDXVEXCommand     = "inspect-cyclonedx-vex"
 	contractVersion                = 1
-	contractCommandCount           = 75
+	contractCommandCount           = 76
+	consultSQLCommand              = "consult-sql"
 	inspectSQLCommand              = "inspect-sql"
 	lambdaURLSnapshotCommand       = "check-aws-lambda-url-config"
 	terraformCoverageCommand       = "terraform-coverage"
@@ -71,8 +72,11 @@ func TestCapabilitiesContract(t *testing.T) {
 	if manifest.Version != contractVersion || len(manifest.Commands) != contractCommandCount || manifest.ExitCodes["usage"] != 2 || manifest.ExitCodes["candidate_budget_exceeded"] != 4 {
 		t.Fatal(stdout.String())
 	}
-	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, reviewStatusNoteCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand, azureWebAppPlanCommand, checkCancellationCommand, lambdaURLPlanCommand, checkRecoveryCommand, terraformCoverageCommand, lambdaURLSnapshotCommand, inspectSQLCommand} {
+	for i, expected := range []string{capabilityCommand, consultSchemaCommand, "consult", "ingest-sarif", "prove-policy", checkWorkflowCommand, workflowIntakeCommand, "doctor", "operator-guide", "setup", "review", "scan", "scan-go", "verify", "replay", "cases", "replay-html", "advisories", "scan-scope", "scan-files", rulesCommand, disclosureCommand, replaySARIFCommand, replayMarkdownCommand, scopedReviewCommand, projectInventoryCommand, s3Command, albCommand, rdsPrivateCommand, coverageCommand, buildVersionCommand, reviewGateCommand, "review-packages", "case-evidence", reviewStatusCommand, reviewStatusNoteCommand, ciReplayCommand, azStorageCommand, k8sDeploymentCommand, cloudflareZoneCommand, gcsBucketCommand, awsBucketCommand, azureAccountCommand, githubBranchCommand, sfPermissionSetCommand, sapBetaCommand, replaySonarCommand, inspectCVERecordCommand, inspectOpenVEXCommand, lintInTotoStatementCommand, ssvcCISACoordinatorCommand, inspectCSAFVEXCommand, lintSLSAProvenanceCommand, inspectCycloneDXVEXCommand, replayGitLabCodeQualityCommand, inspectNginxAutoindexCommand, reviewDeltaCommand, inspectHAProxyStatsSocketsCommand, reviewDeltaGateCommand, checkWorkflowPolicyCommand, cloudRunPlanCommand, checkRetryEffectsCommand, azureKeyVaultPlanCommand, workflowCoverageCommand, sqsSSEPlanCommand, checkApprovalCommand, ec2MetadataPlanCommand, checkCapacityCommand, azureWebAppPlanCommand, checkCancellationCommand, lambdaURLPlanCommand, checkRecoveryCommand, terraformCoverageCommand, lambdaURLSnapshotCommand, inspectSQLCommand, consultSQLCommand} {
 		got := manifest.Commands[i]
+		if expected == consultSQLCommand && (len(got.Arguments) != 0 || got.Input != "tribunal-sql-consultation-input-ndjson" || got.Output != "tribunal-sql-consultation-output-ndjson" || len(got.Writes) != 0) {
+			t.Fatalf("unexpected SQL consultation capability: %+v", got)
+		}
 		if expected == inspectSQLCommand && (len(got.Arguments) != 0 || got.Input != "sql_source" || got.Output != "tribunal-sql-syntax-json" || len(got.Writes) != 0) {
 			t.Fatalf("unexpected SQL syntax capability: %+v", got)
 		}

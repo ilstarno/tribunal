@@ -150,3 +150,7 @@ On Linux amd64 with Go 1.27.5, the full shuffled suite, vet, module checksum ver
 ## SQL syntax loader
 
 Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module verification, native build and targeted race tests including independent parallel loads. The SQL loader fuzz ran 11,815 executions without failure. The compiled command returned a clean structural report for SELECT and CREATE TABLE, recovery for the pinned grammar’s PostgreSQL cast counterexample, and no output for invalid UTF-8. Its capability contract and grammar blob identity were verified. Native CI exercises the same clean and recovered report forms; these tests do not establish database-specific SQL validity, an application vulnerability or a release decision.
+
+## SQL consultation exchange
+
+Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module checksum verification, native build, targeted race tests and the core goroutine-leak profile test. The frame reader fuzz executed 52,606 inputs without a failure. A controlled pipe client exercised the compiled executable with a clean grammar observation, a recovered grammar observation and a contradictory assessment. The latter returned a failure without a final record. Integration tests verify the advertised assessment set, case binding, malformed and oversized frames, input privacy and unchanged existing consultation behavior. These tests use a deterministic client fixture, not a live model provider.

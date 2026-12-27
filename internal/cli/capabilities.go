@@ -169,6 +169,7 @@ func capabilities(out io.Writer) error {
 		{Name: terraformCoverage, Input: noInput, Output: terraformCoverageJSON},
 		{Name: checkLambdaURLSnapshot, Arguments: []string{lambdaExpectedARN}, Input: lambdaURLConfigJSON, Output: lambdaSnapshotResultJSON},
 		{Name: inspectSQL, Input: sqlSource, Output: sqlSyntaxJSON},
+		{Name: consultSQL, Input: sqlConsultInput, Output: sqlConsultOutput},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

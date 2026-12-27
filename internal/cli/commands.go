@@ -9,6 +9,7 @@ const scanGo command = "scan-go"
 const scanCheckout command = "scan"
 const consultSchema command = "consult-schema"
 const consultFinding command = "consult"
+const consultSQL command = "consult-sql"
 const decimalBase = 10
 const lineBits = 32
 const sarifIntake command = "ingest-sarif"
@@ -145,6 +146,7 @@ const (
 		" | tribunal check-failure-recovery < TRACE.json" +
 		" | tribunal workflow-coverage | tribunal terraform-coverage" +
 		" | tribunal consult RULE PATH LINE" +
+		" | tribunal consult-sql" +
 		" | tribunal consult-schema" +
 		" | tribunal verify CHECKOUT JOURNAL < findings.json" +
 		" | tribunal replay < JOURNAL" +

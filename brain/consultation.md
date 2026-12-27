@@ -38,3 +38,23 @@ tribunal review-status-note seek-human-review < review.ndjson > status-note.json
 ~~~
 
 Tribunal revalidates the local journal, refuses unknown labels and labels inconsistent with its current checkpoint, and writes an advisory-only note with the minimal status. It does not parse free-form agent output, run commands, change the journal, determine findings or approve a release. The note has no authority as evidence. This manual workflow does not authenticate a client's subscription or imply a vendor API integration.
+
+## SQL syntax consultation
+
+Start `tribunal consult-sql` with pipes. Send exactly one newline-terminated input object, for example:
+
+~~~json
+{"version":1,"kind":"sql-input","source":"SELECT 1;"}
+~~~
+
+The command invokes the local bounded SQL grammar before producing any request. The source is at most 512 KiB after decoding; the initial encoded frame is limited separately to allow JSON escaping. The generic grammar may recover from dialect-specific syntax.
+
+The request is a `sql-review-request` with a fresh case UUID, the structural observation from the same parser used by `inspect-sql`, an explicit allowed-assessment list, response kind, and explanation byte budget. It has no SQL source, literal values, identifiers, or paths. The calling client chooses whether and where to send this request. No credentials, network calls or agent processes are managed by Tribunal.
+
+Return one newline-terminated `sql-review-proposal` with the exact version and case, one of the allowed assessments and a nonblank explanation:
+
+~~~json
+{"version":1,"kind":"sql-review-proposal","case":"<case from request>","assessment":"no-recovery-observed","explanation":"The generic grammar reported no recovery."}
+~~~
+
+Recovered observations permit `check-syntax`, `check-dialect` or `needs-context`. A clean grammar observation permits `no-recovery-observed` or `needs-context`. Neither establishes database-specific validity. The final `sql-review-record` retains the original observation and proposal with status `needs-human-review`. Responses are advisory text, not instructions or verified evidence. A malformed or mismatched response stops the exchange without a final record. The response frame must fit 16 KiB, and the explanation at most 2,048 UTF-8 bytes. The caller owns process cancellation while waiting on its pipes. This is a provider-neutral local protocol, not an autonomous model-driven scanner.

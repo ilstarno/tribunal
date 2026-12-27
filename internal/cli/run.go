@@ -206,6 +206,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = consult.WriteProposalSchema(out)
+	case consultSQL:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = consult.RunSQL(ctx, in, out)
 	case consultFinding:
 		if len(args) != consultArity {
 			return showUsage(stderr)

@@ -6,8 +6,6 @@ package consult
 import (
 	"bufio"
 	"context"
-	"encoding/json/v2"
-	"fmt"
 	"io"
 	"strings"
 	"unicode"
@@ -40,12 +38,8 @@ func Run(ctx context.Context, finding Finding, in io.Reader, out io.Writer) erro
 
 func readProposal(in io.Reader, id uuid.UUID) (response, error) {
 	reader := bufio.NewReaderSize(in, maxLineBytes)
-	raw, err := reader.ReadSlice(delimiter)
+	proposal, err := readFrame[response](reader, maxLineBytes)
 	if err != nil {
-		return response{}, ErrResponse
-	}
-	var proposal response
-	if err := json.Unmarshal(raw, &proposal, json.RejectUnknownMembers(true)); err != nil {
 		return response{}, ErrResponse
 	}
 	if proposal.Version != version || proposal.Kind != responseFrame || proposal.Case != id {
@@ -66,19 +60,4 @@ func readProposal(in io.Reader, id uuid.UUID) (response, error) {
 func validText(text string, required bool) bool {
 	return len(text) <= maxTextBytes && (!required || strings.TrimSpace(text) != "") &&
 		!strings.ContainsFunc(text, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) })
-}
-
-func writeFrame(out io.Writer, value any) error {
-	raw, err := json.Marshal(value)
-	if err != nil {
-		return fmt.Errorf("encode consultation frame: %w", err)
-	}
-	n, err := out.Write(append(raw, delimiter))
-	if err != nil {
-		return fmt.Errorf("write consultation frame: %w", err)
-	}
-	if n != len(raw)+1 {
-		return io.ErrShortWrite
-	}
-	return nil
 }

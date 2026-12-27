@@ -17,7 +17,7 @@ const (
 	grammar = "generic-sql"
 )
 
-type report struct {
+type Report struct {
 	Version         int         `json:"version"`
 	Grammar         string      `json:"grammar"`
 	GrammarHash     string      `json:"grammar_sha256"`
@@ -30,21 +30,21 @@ type report struct {
 	FirstDiagnostic *diagnostic `json:"first_diagnostic,omitzero"`
 }
 
-func Write(ctx context.Context, in io.Reader, out io.Writer) error {
+func Inspect(ctx context.Context, in io.Reader) (Report, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return Report{}, err
 	}
 	tree, err := syntaxtree.Load(ctx, sql.Language(), in)
 	if err != nil {
-		return err
+		return Report{}, err
 	}
-	result := report{Version: version, Grammar: grammar, GrammarHash: sql.BlobSHA256, Status: parsed}
+	result := Report{Version: version, Grammar: grammar, GrammarHash: sql.BlobSHA256, Status: parsed}
 	if tree.Recovered() {
 		result.Status = recovered
 	}
 	for node := range tree.Nodes() {
 		if err := ctx.Err(); err != nil {
-			return err
+			return Report{}, err
 		}
 		result.Nodes++
 		result.MaxDepth = max(result.MaxDepth, node.Depth)
@@ -62,7 +62,19 @@ func Write(ctx context.Context, in io.Reader, out io.Writer) error {
 		}
 	}
 	if err := ctx.Err(); err != nil {
+		return Report{}, err
+	}
+	return result, nil
+}
+
+func (r Report) Recovered() bool {
+	return r.Status == recovered
+}
+
+func Write(ctx context.Context, in io.Reader, out io.Writer) error {
+	report, err := Inspect(ctx, in)
+	if err != nil {
 		return err
 	}
-	return json.MarshalWrite(out, result)
+	return json.MarshalWrite(out, report)
 }

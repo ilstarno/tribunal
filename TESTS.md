@@ -259,3 +259,7 @@ Fixtures cover literal and dotted keys, inline tables, arrays of tables, and ful
 ## SQL syntax loader
 
 Tests cover multi-statement SQL, DDL, joins, selected PostgreSQL-style syntax, parser recovery, parent relationships, byte ranges, invalid UTF-8, input limits, tree depth and node bounds, cancellation and the command capability declaration. The generic grammar is tested separately from database-specific validity.
+
+## SQL consultation exchange
+
+Pipe tests exercise clean and recovered observations, large input frames, exact case and assessment consistency, rejection of unknown and duplicate members, oversized and bidi responses, incomplete and malformed initial inputs, and absence of query text in the request and final record. Existing consultation tests continue to exercise the shared frame reader.

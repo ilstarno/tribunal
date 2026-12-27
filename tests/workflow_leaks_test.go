@@ -14,6 +14,7 @@ const goroutineLeakProfile = "goroutineleak"
 
 func TestCoreWorkflowGoroutineLeaks(t *testing.T) {
 	t.Run("consultation", TestConsultAcceptsOnlyBoundedMatchingProposals)
+	t.Run("sql-consultation", TestSQLConsultationExchange)
 	t.Run("journal", TestReviewAndReplay)
 	profile := pprof.Lookup(goroutineLeakProfile)
 	if profile == nil {
