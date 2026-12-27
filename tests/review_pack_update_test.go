@@ -13,10 +13,14 @@ import (
 func TestPublishedReviewPack(t *testing.T) {
 	const file = "../packages/review/advisory-reference-v1.xml"
 	const checksum = "../packages/review/advisory-reference-v1.sha256"
+	const filename = "advisory-reference-v1.xml"
+	const lf = "\n"
+	const crlf = "\r\n"
+	const separator = "  "
 	body := read(t, file)
 	hash := sha256.Sum256([]byte(body))
 	digest := hex.EncodeToString(hash[:])
-	if !strings.HasPrefix(read(t, checksum), digest+"  ") {
+	if read(t, checksum) != digest+separator+filename+lf {
 		t.Fatal("published digest mismatch")
 	}
 	raw := runOK(t, []string{inspectReviewPackageCommand, digest}, body)
@@ -24,4 +28,5 @@ func TestPublishedReviewPack(t *testing.T) {
 		t.Fatal(raw)
 	}
 	runRejected(t, []string{inspectReviewPackageCommand, digest}, body+" ")
+	runRejected(t, []string{inspectReviewPackageCommand, digest}, strings.ReplaceAll(body, lf, crlf))
 }

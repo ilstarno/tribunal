@@ -5,3 +5,6 @@ tests/testdata/portable-replay.* text eol=lf
 .github/scripts/verify-review-comparison.sh text eol=lf
 .github/scripts/verify-workflow-logic.sh text eol=lf
 .github/scripts/verify-terraform-plans.sh text eol=lf
+
+packages/review/*.xml -text
+packages/review/*.sha256 text eol=lf
