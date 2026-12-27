@@ -239,3 +239,7 @@ Fixtures verify mode parity with the saved-plan check and exact ARN scope,
 including aliases. Invalid, oversized, or mismatched responses produce no
 report. The compiled smoke checks both modes and indeterminate evidence without
 running the AWS CLI or connecting to AWS.
+
+## Native archive packaging
+
+The Go packer tests all six target names, fixed entry order, executable and document modes, normalized metadata and byte-identical gzip output when file timestamps or modes differ. Missing, nonregular, empty, oversized and invalid-target inputs are rejected; writer failures and short writes propagate and the packaging command preserves an existing archive and removes incomplete output. Each hosted push builds the archive twice and compares bytes, verifies its checksum, extracts it, checks its files and embedded revision, and runs help and replay with the extracted program. The exact script passed locally on Linux amd64 with Go 1.27.5, as did the full shuffled suite, vet, module verification and targeted race tests.

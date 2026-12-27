@@ -39,7 +39,7 @@ On Windows, build in Command Prompt with `set "CGO_ENABLED=0"` followed by `go b
 
 ## Run a development build without Go
 
-Choose a successful push to `dev` in [Verify](https://github.com/ilstarno/tribunal/actions/workflows/verify.yml). Download the artifact for your OS and architecture (Linux, macOS, or Windows; amd64 or arm64). Unzip the GitHub download to get the archive and its `.sha256` file. The temporary CI artifacts expire after 14 days.
+Choose a successful push to `dev` in [Verify](https://github.com/ilstarno/tribunal/actions/workflows/verify.yml). Download the artifact for your OS and architecture (Linux, macOS, or Windows; amd64 or arm64). Unzip the GitHub download to get the archive and its `.sha256` file. The temporary CI artifacts expire after 14 days. The native Go packer creates identical archive bytes from identical binary and document contents, independently of source timestamps and permissions.
 
 From the directory containing both files, verify the archive before extracting it. For `tribunal-linux-amd64.tar.gz`, run `sha256sum -c tribunal-linux-amd64.tar.gz.sha256`. On macOS use `shasum -a 256 -c tribunal-macos-arm64.tar.gz.sha256` (pick your matching file). On Windows, compare the output of `(Get-FileHash -Algorithm SHA256 .\tribunal-windows-amd64.tar.gz).Hash` in PowerShell with the first field in the matching `.sha256` file, ignoring letter case. A mismatch means you should not extract or run it. A checksum from the same download checks integrity, not independent authenticity; use a Verify run you trust.
 

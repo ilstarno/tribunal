@@ -11,6 +11,7 @@
 | Offline exports preserve the case identity | CLI tests compare repeated output and check the same coordinate ID in JSON and HTML. |
 | Invalid journal coordinates never reach a report | Replay rejects invalid paths, rules, lines, and finding order before producing output. The HTML golden and escaping tests cover the rendered view. |
 | Tools can discover the command contract | `TestCapabilitiesContract` checks command names, data formats, side effects, and exit codes. |
+| Identical release inputs produce identical archives | `TestWriteDeterministicArchive` compares all six targets after varying input metadata; package rejection and cleanup tests protect the artifact path. The Linux amd64 archive verification script built identical actual archives twice, checked a SHA-256 manifest, extracted exact bytes and ran the packaged help, version and replay commands. This is independent of executable build reproducibility. |
 
 For the next coverage increase, start with a small fixture set that includes both a defect and a plausible safe variant. Check precision, missed cases, and review time on the same corpus and revision. Cross-compiling a binary does not count as running its tests on that platform. A syntax match is not a verified vulnerability, and a passing unit test is not a blanket security claim.
 
