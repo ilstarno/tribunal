@@ -263,3 +263,7 @@ Tests cover multi-statement SQL, DDL, joins, selected PostgreSQL-style syntax, p
 ## SQL consultation exchange
 
 Pipe tests exercise clean and recovered observations, large input frames, exact case and assessment consistency, rejection of unknown and duplicate members, oversized and bidi responses, incomplete and malformed initial inputs, and absence of query text in the request and final record. Existing consultation tests continue to exercise the shared frame reader.
+
+## Workflow evidence bundle
+
+The combined fixture exercises all six implemented families and the coverage states of the other eleven. Tests compare exact per-family outcomes, reverse input order, refuse duplicate families, malformed traces and invalid capacity limits, and ensure missing traces never create results. The consultation fixtures retain the exact matrix, reject omitted contradictions and conflicting priorities, and run as part of the core goroutine-leak test.

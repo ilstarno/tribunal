@@ -9,6 +9,9 @@ import (
 )
 
 const (
+	logicConsultArg         = "consult_optional"
+	logicBundleInput        = "tribunal-workflow-bundle-json-or-consultation-ndjson"
+	logicBundleOutput       = "tribunal-workflow-review-json-or-consultation-ndjson"
 	azureStorageAccountJSON = "tribunal-azure-storage-account-configuration-json"
 	azureSubscriptionArg    = "subscription"
 	azureResourceGroupArg   = "resource_group"
@@ -170,6 +173,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkLambdaURLSnapshot, Arguments: []string{lambdaExpectedARN}, Input: lambdaURLConfigJSON, Output: lambdaSnapshotResultJSON},
 		{Name: inspectSQL, Input: sqlSource, Output: sqlSyntaxJSON},
 		{Name: consultSQL, Input: sqlConsultInput, Output: sqlConsultOutput},
+		{Name: reviewLogic, Arguments: []string{logicConsultArg}, Input: logicBundleInput, Output: logicBundleOutput},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

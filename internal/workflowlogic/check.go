@@ -5,28 +5,32 @@ package workflowlogic
 
 import (
 	"context"
-	"encoding/json/v2"
 	"io"
 )
 
 const evidenceKind = "supplied-trace"
 
 func Check(ctx context.Context, in io.Reader, out io.Writer) error {
+	result, err := inspectWorkflow(ctx, in)
+	return writeResult(ctx, out, result, err)
+}
+
+func inspectWorkflow(ctx context.Context, in io.Reader) (report, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return report{}, err
 	}
 	input, err := readTrace(in)
 	if err != nil {
-		return err
+		return report{}, err
 	}
 	result, err := assess(ctx, input.Rules, workflowObservations{History: input.History, Events: input.Events})
 	if err != nil {
-		return err
+		return report{}, err
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return report{}, err
 	}
-	return json.MarshalWrite(out, result)
+	return result, nil
 }
 
 func assess(ctx context.Context, rules []rule, observed workflowObservations) (report, error) {

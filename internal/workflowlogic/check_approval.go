@@ -16,27 +16,32 @@ import (
 var errApprovalTrace = errors.New("invalid or unsupported approval trace")
 
 func CheckApprovalIndependence(ctx context.Context, in io.Reader, out io.Writer) error {
+	result, err := inspectApproval(ctx, in)
+	return writeResult(ctx, out, result, err)
+}
+
+func inspectApproval(ctx context.Context, in io.Reader) (approvalReport, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return approvalReport{}, err
 	}
 	raw, ok := snapshotjson.Read(in, maxInputBytes, maxDepth)
 	if !ok {
-		return errApprovalTrace
+		return approvalReport{}, errApprovalTrace
 	}
 	var input approvalTrace
 	if json.Unmarshal(raw, &input, json.RejectUnknownMembers(true)) != nil ||
 		input.Version != schemaVersion || !validHistory(input.History) ||
 		input.Events == nil || len(input.Events) > maxEvents {
-		return errApprovalTrace
+		return approvalReport{}, errApprovalTrace
 	}
 	result, err := assessApprovalIndependence(ctx, input)
 	if err != nil {
-		return err
+		return approvalReport{}, err
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return approvalReport{}, err
 	}
-	return json.MarshalWrite(out, result)
+	return result, nil
 }
 
 func assessApprovalIndependence(ctx context.Context, input approvalTrace) (approvalReport, error) {

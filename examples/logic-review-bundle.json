@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "family": "BL-04",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "rules": [
+          {
+            "id": "warehouse.dispatch-prerequisites",
+            "target": "order.dispatched",
+            "requires": [
+              "payment.confirmed",
+              "stock.reserved"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "sequence": 1,
+            "event": "order.created"
+          },
+          {
+            "sequence": 2,
+            "event": "stock.reserved"
+          },
+          {
+            "sequence": 3,
+            "event": "order.dispatched"
+          },
+          {
+            "sequence": 4,
+            "event": "payment.confirmed"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-05",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "requested",
+            "actor_id": "staff-a"
+          },
+          {
+            "sequence": 2,
+            "event": "approved",
+            "actor_id": "staff-b"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-07",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "committed_receipts": [
+          "reservation-a",
+          "reservation-a",
+          "reservation-b"
+        ]
+      }
+    },
+    {
+      "family": "BL-08",
+      "trace": {
+        "version": 1,
+        "history": "partial",
+        "observations": [
+          {
+            "sequence": 1,
+            "used_units": 8
+          },
+          {
+            "sequence": 2,
+            "used_units": 10
+          },
+          {
+            "sequence": 3,
+            "used_units": 9
+          }
+        ]
+      },
+      "max_units": "10"
+    },
+    {
+      "family": "BL-09",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": [
+          {
+            "sequence": 1,
+            "event": "failed"
+          },
+          {
+            "sequence": 2,
+            "event": "consistency-restored"
+          },
+          {
+            "sequence": 3,
+            "event": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-10",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "events": []
+      }
+    }
+  ]
+}

@@ -18,27 +18,32 @@ const retryEffectsRule = "at-most-one-committed-effect"
 var errRetryEffects = errors.New("invalid or unsupported retry effect observations")
 
 func CheckRetryEffects(ctx context.Context, in io.Reader, out io.Writer) error {
+	result, err := inspectRetries(ctx, in)
+	return writeResult(ctx, out, result, err)
+}
+
+func inspectRetries(ctx context.Context, in io.Reader) (retryEffectsReport, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return retryEffectsReport{}, err
 	}
 	raw, ok := snapshotjson.Read(in, maxInputBytes, maxDepth)
 	if !ok {
-		return errRetryEffects
+		return retryEffectsReport{}, errRetryEffects
 	}
 	var input retryEffectsInput
 	if json.Unmarshal(raw, &input, json.RejectUnknownMembers(true)) != nil ||
 		input.Version != schemaVersion || !validHistory(input.History) ||
 		input.Receipts == nil || len(input.Receipts) > maxEvents {
-		return errRetryEffects
+		return retryEffectsReport{}, errRetryEffects
 	}
 	result, err := assessRetryEffects(ctx, input)
 	if err != nil {
-		return err
+		return retryEffectsReport{}, err
 	}
 	if err := ctx.Err(); err != nil {
-		return err
+		return retryEffectsReport{}, err
 	}
-	return json.MarshalWrite(out, result)
+	return result, nil
 }
 
 func assessRetryEffects(ctx context.Context, input retryEffectsInput) (retryEffectsReport, error) {

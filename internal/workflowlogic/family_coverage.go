@@ -4,7 +4,7 @@
 package workflowlogic
 
 type familyCoverage struct {
-	ID       string         `json:"id"`
+	ID       FamilyID       `json:"id"`
 	Name     string         `json:"name"`
 	Status   coverageStatus `json:"status"`
 	Command  string         `json:"command,omitzero"`

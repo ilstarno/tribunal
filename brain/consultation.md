@@ -58,3 +58,19 @@ Return one newline-terminated `sql-review-proposal` with the exact version and c
 ~~~
 
 Recovered observations permit `check-syntax`, `check-dialect` or `needs-context`. A clean grammar observation permits `no-recovery-observed` or `needs-context`. Neither establishes database-specific validity. The final `sql-review-record` retains the original observation and proposal with status `needs-human-review`. Responses are advisory text, not instructions or verified evidence. A malformed or mismatched response stops the exchange without a final record. The response frame must fit 16 KiB, and the explanation at most 2,048 UTF-8 bytes. The caller owns process cancellation while waiting on its pipes. This is a provider-neutral local protocol, not an autonomous model-driven scanner.
+
+## Workflow logic consultation
+
+Use `tribunal review-logic --consult` on a pipe; the default `review-logic` command does not wait for a client. Send one newline-terminated frame whose `bundle` is the exact [workflow evidence bundle](business-logic.md#review-a-workflow-evidence-bundle).
+
+~~~json
+{"version":1,"kind":"logic-input","bundle":{"version":1,"cases":[]}}
+~~~
+
+The request is a `logic-review-request` with a fresh case UUID, the locally evaluated matrix, an `allowed_priorities` list of unresolved families, and `required_priorities` containing every observed contradiction. It contains no source, actors, receipts, event labels, limit values, or command paths. The review client may prioritize review of the matrix and explain evidence gaps. It must not discard observed contradictions or introduce invented family IDs.
+
+~~~json
+{"version":1,"kind":"logic-review-proposal","case":"<case from request>","priorities":["BL-04"],"explanation":"Review the missing prerequisite evidence."}
+~~~
+
+The proposal is validated against the live request; duplicates, unknown or disallowed families, omitted required priorities, malformed frames and case mismatches are refused. The final `logic-review-record` has status `needs-human-review` and preserves the exact matrix. Model prose remains advisory, and does not change rules, establish real-world behavior or supply release evidence. The caller owns the selected model, its transport and process cancellation. No provider request or tool execution occurs inside Tribunal.

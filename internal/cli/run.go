@@ -206,6 +206,18 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = consult.WriteProposalSchema(out)
+	case reviewLogic:
+		switch len(args) {
+		case commandOnlyArity:
+			err = workflowlogic.WriteBundle(ctx, in, out)
+		case commandAndValueArity:
+			if args[1] != consultLogicFlag {
+				return showUsage(stderr)
+			}
+			err = consult.RunLogic(ctx, in, out)
+		default:
+			return showUsage(stderr)
+		}
 	case consultSQL:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

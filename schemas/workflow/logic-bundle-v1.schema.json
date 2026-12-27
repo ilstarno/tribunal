@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal workflow evidence bundle v1",
+  "description": "One independently supplied trace per selected implemented family. The tool additionally validates uniqueness, byte limits, the numeric limit range, and each trace contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "cases"],
+  "properties": {
+    "version": {"const": 1},
+    "cases": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-04"},
+              "trace": {"$ref": "trace-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-05"},
+              "trace": {"$ref": "approval-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-07"},
+              "trace": {"$ref": "retry-effects-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace", "max_units"],
+            "properties": {
+              "family": {"const": "BL-08"},
+              "trace": {"$ref": "capacity-v1.schema.json"},
+              "max_units": {"type": "string", "pattern": "^[0-9]{1,20}$"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-09"},
+              "trace": {"$ref": "recovery-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-10"},
+              "trace": {"$ref": "cancellation-v1.schema.json"}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

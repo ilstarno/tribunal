@@ -168,3 +168,15 @@ The [v1 recovery trace](../schemas/workflow/recovery-v1.schema.json) describes o
 - The report preserves restoration and handoff as separate sequence fields. It does not verify consistency, that the receiving party was authorized, that reconciliation finished, or whether the operation is safe to release.
 
 Input is limited to 2,048 ordered events and 256 KiB. Complete histories start at 1 without gaps. The checker does not authenticate the supplied observations or combine separate operation histories.
+
+## Review a workflow evidence bundle
+
+~~~sh
+tribunal review-logic < examples/logic-review-bundle.json
+~~~
+
+The [bundle schema](../schemas/workflow/logic-bundle-v1.schema.json) accepts a versioned array of separate, caller-scoped traces for the six implemented families. Supply at most one trace per family. The capacity family also requires an explicit decimal-string limit. The engine invokes the same typed evaluators as the individual trace commands, without serializing and rereading their reports.
+
+The result includes every family in the coverage catalog in fixed order. `evaluated` rows contain the evaluator's actual outcome and caller-declared history. `not-supplied` means an evaluator exists but its trace is absent; `not-implemented` means no evaluator is registered. Neither can be treated as a passing check. Each trace remains separate: combining the results does not establish that actors, operations, or clocks correspond or that the observations came from one execution. The report excludes business labels, actors, receipts, rules and raw values. These declarations are not release receipts.
+
+For a review client, `review-logic --consult` uses the same evaluator and then exchanges the observation matrix over pipes. It never schedules a question for a person. [The protocol](consultation.md#workflow-logic-consultation) defines the advisory response and the evidence boundary.

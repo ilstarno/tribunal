@@ -154,3 +154,7 @@ Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module verification, 
 ## SQL consultation exchange
 
 Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module checksum verification, native build, targeted race tests and the core goroutine-leak profile test. The frame reader fuzz executed 52,606 inputs without a failure. A controlled pipe client exercised the compiled executable with a clean grammar observation, a recovered grammar observation and a contradictory assessment. The latter returned a failure without a final record. Integration tests verify the advertised assessment set, case binding, malformed and oversized frames, input privacy and unchanged existing consultation behavior. These tests use a deterministic client fixture, not a live model provider.
+
+## Combined workflow evidence review
+
+Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module verification, native build, targeted race tests and the core goroutine-leak profile. The bundle fuzz ran 91,580 executions without failure. The example validated against its local JSON Schema references, and the compiled default command returned six evaluated families and eleven unevaluated catalog families. A controlled pipe client completed the advisory exchange on that same fixture; the record preserved the observation and retained the two contradictory trace outcomes while distinguishing inconclusive and absent observations. No live application, automated source analysis or provider integration was exercised.

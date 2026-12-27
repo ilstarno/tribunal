@@ -10,6 +10,8 @@ const scanCheckout command = "scan"
 const consultSchema command = "consult-schema"
 const consultFinding command = "consult"
 const consultSQL command = "consult-sql"
+const reviewLogic command = "review-logic"
+const consultLogicFlag = "--consult"
 const decimalBase = 10
 const lineBits = 32
 const sarifIntake command = "ingest-sarif"
@@ -147,6 +149,7 @@ const (
 		" | tribunal workflow-coverage | tribunal terraform-coverage" +
 		" | tribunal consult RULE PATH LINE" +
 		" | tribunal consult-sql" +
+		" | tribunal review-logic [--consult] < BUNDLE" +
 		" | tribunal consult-schema" +
 		" | tribunal verify CHECKOUT JOURNAL < findings.json" +
 		" | tribunal replay < JOURNAL" +
