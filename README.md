@@ -53,7 +53,7 @@ For a repository you maintain, copy the [review workflow](examples/tribunal-revi
 
 For Windows, copy the [Windows review workflow](examples/tribunal-review-windows.yml) instead. It runs on a hosted Windows x64 runner with a local NTFS checkout and PowerShell 7.4 or newer. Both examples use the same optional candidate budget.
 
-To inspect a saved journal after an interruption, run `tribunal review-status < review.ndjson`. `incomplete` identifies the last checkpoint and the next expected one; `recorded` means report data was written. Neither status is a release decision. Inspect closed journals, not files that are still being written. This command does not resume work or upload the journal.
+To inspect a saved journal after an interruption, run `tribunal review-status < review.ndjson`. `incomplete` identifies the last checkpoint and the next expected one; `recorded` means report data was written. Neither status is a release decision. Inspect closed journals, not files that are still being written. Replay reads checkpoints through a small reusable buffer, growing only for longer records and retaining the 4 MiB per-checkpoint limit. This command does not resume work or upload the journal.
 
 A successful job means the review completed. It reports a candidate count in the job summary, does not fail on candidates by default, and does not upload the journal, report, or source as artifacts. Build setup fetches Tribunal and its pinned dependencies; the review itself is offline.
 

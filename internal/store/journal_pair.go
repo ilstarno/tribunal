@@ -4,7 +4,6 @@
 package store
 
 import (
-	"bufio"
 	"context"
 	"io"
 
@@ -26,7 +25,7 @@ type JournalPair struct {
 }
 
 func ReplayPair(ctx context.Context, source io.Reader) (JournalPair, error) {
-	reader := bufio.NewReaderSize(source, maxCheckpoint)
+	reader := newJournalLineReader(source)
 	baseline, err := completedRecord(readCheckpoint(ctx, reader, journalPairSeparator))
 	if err != nil {
 		return JournalPair{}, err

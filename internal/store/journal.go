@@ -115,17 +115,17 @@ func completedRecord(previous event.Checkpoint, err error) (event.Checkpoint, er
 }
 
 func ReadCheckpoint(ctx context.Context, source io.Reader) (event.Checkpoint, error) {
-	return readCheckpoint(ctx, bufio.NewReaderSize(source, maxCheckpoint), journalEOF)
+	return readCheckpoint(ctx, newJournalLineReader(source), journalEOF)
 }
 
-func readCheckpoint(ctx context.Context, reader *bufio.Reader, end journalEnd) (event.Checkpoint, error) {
+func readCheckpoint(ctx context.Context, reader *journalLineReader, end journalEnd) (event.Checkpoint, error) {
 	var previous event.Checkpoint
 	var chain replayChain
 	for {
 		if err := ctx.Err(); err != nil {
 			return event.Checkpoint{}, err
 		}
-		line, err := reader.ReadSlice(newline)
+		line, err := reader.readLine(ctx)
 		if errors.Is(err, io.EOF) && len(line) == 0 {
 			if end != journalEOF {
 				return event.Checkpoint{}, ErrJournal
