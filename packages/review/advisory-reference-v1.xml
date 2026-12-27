@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<review-package-update id="advisory-references" version="1" revision="1">
+  <title>Advisory reference package</title>
+  <scope>Public advisory identities and compiled review metadata; no affected-product assertion.</scope>
+  <advisory ref="CVE-2021-44228"/>
+</review-package-update>

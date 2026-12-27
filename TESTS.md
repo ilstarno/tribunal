@@ -267,3 +267,7 @@ Pipe tests exercise clean and recovered observations, large input frames, exact 
 ## Workflow evidence bundle
 
 The combined fixture exercises all six implemented families and the coverage states of the other eleven. Tests compare exact per-family outcomes, reverse input order, refuse duplicate families, malformed traces and invalid capacity limits, and ensure missing traces never create results. The consultation fixtures retain the exact matrix, reject omitted contradictions and conflicting priorities, and run as part of the core goroutine-leak test.
+
+## External review packages and client separation
+
+Package fixtures verify digest identity, independent revision changes, duplicate and malformed XML, unsupported elements, unknown rules, public advisory identities, cancellation, byte limits and no documentation prose in the report. Kubernetes fixtures retain the existing report contract while exercising scoped typed immutable projections. Consultation and workflow tests check typed protocol constants and shared text validation. An AST-based regression guard checks direct literal comparisons and switch cases in the five cleaned protocol/client packages. The labeled synthetic mixed-stack corpus reports precision and recall separately; it does not establish real-world detection rates.

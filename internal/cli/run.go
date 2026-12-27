@@ -34,6 +34,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/report"
 	"github.com/ilstarno/tribunal/internal/reportview"
 	"github.com/ilstarno/tribunal/internal/reviewmeta"
+	"github.com/ilstarno/tribunal/internal/reviewpack"
 	"github.com/ilstarno/tribunal/internal/salesforcesnapshot"
 	"github.com/ilstarno/tribunal/internal/sapsnapshot"
 	"github.com/ilstarno/tribunal/internal/scan"
@@ -77,6 +78,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = reviewmeta.WriteCatalog(out)
+	case inspectReviewPackage:
+		if len(args) != commandAndValueArity {
+			return showUsage(stderr)
+		}
+		err = reviewpack.Inspect(ctx, args[1], in, out)
 	case caseEvidence:
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)

@@ -77,8 +77,18 @@ func TestOfflineReviewCorpus(t *testing.T) {
 	checkCorpusCatalog(t, seen)
 	checkCorpusReview(t, root, docket)
 	checkCorpusReview(t, controlsRoot, controls)
-	t.Logf("fixtures: %d; rules exercised: %d; expected hits: %d; missed: %d; unexpected: %d",
-		len(reviewCorpus())*2, len(seen), len(result.Findings)-unexpected, missed, unexpected)
+	matched := len(result.Findings) - unexpected
+	precision := corpusRate(matched, matched+unexpected)
+	recall := corpusRate(matched, matched+missed)
+	t.Logf("synthetic fixtures: %d; rules exercised: %d; matched: %d; missed: %d; unexpected: %d; precision: %.4f; recall: %.4f",
+		len(reviewCorpus())*2, len(seen), matched, missed, unexpected, precision, recall)
+}
+
+func corpusRate(matched, total int) float64 {
+	if total == 0 {
+		return 0
+	}
+	return float64(matched) / float64(total)
 }
 
 func checkCorpusReview(t *testing.T, root string, docket string) {

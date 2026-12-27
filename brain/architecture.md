@@ -188,3 +188,7 @@ The reusable `internal/document/syntaxtree` loader accepts a pinned GoTreeSitter
 The SQL consultation session composes the same typed syntax observation with a framed, caller-managed review exchange. It does not reconstruct a request from arbitrary reported data. The two consultation modes reuse bounded frame decoding and checked output. Their response types and accepted assessments are distinct; a model response never becomes a trusted finding, fix or release decision.
 
 Workflow bundle reviews reuse typed evaluator results before serialization. The catalog provides a stable matrix across supplied and absent traces, and the consultation exchange retains the same matrix while validating only explicit review priorities. No raw trace identifiers or values are projected.
+
+The Kubernetes snapshot client lives in `internal/kubeclient` and holds a typed immutable Deployment projection bound to one explicit namespace and name. The `internal/kubesnapshot` analysis package consumes only a narrow Deployment-reader port and maps the typed declaration to its existing report. No cluster discovery, credentials or live requests occur. A separately authorized online adapter can implement that port without moving decision logic into transport.
+
+The external review package inspector consumes digest-pinned XML through the shared syntax loader. Schema and release revision are distinct. Metadata and advisory references stay separate from compiled evaluators and advisory matching. Invalid, unknown or unbound input never activates a rule.

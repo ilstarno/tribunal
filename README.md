@@ -155,7 +155,7 @@ The JSON case export and the HTML report share case IDs. An ID follows the rule,
 
 ## Read a case as XML
 
-`tribunal review-packages` prints the catalog. Its eight review packages organize the built-in checks by concern. The 120 case fields are defined in twelve separate XML groups, covering identity, scope, source, tools, observation, triage, remediation, verification, dependencies, provenance, continuity and product status.
+`tribunal review-packages` prints the catalog. Its eight review packages organize the built-in checks by concern. The 120 case fields are defined in twelve separate XML groups, covering identity, scope, source, tools, observation, triage, remediation, verification, dependencies, provenance, continuity and product status. Independently published metadata packages can be inspected with `inspect-review-package EXPECTED_SHA256 < PACKAGE.xml`; they carry explicit revisions and advisory references without enabling new executable rules. [Package contract](brain/review-metadata.md#independently-versioned-review-packages).
 
 Get a case ID from `tribunal cases < review.ndjson`, then run `tribunal case-evidence CASE-ID < review.ndjson`. Every field is present. Observed values identify their source; unavailable values are marked `not-collected` or `not-applicable`. The export uses the completed journal and does not reopen the checkout. It does not collect new evidence or change what Tribunal checks.
 

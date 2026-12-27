@@ -31,3 +31,7 @@ scoped to the selected target.
 ## 006: Use a dedicated TOML parser
 
 Go has no standard-library TOML decoder. [go-toml v2.4.3](https://github.com/pelletier/go-toml/releases/tag/v2.4.3) provides a pure-Go expression AST and semantic decoder without new transitive module requirements; the MIT notice is included. The pin includes the published [recursion fix](https://github.com/pelletier/go-toml/security/advisories/GHSA-frc4-6h9q-39fq). Tribunal applies its own input and structure limits, does not expose upstream parse diagnostics containing source text, and invokes no network or external commands in this reader. The pinned expression API is confined to the loader.
+
+## 007: Separate Kubernetes collection and analysis
+
+The current client accepts explicitly supplied Kubernetes Deployment snapshots only. The official [Deployment API](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) documents the resource boundary. A live adapter is a separate integration decision: [client-go v0.36.0](https://github.com/kubernetes/client-go/tree/v0.36.0) is an Apache-2.0 candidate. Before adding it, pin and review dependency and transport behavior, define the explicit endpoint/resource scope, bind returned identity, refuse discovery, mutation, exec credential helpers and automatic kubeconfig loading, and test read-only authority and bounded input. No live client dependency is added by the snapshot refactor.

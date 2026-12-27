@@ -16,6 +16,10 @@ import (
 func TestCatalogRejectsInvalidFieldAssets(t *testing.T) {
 	const file = "fields/example.xml"
 	bodies := []string{
+		`<field-group id="example" version="1"><field id="value" kind="text" description="Test description"><nested/></field></field-group>`,
+		`<field-group id="example" version="1"><field id="value" id="duplicate" kind="text" description="Test description"/></field-group>`,
+		`<field-group id="example" version="1"><foreign:field id="value" kind="text" description="Test description"/></field-group>`,
+		`<field-group id="example" version="1"><?unexpected instruction?><field id="value" kind="text" description="Test description"/></field-group>`,
 		`<field-group id="example" version="1"><field description="Test description" id="value" kind="guessed"></field></field-group>`,
 		`<field-group id="different" version="1"><field description="Test description" id="value" kind="text"></field></field-group>`,
 		`<field-group id="example" version="99"><field description="Test description" id="value" kind="text"></field></field-group>`,

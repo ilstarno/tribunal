@@ -3,6 +3,8 @@
 
 package cli
 
+import "github.com/ilstarno/tribunal/internal/workflowlogic"
+
 type command string
 
 const scanGo command = "scan-go"
@@ -16,12 +18,12 @@ const decimalBase = 10
 const lineBits = 32
 const sarifIntake command = "ingest-sarif"
 const provePolicy command = "prove-policy"
-const checkWorkflow command = "check-workflow"
-const checkFailureRecovery command = "check-failure-recovery"
-const checkCancellationCutoff command = "check-cancellation-cutoff"
-const checkAllocationCapacity command = "check-allocation-capacity"
-const checkApprovalIndependence command = "check-approval-independence"
-const checkRetryEffects command = "check-retry-effects"
+const checkWorkflow command = command(workflowlogic.CheckWorkflowCommand)
+const checkFailureRecovery command = command(workflowlogic.CheckFailureRecoveryCommand)
+const checkCancellationCutoff command = command(workflowlogic.CheckCancellationCutoffCommand)
+const checkAllocationCapacity command = command(workflowlogic.CheckAllocationCapacityCommand)
+const checkApprovalIndependence command = command(workflowlogic.CheckApprovalIndependenceCommand)
+const checkRetryEffects command = command(workflowlogic.CheckRetryEffectsCommand)
 const checkWorkflowPolicy command = "check-workflow-policy"
 const terraformCoverage command = "terraform-coverage"
 const workflowCoverage command = "workflow-coverage"
@@ -38,6 +40,7 @@ const scanFiles command = "scan-files"
 const discover command = "capabilities"
 const listRules command = "rules"
 const listReviewPackages command = "review-packages"
+const inspectReviewPackage command = "inspect-review-package"
 const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
 const inspectSQL command = "inspect-sql"
@@ -132,6 +135,7 @@ const (
 		" | tribunal check-aws-lambda-url-config EXPECTED_ARN < CONFIG.json" +
 		" | tribunal check-terraform-azure-web-app-https-only ADDRESS < PLAN.json" +
 		" | tribunal review-packages" +
+		" | tribunal inspect-review-package EXPECTED_SHA256 < PACKAGE.xml" +
 		" | tribunal case-evidence CASE-ID < JOURNAL" +
 		" | tribunal version" +
 		" | tribunal doctor CHECKOUT" +

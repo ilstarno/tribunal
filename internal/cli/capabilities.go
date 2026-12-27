@@ -9,6 +9,9 @@ import (
 )
 
 const (
+	packageDigestArg        = "expected_sha256"
+	packageInputXML         = "tribunal-review-package-update-xml"
+	packageInspectionJSON   = "tribunal-review-package-inspection-json"
 	logicConsultArg         = "consult_optional"
 	logicBundleInput        = "tribunal-workflow-bundle-json-or-consultation-ndjson"
 	logicBundleOutput       = "tribunal-workflow-review-json-or-consultation-ndjson"
@@ -174,6 +177,7 @@ func capabilities(out io.Writer) error {
 		{Name: inspectSQL, Input: sqlSource, Output: sqlSyntaxJSON},
 		{Name: consultSQL, Input: sqlConsultInput, Output: sqlConsultOutput},
 		{Name: reviewLogic, Arguments: []string{logicConsultArg}, Input: logicBundleInput, Output: logicBundleOutput},
+		{Name: inspectReviewPackage, Arguments: []string{packageDigestArg}, Input: packageInputXML, Output: packageInspectionJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

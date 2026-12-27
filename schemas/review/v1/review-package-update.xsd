@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Project: Tribunal contributors -->
+<!-- Author: Indrit Zeqiri -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+  <xs:simpleType name="package-id">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_-]{0,63}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="revision">
+    <xs:restriction base="xs:unsignedInt">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="advisory-id">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="CVE-[0-9]{4}-[0-9]{4,19}|GHSA-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="title-text">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="256"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="scope-text">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="2048"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="review-package-update">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="title-text"/>
+        <xs:element name="scope" type="scope-text"/>
+        <xs:choice minOccurs="1" maxOccurs="256">
+          <xs:element name="rule">
+            <xs:complexType>
+              <xs:attribute name="ref" type="xs:string" use="required"/>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="advisory">
+            <xs:complexType>
+              <xs:attribute name="ref" type="advisory-id" use="required"/>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="id" type="package-id" use="required"/>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="revision" type="revision" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

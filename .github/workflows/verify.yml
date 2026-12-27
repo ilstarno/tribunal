@@ -191,6 +191,9 @@ jobs:
         run: |
           go test ./internal/document/tomltree -run '^$' -fuzz '^FuzzLoadTOML$' -fuzztime 1000x -parallel 2
           go test ./internal/projectmeta -run '^$' -fuzz '^FuzzProjectInventoryTOML$' -fuzztime 1000x -parallel 2
+      - name: Fuzz review package reader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/reviewpack -run '^$' -fuzz '^FuzzInspectReviewPackage$' -fuzztime 1000x -parallel 2
       - name: Fuzz workflow evidence bundle
         if: matrix.target == 'linux-amd64'
         run: go test ./internal/workflowlogic -run '^$' -fuzz '^FuzzLogicBundle$' -fuzztime 1000x -parallel 2
