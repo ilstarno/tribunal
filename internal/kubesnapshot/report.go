@@ -3,16 +3,19 @@
 
 package kubesnapshot
 
-import "encoding/json/jsontext"
+import "github.com/ilstarno/tribunal/internal/kubeclient"
 
 type status string
 type basis string
 
 const (
-	satisfied  status = "satisfied"
-	violation  status = "violation"
-	explicit   basis  = "explicit"
-	apiDefault basis  = "api-default"
+	reportVersion         = 1
+	networkControl        = "kubernetes-deployment-host-network-disabled"
+	snapshotSource        = "kubernetes-deployment-snapshot"
+	satisfied      status = "satisfied"
+	violation      status = "violation"
+	explicit       basis  = "explicit"
+	apiDefault     basis  = "api-default"
 )
 
 type networkReport struct {
@@ -23,17 +26,17 @@ type networkReport struct {
 	Basis   basis  `json:"basis"`
 }
 
-func reportHostNetwork(flag jsontext.Value) (networkReport, error) {
+func reportHostNetwork(flag kubeclient.BooleanDeclaration) (networkReport, error) {
 	r := networkReport{Version: reportVersion, Control: networkControl, Source: snapshotSource}
-	switch flag.Kind() {
-	case jsontext.KindInvalid:
+	switch flag {
+	case kubeclient.Omitted:
 		r.Status, r.Basis = satisfied, apiDefault
-	case jsontext.KindFalse:
+	case kubeclient.ExplicitFalse:
 		r.Status, r.Basis = satisfied, explicit
-	case jsontext.KindTrue:
+	case kubeclient.ExplicitTrue:
 		r.Status, r.Basis = violation, explicit
 	default:
-		return networkReport{}, errSnapshot
+		return networkReport{}, kubeclient.ErrSnapshot
 	}
 	return r, nil
 }

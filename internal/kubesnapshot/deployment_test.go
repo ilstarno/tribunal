@@ -9,6 +9,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"github.com/ilstarno/tribunal/internal/kubeclient"
 )
 
 const (
@@ -76,13 +78,13 @@ func TestRejectDeploymentEvidenceAtomically(t *testing.T) {
 		{"duplicate ignored key", replace(fixtureSecret, fixtureSecret+`","value":"other`)},
 		{"trailing JSON", fixtureDefault + `{}`},
 		{"invalid utf8", replace(fixtureSecret, string([]byte{0xff}))},
-		{"too large", fixtureDefault + strings.Repeat(" ", maxSnapshotBytes)},
-		{"too deep", fixturePrefix + `,"other":` + strings.Repeat("[", maxSnapshotDepth) + "null" + strings.Repeat("]", maxSnapshotDepth) + fixtureSuffix},
+		{"too large", fixtureDefault + strings.Repeat(" ", kubeclient.MaxSnapshotBytes)},
+		{"too deep", fixturePrefix + `,"other":` + strings.Repeat("[", kubeclient.MaxSnapshotDepth) + "null" + strings.Repeat("]", kubeclient.MaxSnapshotDepth) + fixtureSuffix},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var out bytes.Buffer
 			err := WriteDeploymentHostNetwork(t.Context(), fixtureNamespace, fixtureName, strings.NewReader(tc.raw), &out)
-			if !errors.Is(err, errSnapshot) || out.Len() != 0 || strings.Contains(err.Error(), fixtureSecret) {
+			if !errors.Is(err, kubeclient.ErrSnapshot) || out.Len() != 0 || strings.Contains(err.Error(), fixtureSecret) {
 				t.Fatal("invalid snapshot accepted or private data emitted")
 			}
 		})
@@ -90,7 +92,7 @@ func TestRejectDeploymentEvidenceAtomically(t *testing.T) {
 }
 
 func TestDeploymentAcceptsExactSizeBound(t *testing.T) {
-	raw := fixtureFalse + strings.Repeat(" ", maxSnapshotBytes-len(fixtureFalse))
+	raw := fixtureFalse + strings.Repeat(" ", kubeclient.MaxSnapshotBytes-len(fixtureFalse))
 	var out bytes.Buffer
 	if err := WriteDeploymentHostNetwork(t.Context(), fixtureNamespace, fixtureName, strings.NewReader(raw), &out); err != nil || out.Len() == 0 {
 		t.Fatal("exact bound was rejected")
@@ -102,7 +104,7 @@ func FuzzDeploymentSnapshot(f *testing.F) {
 	f.Add(fixtureTrue)
 	f.Add(fixturePrefix + `,"hostNetwork":null` + fixtureSuffix)
 	f.Fuzz(func(t *testing.T, raw string) {
-		if len(raw) > maxSnapshotBytes {
+		if len(raw) > kubeclient.MaxSnapshotBytes {
 			return
 		}
 		var out bytes.Buffer
@@ -110,7 +112,7 @@ func FuzzDeploymentSnapshot(f *testing.F) {
 		if err != nil && out.Len() != 0 {
 			t.Fatal("partial output from invalid snapshot")
 		}
-		if err == nil && len(raw)+2 <= maxSnapshotBytes {
+		if err == nil && len(raw)+2 <= kubeclient.MaxSnapshotBytes {
 			out.Reset()
 			if err := WriteDeploymentHostNetwork(t.Context(), fixtureNamespace, fixtureName, strings.NewReader(raw+`{}`), &out); err == nil || out.Len() != 0 {
 				t.Fatal("trailing data accepted")
