@@ -191,6 +191,9 @@ jobs:
         run: |
           go test ./internal/document/tomltree -run '^$' -fuzz '^FuzzLoadTOML$' -fuzztime 1000x -parallel 2
           go test ./internal/projectmeta -run '^$' -fuzz '^FuzzProjectInventoryTOML$' -fuzztime 1000x -parallel 2
+      - name: Fuzz SQL syntax loader
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/document/syntaxtree -run '^$' -fuzz '^FuzzLoadSQL$' -fuzztime 100x -parallel 2
       - name: Record offline workflow benchmark baselines
         if: matrix.target == 'linux-amd64'
         env:
@@ -252,6 +255,15 @@ jobs:
           "$bin" replay-markdown < "$smoke/one-step.ndjson" > "$smoke/review.md"
           grep -Fq 'go.security.tls-verification-disabled' "$smoke/review.md"
           grep -Fiq 'unverified' "$smoke/review.md"
+      - name: Verify native SQL syntax
+        run: |
+          bin="./out/tribunal${TRIBUNAL_SUFFIX}"
+          printf '%s\n' "SELECT 'private-value';" | "$bin" inspect-sql > sql-parse.json
+          grep -Fq '"syntax_status":"parsed"' sql-parse.json
+          if grep -Fq 'private-value' sql-parse.json; then exit 1; fi
+          printf '%s\n' 'SELECT 1::integer;' | "$bin" inspect-sql > sql-recovery.json
+          grep -Fq '"syntax_status":"recovered"' sql-recovery.json
+          rm sql-parse.json sql-recovery.json
       - name: Verify native SonarQube export
         run: |
           smoke=$(mktemp -d)

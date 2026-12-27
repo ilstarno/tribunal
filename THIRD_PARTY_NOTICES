@@ -12,6 +12,7 @@ Tree-sitter Kotlin grammar: Copyright (c) 2019 fwcd
 Tree-sitter Rust grammar: Copyright (c) 2017 Maxim Sokolov
 
 Tree-sitter Salesforce Apex grammar: Copyright (c) 2012 Anthony Heber
+Tree-sitter SQL grammar: Copyright (c) 2021 Maksim Novikov
 
 go-toml v2.4.3: Copyright (c) 2021 - 2023 Thomas Pelletier
 

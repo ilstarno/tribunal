@@ -31,6 +31,8 @@ const (
 	resourceAddress         = "resource_address"
 	configurationResult     = "configuration_result_json"
 	projectInventoryJSON    = "project_inventory_json"
+	sqlSource               = "sql_source"
+	sqlSyntaxJSON           = "tribunal-sql-syntax-json"
 	protocolVersion         = 1
 	sourceArg               = "relative_path"
 	caseIDArg               = "case_id"
@@ -166,6 +168,7 @@ func capabilities(out io.Writer) error {
 		{Name: checkFailureRecovery, Input: recoveryTraceJSON, Output: recoveryResultJSON},
 		{Name: terraformCoverage, Input: noInput, Output: terraformCoverageJSON},
 		{Name: checkLambdaURLSnapshot, Arguments: []string{lambdaExpectedARN}, Input: lambdaURLConfigJSON, Output: lambdaSnapshotResultJSON},
+		{Name: inspectSQL, Input: sqlSource, Output: sqlSyntaxJSON},
 	}
 	return json.MarshalWrite(out, contract{Version: protocolVersion, Commands: actions, ExitCodes: exitCodes{Success: success, Failure: failure, Usage: usage, PolicyMismatch: mismatchExit, CandidateBudgetExceeded: candidateBudgetExit}})
 }

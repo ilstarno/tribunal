@@ -37,6 +37,7 @@ const listRules command = "rules"
 const listReviewPackages command = "review-packages"
 const caseEvidence command = "case-evidence"
 const projectInventory command = "project-inventory"
+const inspectSQL command = "inspect-sql"
 const planEC2Metadata command = "check-terraform-ec2-imdsv2"
 const planSQSEncryption command = "check-terraform-sqs-managed-sse"
 const checkLambdaURLSnapshot command = "check-aws-lambda-url-config"
@@ -107,6 +108,7 @@ const (
 		" | tribunal coverage" +
 		" | tribunal project-inventory ("
 	usageSuffix = ") < MANIFEST" +
+		" | tribunal inspect-sql < SOURCE.sql" +
 		" | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json" +
 		" | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json" +
 		" | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json" +

@@ -38,6 +38,7 @@ import (
 	"github.com/ilstarno/tribunal/internal/sapsnapshot"
 	"github.com/ilstarno/tribunal/internal/scan"
 	"github.com/ilstarno/tribunal/internal/slsaprovenance"
+	"github.com/ilstarno/tribunal/internal/sqlsyntax"
 	"github.com/ilstarno/tribunal/internal/ssvc"
 	"github.com/ilstarno/tribunal/internal/usecase"
 	"github.com/ilstarno/tribunal/internal/workflowintake"
@@ -185,6 +186,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			return showUsage(stderr)
 		}
 		err = write(ctx, in, out)
+	case inspectSQL:
+		if len(args) != commandOnlyArity {
+			return showUsage(stderr)
+		}
+		err = sqlsyntax.Write(ctx, in, out)
 	case listCoverage:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)

@@ -255,3 +255,7 @@ Tests preserve scoped namespaces, lexical and expanded names, unqualified attrib
 ## Shared TOML document loader
 
 Fixtures cover literal and dotted keys, inline tables, arrays of tables, and full Python and Cargo declaration reports. Malformed syntax, duplicate keys, wrong types, invalid UTF-8, byte/depth/node bounds and cancelled inputs must not produce partial output. Both TOML loader and projection fuzz targets run in Linux CI.
+
+## SQL syntax loader
+
+Tests cover multi-statement SQL, DDL, joins, selected PostgreSQL-style syntax, parser recovery, parent relationships, byte ranges, invalid UTF-8, input limits, tree depth and node bounds, cancellation and the command capability declaration. The generic grammar is tested separately from database-specific validity.

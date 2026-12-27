@@ -146,3 +146,7 @@ The native executable smoke reads the checked-in location fixture and two compan
 ## TOML project declaration projections
 
 On Linux amd64 with Go 1.27.5, the full shuffled suite, vet, module checksum verification, native build and targeted race tests passed. The loader fuzz ran 10,871 executions and the projection fuzz ran 15,766 without a failure. Both Python and Cargo reports were exercised through the compiled executable, including declaration counts and refusal without partial output. The registry test checks that all eleven advertised formats have handlers in the same order used by help. CI provides the separate native-platform verification.
+
+## SQL syntax loader
+
+Linux amd64 Go 1.27.5 passed the full shuffled suite, vet, module verification, native build and targeted race tests including independent parallel loads. The SQL loader fuzz ran 11,815 executions without failure. The compiled command returned a clean structural report for SELECT and CREATE TABLE, recovery for the pinned grammar’s PostgreSQL cast counterexample, and no output for invalid UTF-8. Its capability contract and grammar blob identity were verified. Native CI exercises the same clean and recovered report forms; these tests do not establish database-specific SQL validity, an application vulnerability or a release decision.
