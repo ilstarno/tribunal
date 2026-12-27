@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"sync"
 
 	"github.com/ilstarno/tribunal/internal/event"
 )
@@ -17,12 +18,16 @@ const htmlTemplate = "review.html"
 //go:embed review.html
 var assets embed.FS
 
+var loadHTMLTemplate = sync.OnceValues(func() (*template.Template, error) {
+	return template.ParseFS(assets, htmlTemplate)
+})
+
 func HTML(out io.Writer, entry event.Checkpoint) error {
 	page, err := makePage(entry)
 	if err != nil {
 		return err
 	}
-	view, err := template.ParseFS(assets, htmlTemplate)
+	view, err := loadHTMLTemplate()
 	if err != nil {
 		return fmt.Errorf("prepare HTML report: %w", err)
 	}

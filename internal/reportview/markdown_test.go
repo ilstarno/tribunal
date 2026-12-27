@@ -53,8 +53,8 @@ func TestMarkdownInlineCode(t *testing.T) {
 		"`":          "`` ` ``",
 	}
 	for input, want := range cases {
-		if got := inlineCode(input); got != want {
-			t.Errorf("inlineCode(%q) = %q, want %q", input, got, want)
+		if got := string(appendInlineCode(nil, input)); got != want {
+			t.Errorf("appendInlineCode(%q) = %q, want %q", input, got, want)
 		}
 	}
 }
@@ -155,6 +155,36 @@ func TestMarkdownWritesBoundedChunks(t *testing.T) {
 	const maximumFixtureChunk = 512
 	if probe.largest > maximumFixtureChunk {
 		t.Fatalf("unexpected chunk size %d", probe.largest)
+	}
+}
+
+func TestMarkdownReusesRowBufferWithoutChangingOutput(t *testing.T) {
+	findings := []event.Finding{
+		{Rule: markdownRule, Path: markdownPath, Line: markdownLine, Reference: event.Unavailable},
+		{Rule: markdownRule, Path: "é.go", Line: 2, Reference: event.Present},
+	}
+	var joined bytes.Buffer
+	if err := Markdown(&joined, event.Checkpoint{Stage: event.Record, Findings: findings}); err != nil {
+		t.Fatal(err)
+	}
+	var expected bytes.Buffer
+	for i, finding := range findings {
+		var single bytes.Buffer
+		if err := Markdown(&single, event.Checkpoint{Stage: event.Record, Findings: []event.Finding{finding}}); err != nil {
+			t.Fatal(err)
+		}
+		part := single.Bytes()
+		if i != 0 {
+			start := bytes.Index(part, []byte(markdownCase))
+			if start < 0 {
+				t.Fatal("missing row")
+			}
+			part = part[start:]
+		}
+		expected.Write(part)
+	}
+	if !bytes.Equal(joined.Bytes(), expected.Bytes()) {
+		t.Fatal("reused row differs from standalone rows")
 	}
 }
 
