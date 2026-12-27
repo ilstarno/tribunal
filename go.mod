@@ -13,6 +13,7 @@ require (
 	github.com/cloudflare/cloudflare-go/v7 v7.14.0
 	github.com/google/go-github/v87 v87.0.0
 	github.com/odvcencio/gotreesitter v0.59.0
+	github.com/pelletier/go-toml/v2 v2.4.3
 	google.golang.org/api v0.319.0
 )
 

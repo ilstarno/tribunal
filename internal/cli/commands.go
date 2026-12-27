@@ -56,15 +56,6 @@ const gcsBucket command = "check-gcp-storage-bucket"
 const awsS3Bucket command = "check-aws-s3-bucket"
 const githubBranchRule command = "check-github-branch"
 const planS3 command = "check-terraform-s3"
-const npmInventoryFormat = "npm"
-const composerInventoryFormat = "composer"
-const dotnetInventoryFormat = "dotnet-global"
-const goModuleInventoryFormat = "go-mod"
-const mavenInventoryFormat = "maven-pom"
-const msbuildInventoryFormat = "msbuild"
-const angularInventoryFormat = "angular"
-const apackInventoryFormat = "apack"
-const salesforceDXInventoryFormat = "salesforce-dx"
 const listCoverage command = "coverage"
 const showBuildVersion command = "version"
 const replayCI command = "replay-ci"
@@ -104,9 +95,9 @@ const (
 )
 
 const (
-	verify    command = "verify"
-	replay    command = "replay"
-	usageText         = "usage: tribunal scan-scope CHECKOUT" +
+	verify      command = "verify"
+	replay      command = "replay"
+	usagePrefix         = "usage: tribunal scan-scope CHECKOUT" +
 		" | tribunal scan-files CHECKOUT < FILES.json" +
 		" | tribunal advisories [--semver] [--coverage] (go|npm|cargo|nuget|pypi|pip-inspect|gradle|maven-tree|composer|yarn|yarn-modern|pnpm|cyclonedx|spdx) MANIFEST < OSV.json" +
 		" | tribunal review CHECKOUT JOURNAL" +
@@ -114,7 +105,8 @@ const (
 		" | tribunal capabilities" +
 		" | tribunal rules" +
 		" | tribunal coverage" +
-		" | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global|go-mod|maven-pom|msbuild) < MANIFEST" +
+		" | tribunal project-inventory ("
+	usageSuffix = ") < MANIFEST" +
 		" | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json" +
 		" | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json" +
 		" | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json" +

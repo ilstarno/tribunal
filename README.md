@@ -260,7 +260,7 @@ The pinned [CISA Coordinator 2.0.3 table](https://github.com/CERTCC/SSVC/blob/d6
 
 The offline lookup labels its basis `caller-declared`. It does not infer choices from a score, verify evidence, fetch advisories, take action, or make a release decision.
 
-## Read npm project declarations
+## Read project declarations
 
 `tribunal project-inventory npm < package.json` reports direct React and Angular declarations by dependency section, plus an explicit JavaScript module-format hint. It does not execute scripts, resolve dependencies, or claim that a framework or Node.js runs in the application. This is separate from `tribunal coverage`, which describes shipped checks.
 
@@ -268,13 +268,13 @@ The offline lookup labels its basis `caller-declared`. It does not infer choices
 
 `tribunal project-inventory salesforce-dx < sfdx-project.json` reports declared package directories, explicit defaults, source API version, and basic named-package versions. It does not inspect those directories, connect to an org, or establish what is deployed. The [supported manifest subset](brain/languages.md#salesforce-dx-project-declarations) excludes dependency declarations and deployment hooks.
 
-## Read SAP ABAP package declarations
-
 `tribunal project-inventory composer < composer.json` reports PHP and extension declarations, runtime and development dependency counts, and the presence of autoload, script, and plugin configuration. It never runs Composer.
 
 `tribunal project-inventory dotnet-global < global.json` reports explicit SDK selection settings and counts custom search paths and MSBuild SDK declarations. It accepts strict JSON and does not resolve an installed SDK. Composer also identifies exact Laravel framework and Symfony FrameworkBundle requirement keys. Neither reader echoes private selectors, script contents, or filesystem paths. See [supported project metadata](brain/languages.md#php-and-net-project-declarations).
 
 `tribunal project-inventory go-mod < go.mod` reports declared Go and toolchain versions plus direct and indirect requirement counts. `tribunal project-inventory maven-pom < pom.xml` and `tribunal project-inventory msbuild < app.csproj` report literal build declaration counts and explicit Spring Boot, Quarkus or Web SDK indicators where present. None evaluates the build or resolves dependencies. XML project formats share one bounded namespace-aware document loader. `tribunal project-inventory apack < .apack-manifest.xml` reports the project and its direct APACK dependency declarations. It preserves an optional dependency version when specified and omits repository URLs and target packages. It does not fetch, resolve, install, or scan the declared packages.
+
+`tribunal project-inventory pyproject < pyproject.toml` reads Python project, build requirements, optional and dependency groups, script and tool declarations. `tribunal project-inventory cargo < Cargo.toml` reads package, workspace, feature and target-specific dependency declarations. Both use a shared bounded TOML syntax and semantic loader. They produce counts without evaluating build hooks, group includes, platform conditions, workspace inheritance or dependency selectors. [Project declaration contracts](brain/languages.md#python-and-rust-project-declarations).
 
 ## Check dependencies offline
 

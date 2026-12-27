@@ -7,7 +7,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/ilstarno/tribunal/internal/awsconfig"
 	"github.com/ilstarno/tribunal/internal/azureconfig"
@@ -178,28 +180,11 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 		if len(args) != commandAndValueArity {
 			return showUsage(stderr)
 		}
-		switch args[1] {
-		case composerInventoryFormat:
-			err = projectmeta.WriteComposer(ctx, in, out)
-		case dotnetInventoryFormat:
-			err = projectmeta.WriteDotnet(ctx, in, out)
-		case goModuleInventoryFormat:
-			err = projectmeta.WriteGoModule(ctx, in, out)
-		case mavenInventoryFormat:
-			err = projectmeta.WriteMaven(ctx, in, out)
-		case msbuildInventoryFormat:
-			err = projectmeta.WriteMSBuild(ctx, in, out)
-		case npmInventoryFormat:
-			err = projectmeta.WriteNPM(ctx, in, out)
-		case angularInventoryFormat:
-			err = projectmeta.WriteAngular(ctx, in, out)
-		case salesforceDXInventoryFormat:
-			err = projectmeta.WriteSalesforceDX(ctx, in, out)
-		case apackInventoryFormat:
-			err = projectmeta.WriteAPACK(ctx, in, out)
-		default:
+		write, ok := projectmeta.Lookup(projectmeta.Format(args[1]))
+		if !ok {
 			return showUsage(stderr)
 		}
+		err = write(ctx, in, out)
 	case listCoverage:
 		if len(args) != commandOnlyArity {
 			return showUsage(stderr)
@@ -466,7 +451,7 @@ func showUsage(out io.Writer) int {
 }
 
 func writeUsage(out io.Writer) error {
-	body := usageText + "\n"
+	body := usagePrefix + strings.Join(slices.Collect(projectmeta.Formats()), "|") + usageSuffix + "\n"
 	written, err := io.WriteString(out, body)
 	if err == nil && written != len(body) {
 		return io.ErrShortWrite

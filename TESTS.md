@@ -251,3 +251,7 @@ Maven POM and MSBuild fixtures check exact root-level declaration counts with ne
 ## Shared XML syntax tree
 
 Tests preserve scoped namespaces, lexical and expanded names, unqualified attributes, child/text/comment order and leaf boundaries. Malformed and ambiguous documents, unbound prefixes, duplicate expanded attributes, directives, nested depth, token and byte limits are rejected before returning a tree. Existing APACK, Maven and MSBuild positive/negative fixtures exercise the unchanged projections. Both loader and projection fuzz targets run in Linux CI.
+
+## Shared TOML document loader
+
+Fixtures cover literal and dotted keys, inline tables, arrays of tables, and full Python and Cargo declaration reports. Malformed syntax, duplicate keys, wrong types, invalid UTF-8, byte/depth/node bounds and cancelled inputs must not produce partial output. Both TOML loader and projection fuzz targets run in Linux CI.

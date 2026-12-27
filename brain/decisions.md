@@ -27,3 +27,7 @@ walk depth limit. Dependency downloads happen during the build, with
 checksums verified. Checkout review, replay, and dependency matching run
 offline. Explicit provider configuration checks make read-only requests
 scoped to the selected target.
+
+## 006: Use a dedicated TOML parser
+
+Go has no standard-library TOML decoder. [go-toml v2.4.3](https://github.com/pelletier/go-toml/releases/tag/v2.4.3) provides a pure-Go expression AST and semantic decoder without new transitive module requirements; the MIT notice is included. The pin includes the published [recursion fix](https://github.com/pelletier/go-toml/security/advisories/GHSA-frc4-6h9q-39fq). Tribunal applies its own input and structure limits, does not expose upstream parse diagnostics containing source text, and invokes no network or external commands in this reader. The pinned expression API is confined to the loader.

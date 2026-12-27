@@ -142,3 +142,7 @@ The native smoke compares aggregate counts for all four declared or omitted leve
 ## NGINX directory-listing declarations
 
 The native executable smoke reads the checked-in location fixture and two companion inputs to distinguish on, off, and not stated. It verifies the exact report, which contains no paths or directive operands. Inputs with includes or duplicate settings must fail without a report. This tests the local grammar and projection, not deployed NGINX behavior.
+
+## TOML project declaration projections
+
+On Linux amd64 with Go 1.27.5, the full shuffled suite, vet, module checksum verification, native build and targeted race tests passed. The loader fuzz ran 10,871 executions and the projection fuzz ran 15,766 without a failure. Both Python and Cargo reports were exercised through the compiled executable, including declaration counts and refusal without partial output. The registry test checks that all eleven advertised formats have handlers in the same order used by help. CI provides the separate native-platform verification.
