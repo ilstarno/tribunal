@@ -247,3 +247,7 @@ The Go packer tests all six target names, fixed entry order, executable and docu
 ## Build project declarations
 
 Maven POM and MSBuild fixtures check exact root-level declaration counts with nested non-matches, old and modern XML namespaces, malformed and oversized input, and refusal without output. Go module fixtures distinguish direct and indirect requirements and reuse the existing parser without emitting module names or dependency selectors. Exact framework declarations and unrelated/nested controls are exercised for Spring Boot, Quarkus, the Web SDK, Laravel and Symfony. XML fuzz seeds cover both readers; cancellation must produce no report. These tests concern offline declarations only.
+
+## Shared XML syntax tree
+
+Tests preserve scoped namespaces, lexical and expanded names, unqualified attributes, child/text/comment order and leaf boundaries. Malformed and ambiguous documents, unbound prefixes, duplicate expanded attributes, directives, nested depth, token and byte limits are rejected before returning a tree. Existing APACK, Maven and MSBuild positive/negative fixtures exercise the unchanged projections. Both loader and projection fuzz targets run in Linux CI.

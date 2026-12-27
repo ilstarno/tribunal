@@ -9,6 +9,8 @@ import (
 	"encoding/xml"
 	"errors"
 	"io"
+
+	"github.com/ilstarno/tribunal/internal/document/xmltree"
 )
 
 const (
@@ -46,16 +48,16 @@ type msbuildReport struct {
 
 func WriteMSBuild(ctx context.Context, in io.Reader, out io.Writer) error {
 	report := msbuildReport{Version: reportVersion}
-	if err := readProjectXML(ctx, in, msbuildProject, msbuildNamespace, errMSBuild, report.observe, nil); err != nil {
+	if err := readProjectXML(ctx, in, msbuildProject, msbuildNamespace, errMSBuild, report.observe); err != nil {
 		return err
 	}
 	return json.MarshalWrite(out, report)
 }
 
-func (r *msbuildReport) observe(path xmlPath, item xml.StartElement) {
+func (r *msbuildReport) observe(path xmlPath, node *xmltree.Node) {
 	switch {
 	case path.matches():
-		for _, attr := range item.Attr {
+		for _, attr := range node.Attributes {
 			if attr.Name == (xml.Name{Local: msbuildSDK}) {
 				r.RootSDKDeclared = true
 				if attr.Value == msbuildWebSDK {

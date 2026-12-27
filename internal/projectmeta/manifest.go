@@ -9,11 +9,13 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
+
+	"github.com/ilstarno/tribunal/internal/document"
 )
 
 const (
-	manifestBytes = 512 << 10
-	manifestDepth = 32
+	manifestBytes = document.MaxBytes
+	manifestDepth = document.MaxDepth
 	reportVersion = 1
 	objectKind    = '{'
 	stringKind    = '"'

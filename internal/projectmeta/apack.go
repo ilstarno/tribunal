@@ -4,7 +4,6 @@
 package projectmeta
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"encoding/json/v2"
@@ -14,13 +13,15 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"unicode/utf8"
+
+	"github.com/ilstarno/tribunal/internal/document/xmltree"
 )
 
 const (
 	apackURI             = "http://www.sap.com/abapxml"
 	apackFormatVersion   = "1.0"
 	apackXMLNS           = "xmlns"
+	apackXML             = "xml"
 	apackXMLVersion      = "version"
 	apackEnvelope        = "abap"
 	apackValues          = "values"
@@ -36,6 +37,7 @@ const (
 	apackRepoAbapGit     = "abapGit"
 	apackMaxDependencies = 256
 	apackMaxText         = 4096
+	apackWhitespace      = " \t\r\n"
 )
 
 var (
@@ -56,25 +58,12 @@ type apackReport struct {
 	Dependencies []apackPackage `json:"dependencies"`
 }
 
-type apackFrame struct {
-	name   xml.Name
-	fields map[string]bool
-	value  strings.Builder
-	pkg    apackPackage
-}
-
 func WriteAPACK(ctx context.Context, in io.Reader, out io.Writer) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	body, err := io.ReadAll(io.LimitReader(in, manifestBytes+1))
+	root, err := loadProjectXML(ctx, in, errAPACK)
 	if err != nil {
 		return err
 	}
-	if len(body) > manifestBytes || !utf8.Valid(body) || bytes.ContainsFunc(body, outsideManifestXML) {
-		return errAPACK
-	}
-	report, err := readAPACK(bytes.TrimPrefix(body, []byte(manifestXMLBOM)))
+	report, err := readAPACK(root)
 	if err != nil {
 		return err
 	}
@@ -84,156 +73,131 @@ func WriteAPACK(ctx context.Context, in io.Reader, out io.Writer) error {
 	return json.MarshalWrite(out, report)
 }
 
-func readAPACK(body []byte) (apackReport, error) {
-	d := xml.NewDecoder(bytes.NewReader(body))
+func readAPACK(root *xmltree.Node) (apackReport, error) {
+	if !validAPACKRoot(root) {
+		return apackReport{}, errAPACK
+	}
+	values, ok := onlyAPACKChild(root, xml.Name{Space: root.Lexical.Space, Local: apackValues})
+	if !ok {
+		return apackReport{}, errAPACK
+	}
+	data, ok := onlyAPACKChild(values, xml.Name{Local: apackData})
+	if !ok {
+		return apackReport{}, errAPACK
+	}
 	report := apackReport{Version: reportVersion, Dependencies: []apackPackage{}}
-	seen := make(map[[2]string]bool)
-	stack := make([]*apackFrame, 0, 6)
-	root, prefix := false, ""
-	for {
-		offset := d.InputOffset()
-		token, err := d.RawToken()
-		if err == io.EOF && root && len(stack) == 0 {
-			slices.SortFunc(report.Dependencies, func(a, b apackPackage) int {
-				return cmp.Or(cmp.Compare(a.Group, b.Group), cmp.Compare(a.Artifact, b.Artifact))
-			})
-			return report, nil
-		}
-		if err != nil {
+	project, dependencies, ok := readAPACKPackage(data, true)
+	if !ok || project.Version == "" {
+		return apackReport{}, errAPACK
+	}
+	report.Project = project
+	if dependencies != nil {
+		if !blankAPACKContainer(dependencies) {
 			return apackReport{}, errAPACK
 		}
-		switch item := token.(type) {
-		case xml.StartElement:
-			if len(stack) == 0 {
-				if root || !validAPACKRoot(item) {
-					return apackReport{}, errAPACK
-				}
-				root, prefix = true, item.Name.Space
-			} else if !validAPACKChild(stack[len(stack)-1], item, prefix) {
+		seen := make(map[[2]string]bool)
+		for child := range dependencies.Children() {
+			if child.Lexical != (xml.Name{Local: apackItem}) || len(child.Attributes) != 0 || len(report.Dependencies) >= apackMaxDependencies {
 				return apackReport{}, errAPACK
 			}
-			stack = append(stack, &apackFrame{name: item.Name, fields: make(map[string]bool)})
-		case xml.EndElement:
-			if len(stack) == 0 || stack[len(stack)-1].name != item.Name {
+			pkg, _, ok := readAPACKPackage(child, false)
+			key := [2]string{pkg.Group, pkg.Artifact}
+			if !ok || seen[key] {
 				return apackReport{}, errAPACK
 			}
-			frame := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			if !closeAPACKFrame(frame, stack, &report, seen) {
-				return apackReport{}, errAPACK
-			}
-		case xml.CharData:
-			if len(stack) > 0 && apackScalar(stack[len(stack)-1].name.Local) {
-				frame := stack[len(stack)-1]
-				if frame.value.Len()+len(item) > apackMaxText {
-					return apackReport{}, errAPACK
-				}
-				frame.value.Write(item)
-			} else if len(bytes.Trim(item, " \t\r\n")) != 0 {
-				return apackReport{}, errAPACK
-			}
-		case xml.ProcInst:
-			if offset != 0 || item.Target != manifestXMLTarget || !manifestXMLDeclaration.Match(item.Inst) {
-				return apackReport{}, errAPACK
-			}
-		case xml.Comment:
-		default:
-			return apackReport{}, errAPACK
+			seen[key] = true
+			report.Dependencies = append(report.Dependencies, pkg)
 		}
 	}
+	slices.SortFunc(report.Dependencies, func(a, b apackPackage) int {
+		return cmp.Or(cmp.Compare(a.Group, b.Group), cmp.Compare(a.Artifact, b.Artifact))
+	})
+	return report, nil
 }
 
-func validAPACKRoot(item xml.StartElement) bool {
-	if item.Name.Local != apackEnvelope || item.Name.Space == "" || item.Name.Space == manifestXMLTarget ||
-		item.Name.Space == apackXMLNS || len(item.Attr) != 2 {
+func validAPACKRoot(node *xmltree.Node) bool {
+	prefix := node.Lexical.Space
+	if node.Name != (xml.Name{Space: apackURI, Local: apackEnvelope}) || prefix == "" || prefix == apackXML || prefix == apackXMLNS || len(node.Attributes) != 2 {
 		return false
 	}
-	namespace := xml.Name{Space: apackXMLNS, Local: item.Name.Space}
-	version := xml.Name{Local: apackXMLVersion}
-	hasNamespace, hasVersion := false, false
-	for _, attr := range item.Attr {
+	namespace, version := false, false
+	for _, attr := range node.Attributes {
 		switch {
-		case attr.Name == namespace && attr.Value == apackURI && !hasNamespace:
-			hasNamespace = true
-		case attr.Name == version && attr.Value == apackFormatVersion && !hasVersion:
-			hasVersion = true
+		case attr.Lexical == (xml.Name{Space: apackXMLNS, Local: prefix}) && attr.Value == apackURI:
+			namespace = true
+		case attr.Lexical == (xml.Name{Local: apackXMLVersion}) && attr.Value == apackFormatVersion:
+			version = true
 		default:
 			return false
 		}
 	}
-	return hasNamespace && hasVersion
+	return namespace && version
 }
 
-func validAPACKChild(parent *apackFrame, item xml.StartElement, prefix string) bool {
-	name := item.Name.Local
-	if len(item.Attr) != 0 || (parent.fields[name] && name != apackItem) {
-		return false
-	}
-	space := ""
-	var valid bool
-	switch parent.name.Local {
-	case apackEnvelope:
-		space, valid = prefix, name == apackValues
-	case apackValues:
-		valid = name == apackData
-	case apackData:
-		valid = name == apackDependencies || (name != apackTarget && apackScalar(name))
-	case apackDependencies:
-		valid = name == apackItem
-	case apackItem:
-		valid = name != apackRepo && apackScalar(name)
-	}
-	if !valid || item.Name.Space != space {
-		return false
-	}
-	parent.fields[name] = true
-	return true
+func blankAPACKContainer(node *xmltree.Node) bool {
+	return strings.Trim(node.DirectText(), apackWhitespace) == ""
 }
 
-func apackScalar(name string) bool {
-	switch name {
-	case apackGroup, apackArtifact, apackVersion, apackRepo, apackURL, apackTarget:
-		return true
-	default:
-		return false
+func onlyAPACKChild(parent *xmltree.Node, name xml.Name) (*xmltree.Node, bool) {
+	if !blankAPACKContainer(parent) {
+		return nil, false
 	}
-}
-
-func closeAPACKFrame(frame *apackFrame, stack []*apackFrame, report *apackReport, seen map[[2]string]bool) bool {
-	switch frame.name.Local {
-	case apackEnvelope:
-		return frame.fields[apackValues]
-	case apackValues:
-		return frame.fields[apackData]
-	case apackData:
-		report.Project = frame.pkg
-		return validAPACKPackage(frame.pkg) && frame.pkg.Version != ""
-	case apackItem:
-		pkg := frame.pkg
-		key := [2]string{pkg.Group, pkg.Artifact}
-		if len(report.Dependencies) >= apackMaxDependencies || seen[key] || !validAPACKPackage(pkg) {
-			return false
+	var result *xmltree.Node
+	for child := range parent.Children() {
+		if result != nil || child.Lexical != name || len(child.Attributes) != 0 {
+			return nil, false
 		}
-		seen[key] = true
-		report.Dependencies = append(report.Dependencies, pkg)
-	case apackRepo:
-		return strings.TrimSpace(frame.value.String()) == apackRepoAbapGit
-	case apackGroup, apackArtifact, apackVersion:
-		pkg := &stack[len(stack)-1].pkg
-		value := strings.TrimSpace(frame.value.String())
-		switch frame.name.Local {
+		result = child
+	}
+	return result, result != nil
+}
+
+func readAPACKPackage(node *xmltree.Node, project bool) (apackPackage, *xmltree.Node, bool) {
+	var pkg apackPackage
+	if !blankAPACKContainer(node) {
+		return pkg, nil, false
+	}
+	var dependencies *xmltree.Node
+	seen := make(map[string]bool)
+	for child := range node.Children() {
+		name := child.Lexical.Local
+		if child.Lexical.Space != "" || len(child.Attributes) != 0 || seen[name] {
+			return pkg, nil, false
+		}
+		seen[name] = true
+		if name == apackDependencies && project {
+			dependencies = child
+			continue
+		}
+		value, ok := child.LeafText()
+		if !ok || len(value) > apackMaxText {
+			return pkg, nil, false
+		}
+		value = strings.TrimSpace(value)
+		switch name {
 		case apackGroup:
 			pkg.Group = value
 		case apackArtifact:
 			pkg.Artifact = value
 		case apackVersion:
 			if !apackNumeral.MatchString(value) {
-				return false
+				return pkg, nil, false
 			}
 			pkg.Version = value
+		case apackRepo:
+			if !project || value != apackRepoAbapGit {
+				return pkg, nil, false
+			}
+		case apackURL:
+		case apackTarget:
+			if project {
+				return pkg, nil, false
+			}
+		default:
+			return pkg, nil, false
 		}
 	}
-	return true
+	return pkg, dependencies, validAPACKPackage(pkg)
 }
 
 func validAPACKPackage(pkg apackPackage) bool {

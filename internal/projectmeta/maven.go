@@ -6,9 +6,11 @@ package projectmeta
 import (
 	"context"
 	"encoding/json/v2"
-	"encoding/xml"
 	"errors"
 	"io"
+	"strings"
+
+	"github.com/ilstarno/tribunal/internal/document/xmltree"
 )
 
 const (
@@ -51,13 +53,18 @@ type mavenReport struct {
 
 func WriteMaven(ctx context.Context, in io.Reader, out io.Writer) error {
 	report := mavenReport{Version: reportVersion}
-	if err := readProjectXML(ctx, in, mavenProject, mavenNamespace, errMaven, report.observe, &xmlTextObserver{selectPath: mavenFrameworkGroup, observe: report.observeGroup}); err != nil {
+	if err := readProjectXML(ctx, in, mavenProject, mavenNamespace, errMaven, report.observe); err != nil {
 		return err
 	}
 	return json.MarshalWrite(out, report)
 }
 
-func (r *mavenReport) observe(path xmlPath, _ xml.StartElement) {
+func (r *mavenReport) observe(path xmlPath, node *xmltree.Node) {
+	if mavenFrameworkGroup(path) {
+		if value, ok := node.LeafText(); ok {
+			r.observeGroup(strings.TrimSpace(value))
+		}
+	}
 	switch {
 	case path.matches(mavenParent):
 		r.ParentDeclared = true
