@@ -6,15 +6,15 @@ package workflowlogic
 const cancellationRule = "no-commit-after-cancellation"
 
 type cancellationReport struct {
-	Version                 uint32  `json:"version"`
-	Evidence                string  `json:"evidence"`
-	History                 history `json:"history"`
-	Rule                    string  `json:"rule"`
-	Cancellations           int     `json:"cancellation_observations"`
-	Commits                 int     `json:"commit_observations"`
-	PostCancellationCommits int     `json:"post_cancellation_commits"`
-	FirstViolationSequence  uint32  `json:"first_violation_sequence,omitzero"`
-	Outcome                 outcome `json:"outcome"`
+	Version                 uint32         `json:"version"`
+	Evidence                evidenceSource `json:"evidence"`
+	History                 history        `json:"history"`
+	Rule                    string         `json:"rule"`
+	Cancellations           int            `json:"cancellation_observations"`
+	Commits                 int            `json:"commit_observations"`
+	PostCancellationCommits int            `json:"post_cancellation_commits"`
+	FirstViolationSequence  uint32         `json:"first_violation_sequence,omitzero"`
+	Outcome                 outcome        `json:"outcome"`
 }
 
 func (r cancellationReport) verdict() outcome {

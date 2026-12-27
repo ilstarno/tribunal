@@ -9,8 +9,6 @@ import (
 	"github.com/ilstarno/tribunal/internal/workflowlogic"
 )
 
-const logicRecordFrame frame = "logic-review-record"
-
 type logicRecord struct {
 	Version     int                        `json:"version"`
 	Kind        frame                      `json:"kind"`

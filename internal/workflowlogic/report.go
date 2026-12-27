@@ -4,12 +4,12 @@
 package workflowlogic
 
 type report struct {
-	Version  uint32       `json:"version"`
-	Evidence string       `json:"evidence"`
-	History  history      `json:"history"`
-	Events   uint32       `json:"events"`
-	Outcome  outcome      `json:"outcome"`
-	Rules    []ruleResult `json:"rules"`
+	Version  uint32         `json:"version"`
+	Evidence evidenceSource `json:"evidence"`
+	History  history        `json:"history"`
+	Events   uint32         `json:"events"`
+	Outcome  outcome        `json:"outcome"`
+	Rules    []ruleResult   `json:"rules"`
 }
 
 func combinedOutcome(results []ruleResult) outcome {

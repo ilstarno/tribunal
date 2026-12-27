@@ -6,7 +6,15 @@ package consult
 type frame string
 
 const (
-	requestFrame  frame = "review-request"
-	responseFrame frame = "review-proposal"
-	recordFrame   frame = "review-record"
+	findingRequestFrame  frame = "review-request"
+	findingResponseFrame frame = "review-proposal"
+	findingRecordFrame   frame = "review-record"
+	sqlInputFrame        frame = "sql-input"
+	sqlRequestFrame      frame = "sql-review-request"
+	sqlResponseFrame     frame = "sql-review-proposal"
+	sqlRecordFrame       frame = "sql-review-record"
+	logicInputFrame      frame = "logic-input"
+	logicRequestFrame    frame = "logic-review-request"
+	logicProposalFrame   frame = "logic-review-proposal"
+	logicRecordFrame     frame = "logic-review-record"
 )

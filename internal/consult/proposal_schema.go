@@ -61,7 +61,7 @@ func WriteProposalSchema(out io.Writer) error {
 		Dialect: draft202012, Title: schemaTitle, Type: objectType, AdditionalProperties: false,
 		Properties: map[string]schemaProperty{
 			proposalVersionField:     {Type: integerType, Constant: version},
-			proposalKindField:        {Type: stringType, Constant: responseFrame},
+			proposalKindField:        {Type: stringType, Constant: findingResponseFrame},
 			proposalCaseField:        {Type: stringType, Pattern: caseUUIDPattern, MaxLength: caseUUIDLength, Description: caseDescription},
 			proposalAssessmentField:  {Type: stringType, Enum: []assessment{likelyIssue, needsContext, notAnIssue}},
 			proposalExplanationField: nonempty,

@@ -6,7 +6,6 @@ package consult
 import (
 	"bufio"
 	"context"
-	"errors"
 	"io"
 	"strings"
 	"uuid"
@@ -14,8 +13,6 @@ import (
 	"github.com/ilstarno/tribunal/internal/document"
 	"github.com/ilstarno/tribunal/internal/sqlsyntax"
 )
-
-var errSQLInput = errors.New("invalid SQL consultation input")
 
 func RunSQL(ctx context.Context, in io.Reader, out io.Writer) error {
 	if err := ctx.Err(); err != nil {
@@ -29,7 +26,7 @@ func RunSQL(ctx context.Context, in io.Reader, out io.Writer) error {
 	if err != nil || input.Version != version || input.Kind != sqlInputFrame || input.Source == nil {
 		return errSQLInput
 	}
-	if len(*input.Source) > document.MaxBytes || strings.TrimSpace(*input.Source) == "" {
+	if len(*input.Source) > document.MaxBytes || isBlankText(*input.Source) {
 		return errSQLInput
 	}
 	observation, err := sqlsyntax.Inspect(ctx, strings.NewReader(*input.Source))

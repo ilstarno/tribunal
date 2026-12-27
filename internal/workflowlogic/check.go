@@ -8,8 +8,6 @@ import (
 	"io"
 )
 
-const evidenceKind = "supplied-trace"
-
 func Check(ctx context.Context, in io.Reader, out io.Writer) error {
 	result, err := inspectWorkflow(ctx, in)
 	return writeResult(ctx, out, result, err)

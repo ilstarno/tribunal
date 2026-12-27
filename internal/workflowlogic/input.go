@@ -12,16 +12,6 @@ import (
 	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
-const (
-	schemaVersion   = 1
-	maxInputBytes   = 256 << 10
-	maxDepth        = 8
-	maxRules        = 64
-	maxRequirements = 8
-	maxEvents       = 2048
-	firstSequence   = 1
-)
-
 var errTrace = errors.New("invalid or unsupported workflow trace")
 
 func readTrace(in io.Reader) (trace, error) {

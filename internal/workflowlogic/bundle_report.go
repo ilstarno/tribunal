@@ -5,7 +5,7 @@ package workflowlogic
 
 type BundleReport struct {
 	Version        uint32              `json:"version"`
-	Evidence       string              `json:"evidence"`
+	Evidence       evidenceSource      `json:"evidence"`
 	Evaluated      int                 `json:"evaluated_families"`
 	NotSupplied    int                 `json:"not_supplied_families"`
 	NotImplemented int                 `json:"not_implemented_families"`

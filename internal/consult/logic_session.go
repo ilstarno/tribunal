@@ -8,14 +8,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/jsontext"
-	"errors"
 	"io"
 	"uuid"
 
 	"github.com/ilstarno/tribunal/internal/workflowlogic"
 )
-
-var errLogicInput = errors.New("invalid workflow consultation input")
 
 func RunLogic(ctx context.Context, in io.Reader, out io.Writer) error {
 	if err := ctx.Err(); err != nil {

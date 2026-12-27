@@ -9,8 +9,6 @@ import (
 	"github.com/ilstarno/tribunal/internal/sqlsyntax"
 )
 
-const sqlRecordFrame frame = "sql-review-record"
-
 type sqlRecord struct {
 	Version     int              `json:"version"`
 	Kind        frame            `json:"kind"`

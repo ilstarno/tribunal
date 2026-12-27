@@ -4,9 +4,10 @@
 package workflowlogic
 
 const (
-	maxBundleCases = 6
-	bundleDepth    = maxDepth + 3
-	MaxBundleBytes = maxBundleCases*maxInputBytes + 4096
+	maxBundleCases         = 6
+	bundleDepth            = maxDepth + 3
+	maxBundleEnvelopeBytes = 4096
+	MaxBundleBytes         = maxBundleCases*maxInputBytes + maxBundleEnvelopeBytes
 )
 
 type bundleInput struct {

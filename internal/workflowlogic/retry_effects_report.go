@@ -9,15 +9,15 @@ const (
 )
 
 type retryEffectsReport struct {
-	Version                   uint32  `json:"version"`
-	Evidence                  string  `json:"evidence"`
-	History                   history `json:"history"`
-	Rule                      string  `json:"rule"`
-	Observations              int     `json:"observations"`
-	DistinctEffects           int     `json:"distinct_effects"`
-	RepeatedObservations      int     `json:"repeated_observations"`
-	FirstViolationObservation int     `json:"first_violation_observation,omitzero"`
-	Outcome                   outcome `json:"outcome"`
+	Version                   uint32         `json:"version"`
+	Evidence                  evidenceSource `json:"evidence"`
+	History                   history        `json:"history"`
+	Rule                      string         `json:"rule"`
+	Observations              int            `json:"observations"`
+	DistinctEffects           int            `json:"distinct_effects"`
+	RepeatedObservations      int            `json:"repeated_observations"`
+	FirstViolationObservation int            `json:"first_violation_observation,omitzero"`
+	Outcome                   outcome        `json:"outcome"`
 }
 
 func (r retryEffectsReport) verdict() outcome {

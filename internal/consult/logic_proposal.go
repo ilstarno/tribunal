@@ -10,8 +10,6 @@ import (
 	"github.com/ilstarno/tribunal/internal/workflowlogic"
 )
 
-const logicProposalFrame frame = "logic-review-proposal"
-
 type logicProposal struct {
 	Version     int                      `json:"version"`
 	Kind        frame                    `json:"kind"`

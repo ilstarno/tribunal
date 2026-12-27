@@ -7,8 +7,6 @@ import (
 	"bufio"
 	"context"
 	"io"
-	"strings"
-	"unicode"
 	"uuid"
 
 	"github.com/ilstarno/tribunal/internal/platform"
@@ -22,7 +20,7 @@ func Run(ctx context.Context, finding Finding, in io.Reader, out io.Writer) erro
 		return ErrFinding
 	}
 	id := uuid.NewV7()
-	question := request{Version: version, Kind: requestFrame, Case: id, Finding: finding, Instructions: instructions}
+	question := request{Version: version, Kind: findingRequestFrame, Case: id, Finding: finding, Instructions: findingInstructions}
 	if err := writeFrame(out, question); err != nil {
 		return err
 	}
@@ -33,7 +31,7 @@ func Run(ctx context.Context, finding Finding, in io.Reader, out io.Writer) erro
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	return writeFrame(out, record{Version: version, Kind: recordFrame, Case: id, Status: pendingReview, Finding: finding, Proposal: answer})
+	return writeFrame(out, record{Version: version, Kind: findingRecordFrame, Case: id, Status: pendingReview, Finding: finding, Proposal: answer})
 }
 
 func readProposal(in io.Reader, id uuid.UUID) (response, error) {
@@ -42,7 +40,7 @@ func readProposal(in io.Reader, id uuid.UUID) (response, error) {
 	if err != nil {
 		return response{}, ErrResponse
 	}
-	if proposal.Version != version || proposal.Kind != responseFrame || proposal.Case != id {
+	if proposal.Version != version || proposal.Kind != findingResponseFrame || proposal.Case != id {
 		return response{}, ErrResponse
 	}
 	switch proposal.Assessment {
@@ -55,9 +53,4 @@ func readProposal(in io.Reader, id uuid.UUID) (response, error) {
 		return response{}, ErrResponse
 	}
 	return proposal, nil
-}
-
-func validText(text string, required bool) bool {
-	return len(text) <= maxTextBytes && (!required || strings.TrimSpace(text) != "") &&
-		!strings.ContainsFunc(text, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) })
 }

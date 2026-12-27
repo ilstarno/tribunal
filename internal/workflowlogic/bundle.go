@@ -16,7 +16,6 @@ import (
 )
 
 const (
-	bundleEvidence    = "caller-supplied-traces"
 	capacityLimitBase = 10
 	capacityLimitBits = 64
 	maxCapacityDigits = 20
