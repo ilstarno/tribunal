@@ -14,6 +14,8 @@ import (
 
 const (
 	composerPHP        = "php"
+	composerLaravel    = "laravel/framework"
+	composerSymfony    = "symfony/framework-bundle"
 	composerExtension  = "ext-"
 	composerPlugins    = "allow-plugins"
 	composerControl    = "platform"
@@ -50,6 +52,8 @@ type composerSection struct {
 	Count      int  `json:"declarations"`
 	PHP        bool `json:"declares_php"`
 	Extensions int  `json:"extension_declarations"`
+	Laravel    bool `json:"laravel_framework_declared,omitzero"`
+	Symfony    bool `json:"symfony_framework_bundle_declared,omitzero"`
 }
 
 func WriteComposer(ctx context.Context, in io.Reader, out io.Writer) error {
@@ -125,6 +129,10 @@ func readComposerSection(raw jsontext.Value) (composerSection, bool) {
 		switch {
 		case name == composerPHP:
 			section.PHP = true
+		case name == composerLaravel:
+			section.Laravel = true
+		case name == composerSymfony:
+			section.Symfony = true
 		case strings.HasPrefix(name, composerExtension) && len(name) > len(composerExtension):
 			section.Extensions++
 		}

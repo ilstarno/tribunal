@@ -181,6 +181,9 @@ jobs:
         run: |
           go test ./internal/deps/semver -run '^$' -fuzz '^FuzzCompare$' -fuzztime 1000x -parallel 2
           go test ./internal/deps/osv -run '^$' -fuzz '^FuzzSemverRange$' -fuzztime 1000x -parallel 2
+      - name: Fuzz project XML declaration readers
+        if: matrix.target == 'linux-amd64'
+        run: go test ./internal/projectmeta -run '^$' -fuzz '^FuzzProjectInventoryXML$' -fuzztime 1000x -parallel 2
       - name: Record offline workflow benchmark baselines
         if: matrix.target == 'linux-amd64'
         env:

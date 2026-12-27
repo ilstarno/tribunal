@@ -183,6 +183,12 @@ func Run(ctx context.Context, args []string, in io.Reader, out, stderr io.Writer
 			err = projectmeta.WriteComposer(ctx, in, out)
 		case dotnetInventoryFormat:
 			err = projectmeta.WriteDotnet(ctx, in, out)
+		case goModuleInventoryFormat:
+			err = projectmeta.WriteGoModule(ctx, in, out)
+		case mavenInventoryFormat:
+			err = projectmeta.WriteMaven(ctx, in, out)
+		case msbuildInventoryFormat:
+			err = projectmeta.WriteMSBuild(ctx, in, out)
 		case npmInventoryFormat:
 			err = projectmeta.WriteNPM(ctx, in, out)
 		case angularInventoryFormat:

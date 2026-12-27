@@ -34,7 +34,7 @@ Keep plan-to-release bindings behind independently trusted in-process callers. N
 
 Check explicitly designated private origins against their planned scheme. Keep scheme, edge attachment, and network reachability as separate observations.
 
-Project readers report typed declarations, not effective runtime or tooling state. Omit private commands, package selectors, and SDK search paths from inventory output.
+Project readers report typed declarations, not effective runtime or tooling state. Maven and MSBuild inventory counts only selected literal document paths in the root namespace, with bounded XML and no external directives. Framework hints come only from explicit known declaration values in supported locations, never from package-name resemblance, nested build script content, transitive resolution or runtime assumptions. Go module inventory reuses the existing bounded declaration parser; no source execution, effective dependency inference, package names or private selectors. Omit private commands, package selectors, and SDK search paths from inventory output.
 
 Keep review progress separate from release eligibility. HTML summary counts describe only recorded file references; never infer severity, coverage, or a release result from them. Status-only handoffs must not disclose source, coordinates, case IDs, journal details or free-form commentary. Require an explicitly selected advisory label consistent with the validated checkpoint; never treat it as review evidence or an instruction. Partial snapshots may report progress, but never pass replay, exports, or gates that require a terminal record.
 

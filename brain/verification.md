@@ -23,6 +23,8 @@ CycloneDX fixtures match scoped npm and normalized PyPI components, omit BOM sub
 
 The pip inspect fixtures exercise PEP 440 matching, distinct local builds, observed (not declared) evidence, and rejection of direct URLs without output. The report does not disclose the metadata paths or environment values from the fixture.
 
+Project declaration fixtures compare exact aggregate output for Maven, MSBuild and Go modules. They refuse oversized, over-deep, extra-document, foreign-namespace, duplicate-attribute and directive XML; Go module parsing refuses unsupported directives and duplicate metadata. The APACK regressions preserve its existing XML constraints. None of the inventory readers evaluates build scripts or emits private selectors. Linux amd64 Go 1.27.5: full shuffled tests, vet, module verification and the compiled CLI passed. The new XML fuzz target completed 49,127 executions without failure; synthetic manifest output contained only the declared counts and known indicators.
+
 The advisory coverage fixture checks rows rather than unique names: two installed copies count twice, a match can coexist with an unevaluated range, and a withdrawn-only identity has no catalog entry. Tests exercise both flag orders and leave the original reports unchanged without the option.
 
 SARIF export tests round-trip recorded coordinates through local intake, preserve literal percent characters and omit source text. An invalid journal yields no partial export. Native CI reimports the static report and compares its docket with the original scan.

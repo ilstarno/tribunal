@@ -20,8 +20,6 @@ import (
 const (
 	apackURI             = "http://www.sap.com/abapxml"
 	apackFormatVersion   = "1.0"
-	apackBOM             = "\xef\xbb\xbf"
-	apackXML             = "xml"
 	apackXMLNS           = "xmlns"
 	apackXMLVersion      = "version"
 	apackEnvelope        = "abap"
@@ -41,10 +39,9 @@ const (
 )
 
 var (
-	errAPACK         = errors.New("invalid APACK project manifest")
-	apackDeclaration = regexp.MustCompile(`^version[ \t\r\n]*=[ \t\r\n]*("1\.0"|'1\.0')([ \t\r\n]+encoding[ \t\r\n]*=[ \t\r\n]*("(?i:utf-8)"|'(?i:utf-8)'))?[ \t\r\n]*$`)
-	apackCoordinate  = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$`)
-	apackNumeral     = regexp.MustCompile(`^[0-9][a-zA-Z0-9_.+-]{0,127}$`)
+	errAPACK        = errors.New("invalid APACK project manifest")
+	apackCoordinate = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$`)
+	apackNumeral    = regexp.MustCompile(`^[0-9][a-zA-Z0-9_.+-]{0,127}$`)
 )
 
 type apackPackage struct {
@@ -74,10 +71,10 @@ func WriteAPACK(ctx context.Context, in io.Reader, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if len(body) > manifestBytes || !utf8.Valid(body) || bytes.ContainsFunc(body, outsideAPACKXML) {
+	if len(body) > manifestBytes || !utf8.Valid(body) || bytes.ContainsFunc(body, outsideManifestXML) {
 		return errAPACK
 	}
-	report, err := readAPACK(bytes.TrimPrefix(body, []byte(apackBOM)))
+	report, err := readAPACK(bytes.TrimPrefix(body, []byte(manifestXMLBOM)))
 	if err != nil {
 		return err
 	}
@@ -85,10 +82,6 @@ func WriteAPACK(ctx context.Context, in io.Reader, out io.Writer) error {
 		return err
 	}
 	return json.MarshalWrite(out, report)
-}
-
-func outsideAPACKXML(r rune) bool {
-	return (r < ' ' && r != '\t' && r != '\r' && r != '\n') || r == '\uFFFE' || r == '\uFFFF'
 }
 
 func readAPACK(body []byte) (apackReport, error) {
@@ -140,7 +133,7 @@ func readAPACK(body []byte) (apackReport, error) {
 				return apackReport{}, errAPACK
 			}
 		case xml.ProcInst:
-			if offset != 0 || item.Target != apackXML || !apackDeclaration.Match(item.Inst) {
+			if offset != 0 || item.Target != manifestXMLTarget || !manifestXMLDeclaration.Match(item.Inst) {
 				return apackReport{}, errAPACK
 			}
 		case xml.Comment:
@@ -151,7 +144,7 @@ func readAPACK(body []byte) (apackReport, error) {
 }
 
 func validAPACKRoot(item xml.StartElement) bool {
-	if item.Name.Local != apackEnvelope || item.Name.Space == "" || item.Name.Space == apackXML ||
+	if item.Name.Local != apackEnvelope || item.Name.Space == "" || item.Name.Space == manifestXMLTarget ||
 		item.Name.Space == apackXMLNS || len(item.Attr) != 2 {
 		return false
 	}

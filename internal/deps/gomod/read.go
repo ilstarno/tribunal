@@ -44,15 +44,20 @@ var (
 )
 
 func Read(in io.Reader) ([]deps.Dependency, error) {
+	manifest, err := ReadManifest(in)
+	return manifest.Direct, err
+}
+
+func ReadManifest(in io.Reader) (Manifest, error) {
 	data, err := io.ReadAll(io.LimitReader(in, maxSize+1))
 	if err != nil {
-		return nil, fmt.Errorf("read go.mod: %w", err)
+		return Manifest{}, fmt.Errorf("read go.mod: %w", err)
 	}
 	if len(data) > maxSize {
-		return nil, ErrLimit
+		return Manifest{}, ErrLimit
 	}
 	if !utf8.Valid(data) {
-		return nil, ErrManifest
+		return Manifest{}, ErrManifest
 	}
 	s := manifestState{
 		directives: make(map[string]bool),
@@ -63,16 +68,16 @@ func Read(in io.Reader) ([]deps.Dependency, error) {
 	scan.Buffer(nil, maxSize+1)
 	for line := 1; scan.Scan(); line++ {
 		if err := s.readLine(scan.Text()); err != nil {
-			return nil, fmt.Errorf("go.mod line %d: %w", line, err)
+			return Manifest{}, fmt.Errorf("go.mod line %d: %w", line, err)
 		}
 	}
 	if err := scan.Err(); err != nil {
-		return nil, fmt.Errorf("read go.mod: %w", err)
+		return Manifest{}, fmt.Errorf("read go.mod: %w", err)
 	}
 	if s.inBlock || !s.directives[moduleDirective] {
-		return nil, ErrManifest
+		return Manifest{}, ErrManifest
 	}
-	return s.found, nil
+	return Manifest{GoVersion: s.goVersion, Toolchain: s.toolchain, Direct: s.found, Indirect: s.indirect}, nil
 }
 
 type manifestState struct {
@@ -80,6 +85,9 @@ type manifestState struct {
 	directives map[string]bool
 	seen       map[string]bool
 	found      []deps.Dependency
+	goVersion  string
+	toolchain  string
+	indirect   int
 }
 
 func (s *manifestState) readLine(line string) error {
@@ -131,6 +139,12 @@ func (s *manifestState) metadata(fields []string) error {
 		return ErrUnsupported
 	}
 	s.directives[name] = true
+	switch name {
+	case goDirective:
+		s.goVersion = value
+	case toolchainDirective:
+		s.toolchain = value
+	}
 	return nil
 }
 
@@ -164,6 +178,7 @@ func (s *manifestState) require(fields []string, comment string) error {
 	commentFields := strings.Fields(comment)
 	if len(commentFields) == 1 && commentFields[0] == indirectMarker ||
 		len(commentFields) > 1 && commentFields[0] == indirectReason {
+		s.indirect++
 		return nil
 	}
 	s.found = append(s.found, deps.Dependency{

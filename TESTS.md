@@ -243,3 +243,7 @@ running the AWS CLI or connecting to AWS.
 ## Native archive packaging
 
 The Go packer tests all six target names, fixed entry order, executable and document modes, normalized metadata and byte-identical gzip output when file timestamps or modes differ. Missing, nonregular, empty, oversized and invalid-target inputs are rejected; writer failures and short writes propagate and the packaging command preserves an existing archive and removes incomplete output. Each hosted push builds the archive twice and compares bytes, verifies its checksum, extracts it, checks its files and embedded revision, and runs help and replay with the extracted program. The exact script passed locally on Linux amd64 with Go 1.27.5, as did the full shuffled suite, vet, module verification and targeted race tests.
+
+## Build project declarations
+
+Maven POM and MSBuild fixtures check exact root-level declaration counts with nested non-matches, old and modern XML namespaces, malformed and oversized input, and refusal without output. Go module fixtures distinguish direct and indirect requirements and reuse the existing parser without emitting module names or dependency selectors. Exact framework declarations and unrelated/nested controls are exercised for Spring Boot, Quarkus, the Web SDK, Laravel and Symfony. XML fuzz seeds cover both readers; cancellation must produce no report. These tests concern offline declarations only.

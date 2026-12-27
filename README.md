@@ -272,9 +272,9 @@ The offline lookup labels its basis `caller-declared`. It does not infer choices
 
 `tribunal project-inventory composer < composer.json` reports PHP and extension declarations, runtime and development dependency counts, and the presence of autoload, script, and plugin configuration. It never runs Composer.
 
-`tribunal project-inventory dotnet-global < global.json` reports explicit SDK selection settings and counts custom search paths and MSBuild SDK declarations. It accepts strict JSON and does not resolve an installed SDK. Neither reader echoes private selectors, script contents, or filesystem paths. See [supported project metadata](brain/languages.md#php-and-net-project-declarations).
+`tribunal project-inventory dotnet-global < global.json` reports explicit SDK selection settings and counts custom search paths and MSBuild SDK declarations. It accepts strict JSON and does not resolve an installed SDK. Composer also identifies exact Laravel framework and Symfony FrameworkBundle requirement keys. Neither reader echoes private selectors, script contents, or filesystem paths. See [supported project metadata](brain/languages.md#php-and-net-project-declarations).
 
-`tribunal project-inventory apack < .apack-manifest.xml` reports the project and its direct APACK dependency declarations. It preserves an optional dependency version when specified and omits repository URLs and target packages. It does not fetch, resolve, install, or scan the declared packages.
+`tribunal project-inventory go-mod < go.mod` reports declared Go and toolchain versions plus direct and indirect requirement counts. `tribunal project-inventory maven-pom < pom.xml` and `tribunal project-inventory msbuild < app.csproj` report literal build declaration counts and explicit Spring Boot, Quarkus or Web SDK indicators where present. None evaluates the build or resolves dependencies. `tribunal project-inventory apack < .apack-manifest.xml` reports the project and its direct APACK dependency declarations. It preserves an optional dependency version when specified and omits repository URLs and target packages. It does not fetch, resolve, install, or scan the declared packages.
 
 ## Check dependencies offline
 

@@ -59,6 +59,9 @@ const planS3 command = "check-terraform-s3"
 const npmInventoryFormat = "npm"
 const composerInventoryFormat = "composer"
 const dotnetInventoryFormat = "dotnet-global"
+const goModuleInventoryFormat = "go-mod"
+const mavenInventoryFormat = "maven-pom"
+const msbuildInventoryFormat = "msbuild"
 const angularInventoryFormat = "angular"
 const apackInventoryFormat = "apack"
 const salesforceDXInventoryFormat = "salesforce-dx"
@@ -111,7 +114,7 @@ const (
 		" | tribunal capabilities" +
 		" | tribunal rules" +
 		" | tribunal coverage" +
-		" | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global) < MANIFEST" +
+		" | tribunal project-inventory (npm|salesforce-dx|apack|angular|composer|dotnet-global|go-mod|maven-pom|msbuild) < MANIFEST" +
 		" | tribunal check-sap-btp-subaccount-beta-features GLOBAL_ACCOUNT_ID SUBACCOUNT_ID < SUBACCOUNTS.json" +
 		" | tribunal check-sf-permission-set-modify-all-data EXPECTED_ID < QUERY.json" +
 		" | tribunal check-k8s-deployment-host-network NAMESPACE NAME < DEPLOYMENT.json" +
