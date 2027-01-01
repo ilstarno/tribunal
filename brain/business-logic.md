@@ -175,8 +175,18 @@ Input is limited to 2,048 ordered events and 256 KiB. Complete histories start a
 tribunal review-logic < examples/logic-review-bundle.json
 ~~~
 
-The [bundle schema](../schemas/workflow/logic-bundle-v1.schema.json) accepts a versioned array of separate, caller-scoped traces for the six implemented families. Supply at most one trace per family. The capacity family also requires an explicit decimal-string limit. The engine invokes the same typed evaluators as the individual trace commands, without serializing and rereading their reports.
+The [bundle schema](../schemas/workflow/logic-bundle-v1.schema.json) accepts a versioned array of separate, caller-scoped traces for the eight implemented families. Supply at most one trace per family. The capacity family also requires an explicit decimal-string limit. The engine invokes typed evaluators directly, reusing existing standalone commands where available. BL-11 and BL-16 are available through the bundle entry point.
 
 The result includes every family in the coverage catalog in fixed order. `evaluated` rows contain the evaluator's actual outcome and caller-declared history. `not-supplied` means an evaluator exists but its trace is absent; `not-implemented` means no evaluator is registered. Neither can be treated as a passing check. Each trace remains separate: combining the results does not establish that actors, operations, or clocks correspond or that the observations came from one execution. The report excludes business labels, actors, receipts, rules and raw values. These declarations are not release receipts.
 
 For a review client, `review-logic --consult` uses the same evaluator and then exchanges the observation matrix over pipes. It never schedules a question for a person. [The protocol](consultation.md#workflow-logic-consultation) defines the advisory response and the evidence boundary.
+
+### Business value range (BL-11)
+
+Use [the example](../examples/business-value-review.json) with `review-logic`. Choose one business quantity in one consistent unit and one approved inclusive minimum and maximum, supplied as signed 64-bit integers in the [trace](../schemas/workflow/business-value-v1.schema.json). A recorded value outside the interval is a contradiction even in a partial history. An empty sequence is not observed; missing values or partial history cannot establish satisfaction. The report excludes the actual bounds and values. This checks a fixed selected range, not combinations, changing policy, provenance, or every possible application state.
+
+### Decision record completeness (BL-16)
+
+Use [the example](../examples/decision-evidence-review.json) with `review-logic`. Each ordered observation represents one decision record in the selected process and declares whether it contains correlation, policy version, actor or service class, outcome, and state-change evidence. The [trace](../schemas/workflow/decision-evidence-v1.schema.json) accepts true for present, false for confirmed absent, and null or omission for unknown. Explicit absence contradicts the requirement; unknowns and partial history cannot establish satisfaction. Empty observations remain not observed. No actual record identifiers or personal details are required or returned. Record presence does not prove record accuracy, authenticity, authorization, or complete reconstruction.
+
+Both checks use the existing 256 KiB and 2,048 observation limits, positive increasing sequence numbers, and contiguous complete histories.

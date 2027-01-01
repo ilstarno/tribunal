@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "family": "BL-11",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "value": -11
+          },
+          {
+            "sequence": 2,
+            "value": 0
+          }
+        ],
+        "minimum": -10,
+        "maximum": 10
+      }
+    }
+  ]
+}

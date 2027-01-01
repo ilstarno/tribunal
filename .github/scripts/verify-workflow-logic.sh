@@ -130,7 +130,7 @@ test ! -s "$smoke/invalid-capacity"
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":6,"not_implemented_families":11,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":8,"not_implemented_families":9,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"
@@ -161,3 +161,15 @@ sed 's/complete-from-start/partial/' "$recovery_example" |
   "$binary" check-failure-recovery > "$smoke/recovery-partial"
 grep -Fq '"outcome":"inconclusive"' "$smoke/recovery-partial"
 grep -Fq '"status":"trace-check","command":"check-failure-recovery","evidence":"supplied-trace","example":"examples/recovery-trace.json"' "$smoke/coverage"
+
+"$binary" review-logic < examples/business-value-review.json > "$smoke/business-value"
+grep -Fq '"family":"BL-11","name":"Business value constraints","state":"evaluated","history":"complete-from-start","outcome":"violation"' "$smoke/business-value"
+sed 's/"value": -11/"value": -10/' examples/business-value-review.json |
+  "$binary" review-logic > "$smoke/business-value-corrected"
+grep -Fq '"family":"BL-11","name":"Business value constraints","state":"evaluated","history":"complete-from-start","outcome":"satisfied-in-trace"' "$smoke/business-value-corrected"
+
+"$binary" review-logic < examples/decision-evidence-review.json > "$smoke/decision-evidence"
+grep -Fq '"family":"BL-16","name":"Decision evidence completeness","state":"evaluated","history":"complete-from-start","outcome":"violation"' "$smoke/decision-evidence"
+sed 's/"policy_recorded": false/"policy_recorded": null/' examples/decision-evidence-review.json |
+  "$binary" review-logic > "$smoke/decision-evidence-unknown"
+grep -Fq '"family":"BL-16","name":"Decision evidence completeness","state":"evaluated","history":"complete-from-start","outcome":"inconclusive"' "$smoke/decision-evidence-unknown"

@@ -132,6 +132,42 @@
           }
         ]
       }
+    },
+    {
+      "family": "BL-11",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "value": -11
+          },
+          {
+            "sequence": 2,
+            "value": 0
+          }
+        ],
+        "minimum": -10,
+        "maximum": 10
+      }
+    },
+    {
+      "family": "BL-16",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "correlation_recorded": true,
+            "policy_recorded": false,
+            "actor_class_recorded": true,
+            "outcome_recorded": true,
+            "state_change_recorded": true
+          }
+        ]
+      }
     }
   ]
 }

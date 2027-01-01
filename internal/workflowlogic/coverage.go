@@ -34,12 +34,14 @@ func workflowFamilies() []familyCoverage {
 			Command: CheckFailureRecoveryCommand, Evidence: evidenceKind, Example: "examples/recovery-trace.json"},
 		{ID: cancellationCutoff, Name: "Cancellation, expiry, and revocation", Status: traceCheck,
 			Command: CheckCancellationCutoffCommand, Evidence: evidenceKind, Example: "examples/cancellation-trace.json"},
-		{ID: businessConstraints, Name: "Business value constraints", Status: notImplemented},
+		{ID: businessConstraints, Name: "Business value constraints", Status: traceCheck,
+			Command: ReviewLogicCommand, Evidence: evidenceKind, Example: "examples/business-value-review.json"},
 		{ID: instructionBoundaries, Name: "Data and instruction boundaries", Status: notImplemented},
 		{ID: approvedDestinations, Name: "Approved information destinations", Status: notImplemented},
 		{ID: effectiveConfiguration, Name: "Effective access and routing", Status: notImplemented},
 		{ID: loadLimits, Name: "Limits under load and failure", Status: notImplemented},
-		{ID: decisionEvidence, Name: "Decision evidence completeness", Status: notImplemented},
+		{ID: decisionEvidence, Name: "Decision evidence completeness", Status: traceCheck,
+			Command: ReviewLogicCommand, Evidence: evidenceKind, Example: "examples/decision-evidence-review.json"},
 		{ID: releaseEvidence, Name: "Revision-bound release evidence", Status: notImplemented},
 	}
 }

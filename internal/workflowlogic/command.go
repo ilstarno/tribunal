@@ -6,6 +6,7 @@ package workflowlogic
 type Command string
 
 const (
+	ReviewLogicCommand               Command = "review-logic"
 	CheckWorkflowCommand             Command = "check-workflow"
 	CheckApprovalIndependenceCommand Command = "check-approval-independence"
 	CheckRetryEffectsCommand         Command = "check-retry-effects"

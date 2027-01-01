@@ -25,6 +25,14 @@
       "BL-10": {
         "outcome": "violation",
         "reason": "A committed action follows effective cancellation even in a partial history."
+      },
+      "BL-11": {
+        "outcome": "violation",
+        "reason": "A signed value falls below the selected minimum despite a later in-range value."
+      },
+      "BL-16": {
+        "outcome": "violation",
+        "reason": "A recorded decision explicitly lacks its policy record."
       }
     },
     "satisfied-in-trace": {
@@ -51,6 +59,14 @@
       "BL-10": {
         "outcome": "satisfied-in-trace",
         "reason": "Both action commits precede effective cancellation."
+      },
+      "BL-11": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Both inclusive boundaries are observed without a gap."
+      },
+      "BL-16": {
+        "outcome": "satisfied-in-trace",
+        "reason": "All five required record elements are declared present."
       }
     },
     "inconclusive": {
@@ -77,6 +93,14 @@
       "BL-10": {
         "outcome": "inconclusive",
         "reason": "A retained commit cannot establish that no cancellation preceded it."
+      },
+      "BL-11": {
+        "outcome": "inconclusive",
+        "reason": "One observed value is unknown."
+      },
+      "BL-16": {
+        "outcome": "inconclusive",
+        "reason": "Whether the policy was recorded is unknown."
       }
     },
     "not-observed": {
@@ -103,6 +127,14 @@
       "BL-10": {
         "outcome": "not-observed",
         "reason": "Only effective cancellation appears in the complete trace."
+      },
+      "BL-11": {
+        "outcome": "not-observed",
+        "reason": "No business value observations are supplied."
+      },
+      "BL-16": {
+        "outcome": "not-observed",
+        "reason": "No decision observations are supplied."
       }
     }
   }

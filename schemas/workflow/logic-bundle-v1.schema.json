@@ -9,7 +9,7 @@
     "version": {"const": 1},
     "cases": {
       "type": "array",
-      "maxItems": 6,
+      "maxItems": 8,
       "items": {
         "oneOf": [
           {
@@ -65,6 +65,24 @@
             "properties": {
               "family": {"const": "BL-10"},
               "trace": {"$ref": "cancellation-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-11"},
+              "trace": {"$ref": "business-value-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-16"},
+              "trace": {"$ref": "decision-evidence-v1.schema.json"}
             }
           }
         ]

@@ -84,6 +84,24 @@
           }
         ]
       }
+    },
+    {
+      "family": "BL-11",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [],
+        "minimum": -10,
+        "maximum": 10
+      }
+    },
+    {
+      "family": "BL-16",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": []
+      }
     }
   ]
 }

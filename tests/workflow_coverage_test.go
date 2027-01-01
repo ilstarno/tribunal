@@ -21,7 +21,7 @@ const (
 	workflowCoverageTraceStatus = "trace-check"
 	workflowCoverageUnavailable = "not-implemented"
 	workflowFamilyCount         = 17
-	workflowTraceFamilyCount    = 6
+	workflowTraceFamilyCount    = 8
 )
 
 func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
@@ -66,6 +66,8 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 		"BL-08": {Command: checkCapacityCommand, Example: "examples/capacity-trace.json"},
 		"BL-09": {Command: checkRecoveryCommand, Example: "examples/recovery-trace.json"},
 		"BL-10": {Command: checkCancellationCommand, Example: "examples/cancellation-trace.json"},
+		"BL-11": {Command: reviewLogicCommand, Example: "examples/business-value-review.json"},
+		"BL-16": {Command: reviewLogicCommand, Example: "examples/decision-evidence-review.json"},
 	}
 	var checked, unavailable int
 	for index, family := range coverage.Families {
@@ -85,7 +87,11 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 			family.Example != baseline.Example || family.Evidence != "supplied-trace" {
 			t.Fatalf("unexpected check mapping: %+v", family)
 		}
-		exerciseCoverageExample(t, family.Command, family.Example)
+		if family.Command == reviewLogicCommand {
+			assertBundleCoverage(t, family.ID, family.Example)
+		} else {
+			exerciseCoverageExample(t, family.Command, family.Example)
+		}
 	}
 	if checked != workflowTraceFamilyCount || coverage.Checks != checked || coverage.Unavailable != unavailable {
 		t.Fatalf("incorrect coverage counts: %s", raw)

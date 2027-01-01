@@ -4,7 +4,7 @@
 package workflowlogic
 
 const (
-	maxBundleCases         = 6
+	maxBundleCases         = 8
 	bundleDepth            = maxDepth + 3
 	maxBundleEnvelopeBytes = 4096
 	MaxBundleBytes         = maxBundleCases*maxInputBytes + maxBundleEnvelopeBytes

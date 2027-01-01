@@ -62,10 +62,10 @@ func TestLogicBundleAllFamilies(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &report); err != nil {
 		t.Fatal(err)
 	}
-	if report.Evaluated != 6 || report.NotSupplied != 0 || report.NotImplemented != 11 || len(report.Families) != 17 {
+	if report.Evaluated != workflowTraceFamilyCount || report.NotSupplied != 0 || report.NotImplemented != workflowFamilyCount-workflowTraceFamilyCount || len(report.Families) != workflowFamilyCount {
 		t.Fatal("invalid coverage counts")
 	}
-	want := map[string]string{"BL-04": "violation", "BL-05": "satisfied-in-trace", "BL-07": "violation", "BL-08": "inconclusive", "BL-09": "satisfied-in-trace", "BL-10": "not-observed"}
+	want := map[string]string{"BL-04": "violation", "BL-05": "satisfied-in-trace", "BL-07": "violation", "BL-08": "inconclusive", "BL-09": "satisfied-in-trace", "BL-10": "not-observed", "BL-11": "satisfied-in-trace", "BL-16": "inconclusive"}
 	for _, family := range report.Families {
 		if expected, exists := want[family.Family]; exists {
 			if family.State != "evaluated" || family.Outcome != expected {
@@ -85,7 +85,7 @@ func TestLogicBundleAllFamilies(t *testing.T) {
 		t.Fatal("bundle ordering changed report")
 	}
 	empty := runOK(t, args, `{"version":1,"cases":[]}`)
-	if !strings.Contains(empty, `"not_supplied_families":6`) || strings.Contains(empty, `"outcome"`) {
+	if !strings.Contains(empty, `"not_supplied_families":8`) || strings.Contains(empty, `"outcome"`) {
 		t.Fatal("missing evidence became a result")
 	}
 }
