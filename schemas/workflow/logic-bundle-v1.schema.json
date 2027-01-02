@@ -9,7 +9,7 @@
     "version": {"const": 1},
     "cases": {
       "type": "array",
-      "maxItems": 8,
+      "maxItems": 10,
       "items": {
         "oneOf": [
           {
@@ -83,6 +83,24 @@
             "properties": {
               "family": {"const": "BL-16"},
               "trace": {"$ref": "decision-evidence-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-06"},
+              "trace": {"$ref": "value-comparison-v1.schema.json"}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "trace"],
+            "properties": {
+              "family": {"const": "BL-15"},
+              "trace": {"$ref": "load-limit-v1.schema.json"}
             }
           }
         ]

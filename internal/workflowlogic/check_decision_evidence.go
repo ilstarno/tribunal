@@ -5,27 +5,18 @@ package workflowlogic
 
 import (
 	"context"
-	"encoding/json/v2"
 	"errors"
 	"io"
-
-	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
 var errDecisionTrace = errors.New("invalid or unsupported decision evidence trace")
 
 func inspectDecisionEvidence(ctx context.Context, in io.Reader) (FamilyObservation, error) {
-	if err := ctx.Err(); err != nil {
+	trace, err := readObservationTrace[decisionTrace](ctx, in, errDecisionTrace)
+	if err != nil {
 		return FamilyObservation{}, err
 	}
-	raw, ok := snapshotjson.Read(in, maxInputBytes, maxDepth)
-	if !ok {
-		return FamilyObservation{}, errDecisionTrace
-	}
-	var trace decisionTrace
-	if json.Unmarshal(raw, &trace, json.RejectUnknownMembers(true)) != nil ||
-		trace.Version != schemaVersion || !validHistory(trace.History) ||
-		trace.Observations == nil || len(trace.Observations) > maxEvents {
+	if !validObservationTrace(trace.Version, trace.History, trace.Observations) {
 		return FamilyObservation{}, errDecisionTrace
 	}
 	var summary observationSummary

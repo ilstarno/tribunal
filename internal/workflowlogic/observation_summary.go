@@ -31,3 +31,11 @@ func (s observationSummary) outcome(retained history) outcome {
 		return satisfied
 	}
 }
+
+func (s *observationSummary) recordLimit(value *uint64, limit uint64) {
+	if value == nil {
+		s.unknown = true
+	} else if *value > limit {
+		s.contradicted = true
+	}
+}

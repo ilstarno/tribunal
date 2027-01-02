@@ -21,7 +21,7 @@ const (
 	workflowCoverageTraceStatus = "trace-check"
 	workflowCoverageUnavailable = "not-implemented"
 	workflowFamilyCount         = 17
-	workflowTraceFamilyCount    = 8
+	workflowTraceFamilyCount    = 10
 )
 
 func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
@@ -68,6 +68,8 @@ func TestWorkflowCoverageMatchesHandbookAndExecutableChecks(t *testing.T) {
 		"BL-10": {Command: checkCancellationCommand, Example: "examples/cancellation-trace.json"},
 		"BL-11": {Command: reviewLogicCommand, Example: "examples/business-value-review.json"},
 		"BL-16": {Command: reviewLogicCommand, Example: "examples/decision-evidence-review.json"},
+		"BL-06": {Command: reviewLogicCommand, Example: "examples/value-comparison-review.json"},
+		"BL-15": {Command: reviewLogicCommand, Example: "examples/load-limit-review.json"},
 	}
 	var checked, unavailable int
 	for index, family := range coverage.Families {

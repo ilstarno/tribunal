@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "family": "BL-15",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "queue_depth": null,
+            "wait_millis": 101
+          },
+          {
+            "sequence": 2,
+            "queue_depth": 8,
+            "wait_millis": 100
+          }
+        ],
+        "max_queue_depth": 8,
+        "max_wait_millis": 100
+      }
+    }
+  ]
+}

@@ -88,6 +88,10 @@ func evaluateFamily(ctx context.Context, entry bundleCase) (FamilyObservation, e
 	case failureRecovery:
 		result, err := inspectRecovery(ctx, in)
 		return observation(result.History, result.Outcome, err)
+	case authoritativeValues:
+		return inspectValueComparison(ctx, in)
+	case loadLimits:
+		return inspectLoadLimits(ctx, in)
 	case businessConstraints:
 		return inspectBusinessValues(ctx, in)
 	case decisionEvidence:

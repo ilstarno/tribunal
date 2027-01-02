@@ -33,6 +33,14 @@
       "BL-16": {
         "outcome": "violation",
         "reason": "A recorded decision explicitly lacks its policy record."
+      },
+      "BL-06": {
+        "outcome": "violation",
+        "reason": "An applied value differs from its selected reference; a later match does not undo the mismatch."
+      },
+      "BL-15": {
+        "outcome": "violation",
+        "reason": "One wait exceeds the selected maximum even though queue depth is unknown."
       }
     },
     "satisfied-in-trace": {
@@ -67,6 +75,14 @@
       "BL-16": {
         "outcome": "satisfied-in-trace",
         "reason": "All five required record elements are declared present."
+      },
+      "BL-06": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Both applied values exactly equal their selected references."
+      },
+      "BL-15": {
+        "outcome": "satisfied-in-trace",
+        "reason": "Both known metrics stay at or below their selected limits."
       }
     },
     "inconclusive": {
@@ -101,6 +117,14 @@
       "BL-16": {
         "outcome": "inconclusive",
         "reason": "Whether the policy was recorded is unknown."
+      },
+      "BL-06": {
+        "outcome": "inconclusive",
+        "reason": "The reference value was not observed."
+      },
+      "BL-15": {
+        "outcome": "inconclusive",
+        "reason": "The wait duration was not observed."
       }
     },
     "not-observed": {
@@ -135,6 +159,14 @@
       "BL-16": {
         "outcome": "not-observed",
         "reason": "No decision observations are supplied."
+      },
+      "BL-06": {
+        "outcome": "not-observed",
+        "reason": "No value comparison observations exist."
+      },
+      "BL-15": {
+        "outcome": "not-observed",
+        "reason": "No load measurements supplied."
       }
     }
   }

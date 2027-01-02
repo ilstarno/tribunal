@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal load limit trace v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "history",
+    "observations",
+    "max_queue_depth",
+    "max_wait_millis"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "history": {
+      "enum": [
+        "complete-from-start",
+        "partial"
+      ]
+    },
+    "max_queue_depth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "max_wait_millis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "observations": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "queue_depth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "wait_millis": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          }
+        }
+      }
+    }
+  }
+}

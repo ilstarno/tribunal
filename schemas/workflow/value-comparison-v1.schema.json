@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tribunal value comparison trace v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "history",
+    "observations"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "history": {
+      "enum": [
+        "complete-from-start",
+        "partial"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "reference_value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "applied_value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          }
+        }
+      }
+    }
+  }
+}

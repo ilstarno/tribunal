@@ -130,7 +130,7 @@ test ! -s "$smoke/invalid-capacity"
 "$binary" workflow-coverage </dev/null > "$smoke/coverage"
 printf 'unread standard input' | "$binary" workflow-coverage > "$smoke/coverage-again"
 cmp "$smoke/coverage" "$smoke/coverage-again"
-grep -Fq '"trace_check_families":8,"not_implemented_families":9,"native_evidence_extraction":false' "$smoke/coverage"
+grep -Fq '"trace_check_families":10,"not_implemented_families":7,"native_evidence_extraction":false' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-workflow","evidence":"supplied-trace","example":"examples/workflow-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-retry-effects","evidence":"supplied-trace","example":"examples/retry-effects-trace.json"' "$smoke/coverage"
 grep -Fq '"status":"trace-check","command":"check-approval-independence","evidence":"supplied-trace","example":"examples/approval-trace.json"' "$smoke/coverage"
@@ -173,3 +173,15 @@ grep -Fq '"family":"BL-16","name":"Decision evidence completeness","state":"eval
 sed 's/"policy_recorded": false/"policy_recorded": null/' examples/decision-evidence-review.json |
   "$binary" review-logic > "$smoke/decision-evidence-unknown"
 grep -Fq '"family":"BL-16","name":"Decision evidence completeness","state":"evaluated","history":"complete-from-start","outcome":"inconclusive"' "$smoke/decision-evidence-unknown"
+
+"$binary" review-logic < examples/value-comparison-review.json > "$smoke/value-comparison"
+grep -Fq '"family":"BL-06","name":"Authoritative business values","state":"evaluated","history":"complete-from-start","outcome":"violation"' "$smoke/value-comparison"
+sed 's/"applied_value": 121/"applied_value": 120/' examples/value-comparison-review.json |
+  "$binary" review-logic > "$smoke/value-comparison-corrected"
+grep -Fq '"family":"BL-06","name":"Authoritative business values","state":"evaluated","history":"complete-from-start","outcome":"satisfied-in-trace"' "$smoke/value-comparison-corrected"
+
+"$binary" review-logic < examples/load-limit-review.json > "$smoke/load-limit"
+grep -Fq '"family":"BL-15","name":"Limits under load and failure","state":"evaluated","history":"complete-from-start","outcome":"violation"' "$smoke/load-limit"
+sed 's/"wait_millis": 101/"wait_millis": 100/' examples/load-limit-review.json |
+  "$binary" review-logic > "$smoke/load-limit-unknown"
+grep -Fq '"family":"BL-15","name":"Limits under load and failure","state":"evaluated","history":"complete-from-start","outcome":"inconclusive"' "$smoke/load-limit-unknown"

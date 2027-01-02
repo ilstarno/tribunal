@@ -168,6 +168,46 @@
           }
         ]
       }
+    },
+    {
+      "family": "BL-06",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "reference_value": 120,
+            "applied_value": 121
+          },
+          {
+            "sequence": 2,
+            "reference_value": 120,
+            "applied_value": 120
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-15",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "queue_depth": null,
+            "wait_millis": 101
+          },
+          {
+            "sequence": 2,
+            "queue_depth": 8,
+            "wait_millis": 100
+          }
+        ],
+        "max_queue_depth": 8,
+        "max_wait_millis": 100
+      }
     }
   ]
 }

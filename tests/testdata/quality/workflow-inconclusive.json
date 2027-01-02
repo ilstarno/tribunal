@@ -144,6 +144,36 @@
           }
         ]
       }
+    },
+    {
+      "family": "BL-06",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "reference_value": null,
+            "applied_value": 22
+          }
+        ]
+      }
+    },
+    {
+      "family": "BL-15",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [
+          {
+            "sequence": 1,
+            "queue_depth": 7,
+            "wait_millis": null
+          }
+        ],
+        "max_queue_depth": 8,
+        "max_wait_millis": 100
+      }
     }
   ]
 }

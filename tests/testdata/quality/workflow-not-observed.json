@@ -102,6 +102,24 @@
         "history": "complete-from-start",
         "observations": []
       }
+    },
+    {
+      "family": "BL-06",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": []
+      }
+    },
+    {
+      "family": "BL-15",
+      "trace": {
+        "version": 1,
+        "history": "complete-from-start",
+        "observations": [],
+        "max_queue_depth": 8,
+        "max_wait_millis": 100
+      }
     }
   ]
 }

@@ -175,7 +175,7 @@ Input is limited to 2,048 ordered events and 256 KiB. Complete histories start a
 tribunal review-logic < examples/logic-review-bundle.json
 ~~~
 
-The [bundle schema](../schemas/workflow/logic-bundle-v1.schema.json) accepts a versioned array of separate, caller-scoped traces for the eight implemented families. Supply at most one trace per family. The capacity family also requires an explicit decimal-string limit. The engine invokes typed evaluators directly, reusing existing standalone commands where available. BL-11 and BL-16 are available through the bundle entry point.
+The [bundle schema](../schemas/workflow/logic-bundle-v1.schema.json) accepts a versioned array of separate, caller-scoped traces for the ten implemented families. Supply at most one trace per family. The capacity family also requires an explicit decimal-string limit. The engine invokes typed evaluators directly, reusing existing standalone commands where available. BL-06, BL-11, BL-15 and BL-16 are available through the bundle entry point.
 
 The result includes every family in the coverage catalog in fixed order. `evaluated` rows contain the evaluator's actual outcome and caller-declared history. `not-supplied` means an evaluator exists but its trace is absent; `not-implemented` means no evaluator is registered. Neither can be treated as a passing check. Each trace remains separate: combining the results does not establish that actors, operations, or clocks correspond or that the observations came from one execution. The report excludes business labels, actors, receipts, rules and raw values. These declarations are not release receipts.
 
@@ -190,3 +190,13 @@ Use [the example](../examples/business-value-review.json) with `review-logic`. C
 Use [the example](../examples/decision-evidence-review.json) with `review-logic`. Each ordered observation represents one decision record in the selected process and declares whether it contains correlation, policy version, actor or service class, outcome, and state-change evidence. The [trace](../schemas/workflow/decision-evidence-v1.schema.json) accepts true for present, false for confirmed absent, and null or omission for unknown. Explicit absence contradicts the requirement; unknowns and partial history cannot establish satisfaction. Empty observations remain not observed. No actual record identifiers or personal details are required or returned. Record presence does not prove record accuracy, authenticity, authorization, or complete reconstruction.
 
 Both checks use the existing 256 KiB and 2,048 observation limits, positive increasing sequence numbers, and contiguous complete histories.
+
+### Applied and reference values (BL-06)
+
+Use [the bundle example](../examples/value-comparison-review.json) with `review-logic`. Each ordered observation compares one caller-selected signed integer reference with the applied value for the same quantity and unit. An unequal pair contradicts the selected requirement even in partial history. A missing or null side is unknown; no observations are not observed. Complete matching observations satisfy only the supplied comparison. This does not authenticate the reference, establish authoritative lineage, perform currency conversion, or evaluate arbitrary expressions. The report omits the actual values.
+
+### Queue and wait limits (BL-15)
+
+Use [the bundle example](../examples/load-limit-review.json) with `review-logic`. Choose one queue and fixed inclusive limits for queue depth and wait in milliseconds. Supply ordered observations of those metrics as nonnegative integers. Either observed metric above its limit contradicts the selected requirement, including when the other is missing. A missing or null metric remains unknown, and complete nonempty known observations are required for satisfaction. This does not generate load, measure service behavior, or infer admission enforcement between samples. The report omits actual metrics and bounds.
+
+Both use the same bounded trace reader and sequence validation as the value range and decision record checks.

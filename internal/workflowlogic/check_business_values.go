@@ -5,28 +5,19 @@ package workflowlogic
 
 import (
 	"context"
-	"encoding/json/v2"
 	"errors"
 	"io"
-
-	"github.com/ilstarno/tribunal/internal/snapshotjson"
 )
 
 var errBusinessValues = errors.New("invalid or unsupported business value trace")
 
 func inspectBusinessValues(ctx context.Context, in io.Reader) (FamilyObservation, error) {
-	if err := ctx.Err(); err != nil {
+	trace, err := readObservationTrace[businessValueTrace](ctx, in, errBusinessValues)
+	if err != nil {
 		return FamilyObservation{}, err
 	}
-	raw, ok := snapshotjson.Read(in, maxInputBytes, maxDepth)
-	if !ok {
-		return FamilyObservation{}, errBusinessValues
-	}
-	var trace businessValueTrace
-	if json.Unmarshal(raw, &trace, json.RejectUnknownMembers(true)) != nil ||
-		trace.Version != schemaVersion || !validHistory(trace.History) ||
-		trace.Minimum == nil || trace.Maximum == nil || *trace.Minimum > *trace.Maximum ||
-		trace.Observations == nil || len(trace.Observations) > maxEvents {
+	if !validObservationTrace(trace.Version, trace.History, trace.Observations) ||
+		trace.Minimum == nil || trace.Maximum == nil || *trace.Minimum > *trace.Maximum {
 		return FamilyObservation{}, errBusinessValues
 	}
 	var summary observationSummary
